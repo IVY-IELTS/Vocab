@@ -90,6 +90,14 @@ button.gv{cursor:pointer}button.gv:hover{outline:2px solid var(--navy)}
 .asgparts{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .asgparts>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .asgparts .chips{margin-top:6px}.asgparts label.alt{opacity:.8;font-style:italic}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.prchart{overflow-x:auto;padding-bottom:4px}.prchart svg{display:block;max-width:none}
+.prleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin:0 0 6px}.prleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.prdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.prheat td.prc{min-width:34px;font-size:12px;font-weight:700;border-left:2px solid #fff;cursor:default}
+.prheat th{font-size:11.5px;line-height:1.15}
+.prflags{margin:0;padding-left:4px;list-style:none}.prflags li{padding:6px 0;border-bottom:1px dashed var(--line)}.prflags li.bad{color:#8F2E24}.prflags li.ok{color:#1D6234}
+#prTip{position:fixed;display:none;z-index:99;background:#1F2B3A;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:8px;white-space:pre-line;max-width:250px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -132,6 +140,7 @@ button.gv{cursor:pointer}button.gv:hover{outline:2px solid var(--navy)}
     <div class="tabs" id="tabs">
       <button data-t="students">👩‍🎓 Học sinh</button>
       <button data-t="grades" class="on">🏆 Bảng điểm</button>
+      <button data-t="practice">📈 Luyện tập</button>
       <button data-t="assign">📌 Giao bài</button>
       <button data-t="stats">📊 Thống kê</button>
       <button data-t="accounts">🔑 Tài khoản học sinh</button>
@@ -259,7 +268,7 @@ function bar(p){ return p==null ? '<span class="muted">—</span>' : `<div style
 function render(){
   const P = $('panel');
   if(!T.cls && T.tab!=='classes'){ P.innerHTML = `<div class="card"><h3>Chưa có lớp nào</h3><p class="muted">Bấm <b>＋ Tạo lớp mới</b> để tạo lớp đầu tiên, rồi gửi <b>mã lớp</b> cho học sinh.</p></div>`; return; }
-  ({students:renderStudents, grades:renderGrades, assign:renderAssign, stats:renderStats, reading:renderReading, accounts:renderAccounts, classes:renderClasses})[T.tab]();
+  ({students:renderStudents, grades:renderGrades, practice:renderPractice, assign:renderAssign, stats:renderStats, reading:renderReading, accounts:renderAccounts, classes:renderClasses})[T.tab]();
 }
 
 /* ---------- Học sinh ---------- */
@@ -897,6 +906,260 @@ function modal(html){ $('modalBox').innerHTML = html; $('modal').classList.add('
 function closeModal(){ $('modal').classList.remove('show'); }
 $('modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
 boot().catch(e=>{ document.body.insertAdjacentHTML('beforeend', `<div class="wrap"><div class="card err">Không tải được Firebase (${esc(e.message)}). Kiểm tra mạng rồi tải lại trang.</div></div>`); });
+/* ===================== 📈 Luyện tập: theo ngày · từng học sinh · theo kỹ năng ===================== */
+const PR_SK = [
+  {id:'listening', label:'Listening',        col:'#257de0', g:'L'},
+  {id:'reading',   label:'Reading',          col:'#f47230', g:'R'},
+  {id:'part1',     label:'Listening Part 1', col:'#00b894', g:'P'},
+  {id:'speaking',  label:'Speaking',         col:'#f2a600', g:'S'},
+  {id:'writing',   label:'Writing Task 1',   col:'#ee7fac', g:'W'},
+  {id:'ielts',     label:'IELTS',            col:'#008a17', g:'I'},
+  {id:'review',    label:'Ôn tập chung',     col:'#8a8f9c', g:null}
+];
+const PR_HEAT = ['#cce3fd','#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac','#0e3d7e'];
+function prSk(id){ return PR_SK.find(x=>x.id===id) || {id, label:id, col:'#8a8f9c'}; }
+function prDayStr(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function prDays(n){ const out = []; const now = new Date(); for(let i=n-1;i>=0;i--){ const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()-i); out.push(prDayStr(d)); } return out; }
+function prDayLbl(ds, long){ const [y,m,d] = ds.split('-'); const w = ['CN','T2','T3','T4','T5','T6','T7'][new Date(+y, +m-1, +d).getDay()]; return long ? `${w} ${+d}/${+m}` : `${+d}/${+m}`; }
+function prDaysOf(s){ return (sumOf(s).days) || {}; }
+// Gộp số liệu của 1 học sinh trong 1 tập ngày, lọc theo kỹ năng (null = tất cả)
+function prAgg(s, days, sk){
+  const D = prDaysOf(s), r = {m:0, a:0, c:0, t:0, x:0, active:0, by:{}, perDay:{}};
+  days.forEach(d=>{
+    const row = D[d] || {}; let dm = 0, da = 0;
+    Object.entries(row).forEach(([k,v])=>{
+      if(sk && k!==sk) return;
+      r.m += v.m||0; r.a += v.a||0; r.c += v.c||0; r.t += v.t||0; r.x += v.x||0; dm += v.m||0; da += v.a||0;
+      const b = r.by[k] = r.by[k] || {m:0, a:0, c:0, t:0, x:0, days:0, last:null};
+      b.m += v.m||0; b.a += v.a||0; b.c += v.c||0; b.t += v.t||0; b.x += v.x||0;
+      if((v.m||0) >= 1 || (v.a||0) > 0){ b.days++; b.last = d; }
+    });
+    r.perDay[d] = {m:dm, a:da};
+    if(dm >= 1 || da > 0) r.active++;
+  });
+  r.acc = r.t ? Math.round(r.c/r.t*100) : null;
+  return r;
+}
+function prMin(m){ m = Math.round(m||0); if(m < 60) return m + ' phút'; return Math.floor(m/60) + ' giờ ' + (m%60 ? (m%60) + ' phút' : ''); }
+function prHeat(m){ if(!m || m < 1) return null; const i = m<5?0 : m<10?1 : m<20?2 : m<30?3 : m<45?4 : m<60?5 : 6; return PR_HEAT[i]; }
+
+/* ---------- biểu đồ SVG (cột, có thể chồng theo kỹ năng) ---------- */
+function prBars(labels, series, opt){
+  opt = opt || {};
+  const W = Math.max(560, labels.length * (labels.length > 20 ? 30 : 52)), H = opt.h || 230, L = 44, R = 10, TP = 16, B = 40;
+  const tot = labels.map((_,i)=> series.reduce((a,s)=> a + (s.values[i]||0), 0));
+  let max = Math.max(1, ...tot); const step = prNice(max/4); max = Math.ceil(max/step)*step;
+  const pw = W-L-R, ph = H-TP-B, bw = Math.max(6, Math.min(34, pw/labels.length*0.62));
+  const x = i => L + pw*(i+0.5)/labels.length, y = v => TP + ph - v/max*ph;
+  let g = '';
+  for(let v=0; v<=max+1e-9; v+=step) g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#ECE6D8"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#54627A">${Math.round(v*10)/10}</text>`;
+  labels.forEach((lb,i)=>{
+    let base = 0; const tip = [];
+    series.forEach(s=>{ const v = s.values[i]||0; if(v<=0) return;
+      const y0 = y(base), y1 = y(base+v), top = base+v >= tot[i]-1e-9;
+      const hgt = Math.max(1, y0-y1-(base>0?2:0));
+      g += top ? `<path d="${prRound(x(i)-bw/2, y1, bw, hgt)}" fill="${s.col}"/>` : `<rect x="${x(i)-bw/2}" y="${y1}" width="${bw}" height="${hgt}" fill="${s.col}"/>`;
+      base += v; tip.push(`${s.name}: ${opt.fmt ? opt.fmt(v) : Math.round(v*10)/10}`);
+    });
+    if(opt.labels && tot[i] > 0) g += `<text x="${x(i)}" y="${y(tot[i])-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#1F2B3A">${opt.fmtTop ? opt.fmtTop(tot[i]) : Math.round(tot[i])}</text>`;
+    const show = labels.length <= 16 || i % Math.ceil(labels.length/15) === 0 || i===labels.length-1;
+    if(show) g += `<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="#54627A">${esc(lb)}</text>`;
+    const head = (opt.tipHead ? opt.tipHead(i) : lb) + (series.length>1 ? ` · tổng ${opt.fmt ? opt.fmt(tot[i]) : Math.round(tot[i])}` : '');
+    g += `<rect x="${L + pw*i/labels.length}" y="${TP}" width="${pw/labels.length}" height="${ph}" fill="transparent" data-tip="${esc(head + (tip.length ? '\n' + tip.join('\n') : '\nKhông luyện'))}"/>`;
+  });
+  g += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="#B9B2A2"/>`;
+  if(opt.ylab) g += `<text x="4" y="11" font-size="11" fill="#54627A">${esc(opt.ylab)}</text>`;
+  return `<div class="prchart"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;max-width:${Math.max(W, Math.min(1100, W*1.5))}px;height:auto" role="img">${g}</svg></div>`;
+}
+function prNice(v){ const p = Math.pow(10, Math.floor(Math.log10(Math.max(v,1e-9)))), f = v/p; return (f<=1?1:f<=2?2:f<=5?5:10)*p; }
+function prRound(x, y, w, h){ const r = Math.min(4, w/2, h); return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
+function prLegend(sks){ return `<div class="prleg">${sks.map(k=>{ const s = prSk(k); return `<span><i style="background:${s.col}"></i>${esc(s.label)}</span>`; }).join('')}</div>`; }
+// đường điểm theo thời gian (thang 10)
+function prLine(points){
+  if(!points.length) return '<p class="muted">Chưa có bài kiểm tra nào.</p>';
+  const W = Math.max(560, points.length*60), H = 220, L = 34, R = 16, TP = 14, B = 44, pw = W-L-R, ph = H-TP-B;
+  const x = i => points.length===1 ? L+pw/2 : L + pw*i/(points.length-1), y = v => TP + ph - v/10*ph;
+  let g = '';
+  [0,2.5,5,7.5,10].forEach(v=> g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#ECE6D8"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#54627A">${v}</text>`);
+  g += `<path d="${points.map((p,i)=>(i?'L':'M')+x(i)+','+y(p.v)).join('')}" fill="none" stroke="#257de0" stroke-width="2"/>`;
+  points.forEach((p,i)=>{
+    g += `<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/><text x="${x(i)}" y="${y(p.v)-10}" text-anchor="middle" font-size="11" font-weight="700" fill="#1F2B3A">${String(Math.round(p.v*100)/100).replace('.',',')}</text>`;
+    g += `<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" font-size="10.5" fill="#54627A">${esc(p.lab)}</text>`;
+    g += `<circle cx="${x(i)}" cy="${y(p.v)}" r="16" fill="transparent" data-tip="${esc(p.tip)}"/>`;
+  });
+  return `<div class="prchart"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;max-width:${Math.max(W, Math.min(1100, W*1.5))}px;height:auto">${g}</svg></div>`;
+}
+function prTipInit(root){
+  let tip = document.getElementById('prTip');
+  if(!tip){ tip = document.createElement('div'); tip.id = 'prTip'; document.body.appendChild(tip); }
+  root.querySelectorAll('[data-tip]').forEach(el=>{
+    el.addEventListener('mousemove', e=>{ tip.textContent = el.dataset.tip; tip.style.display = 'block'; tip.style.left = Math.min(e.clientX+14, innerWidth-260)+'px'; tip.style.top = (e.clientY+14)+'px'; });
+    el.addEventListener('mouseleave', ()=> tip.style.display = 'none');
+  });
+}
+
+/* ---------- tab chính ---------- */
+function renderPractice(){
+  if(!T.cls) return;
+  const g = T.pr = T.pr || {mode:'day', n:14, sk:'', uid:''};
+  const P = $('panel'), days = prDays(g.n), sk = g.sk || null;
+  const chip = (k,v,l)=> `<button class="gchip${String(g[k])===String(v)?' on':''}" data-pk="${k}" data-pv="${v}">${l}</button>`;
+  const studs = T.students.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','vi'));
+  const hasData = studs.some(s=> Object.keys(prDaysOf(s)).length);
+  let body = '';
+  if(g.mode==='day') body = prDayView(studs, days, sk);
+  else if(g.mode==='student') body = prStudentView(studs, days, sk);
+  else body = prSkillView(studs, days);
+  P.innerHTML = `
+    <div class="card" style="padding:14px 18px">
+      <div class="gbar">${chip('mode','day','📅 Theo ngày')}${chip('mode','student','👤 Từng học sinh')}${chip('mode','skill','🎯 Theo kỹ năng')}</div>
+      <div class="gbar" style="margin-top:8px"><span class="muted">Khoảng:</span>${chip('n',7,'7 ngày')}${chip('n',14,'14 ngày')}${chip('n',30,'30 ngày')}
+        ${g.mode!=='skill' ? `<span class="muted" style="margin-left:10px">Kỹ năng:</span>${chip('sk','','Tất cả')}${PR_SK.map(s=>chip('sk',s.id,s.label)).join('')}` : ''}</div>
+      <p class="muted" style="margin:10px 0 0;font-size:13px">⏱ <b>Thời gian</b> chỉ tính khi em đang mở bài, màn hình đang hiện và em có bấm/gõ trong 1 phút gần nhất (treo máy không được tính). <b>Lượt làm</b> = số lần hoàn thành một game, bài Practice, bài ôn, chính tả, bài đọc hoặc bài test.${hasData ? '' : ' <b style="color:#8F2E24">Thời gian bắt đầu được ghi từ bản cập nhật này; số lượt làm và điểm cũ đã được ghi lại theo ngày khi các em mở web lần tới.</b>'}</p>
+    </div>${body}`;
+  P.querySelectorAll('[data-pk]').forEach(b=> b.onclick = ()=>{ const k = b.dataset.pk; g[k] = (k==='n') ? +b.dataset.pv : b.dataset.pv; renderPractice(); });
+  P.querySelectorAll('[data-pst]').forEach(a=> a.onclick = ()=>{ g.mode = 'student'; g.uid = a.dataset.pst; renderPractice(); window.scrollTo(0,0); });
+  const sel = $('prStu'); if(sel) sel.onchange = ()=>{ g.uid = sel.value; renderPractice(); };
+  P.querySelectorAll('[data-pnav]').forEach(b=> b.onclick = ()=>{ const i = studs.findIndex(s=>s.uid===g.uid) + (+b.dataset.pnav); if(studs[i]){ g.uid = studs[i].uid; renderPractice(); } });
+  prTipInit(P);
+}
+
+function prDayView(studs, days, sk){
+  const A = studs.map(s=>({s, r: prAgg(s, days, sk)}));
+  const today = days[days.length-1];
+  const activeToday = A.filter(x=> (x.r.perDay[today].m>=1 || x.r.perDay[today].a>0)).length;
+  const totM = A.reduce((a,x)=>a+x.r.m,0), totA = A.reduce((a,x)=>a+x.r.a,0), C = A.reduce((a,x)=>a+x.r.c,0), Tt = A.reduce((a,x)=>a+x.r.t,0);
+  const activeCount = days.map(d=> A.filter(x=> x.r.perDay[d].m>=1 || x.r.perDay[d].a>0).length);
+  const sks = PR_SK.map(s=>s.id).filter(k=> (!sk || k===sk) && A.some(x=> x.r.by[k]));
+  const mins = sks.map(k=>({name: prSk(k).label, col: prSk(k).col, values: days.map(d=> A.reduce((a,x)=> a + (((prDaysOf(x.s)[d]||{})[k]||{}).m||0), 0))}));
+  const never = A.filter(x=> x.r.active===0);
+  const rows = A.slice().sort((a,b)=> b.r.m - a.r.m || b.r.a - a.r.a);
+  return `
+    <div class="kpis">
+      <div><b>${activeCount[activeCount.length-1]}/${studs.length}</b><span>em luyện hôm nay</span></div>
+      <div><b>${studs.length ? Math.round(totM/studs.length) : 0} phút</b><span>TB mỗi em trong ${days.length} ngày</span></div>
+      <div><b>${totA}</b><span>lượt làm bài cả lớp</span></div>
+      <div><b>${Tt ? Math.round(C/Tt*100)+'%' : '–'}</b><span>tỉ lệ đúng chung</span></div>
+      <div><b style="color:${never.length?'#8F2E24':'inherit'}">${never.length}</b><span>em không luyện ngày nào</span></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Số học sinh luyện mỗi ngày</h3>
+      ${prBars(days.map(d=>prDayLbl(d)), [{name:'Số em luyện', col:'#257de0', values:activeCount}], {labels: days.length<=14, tipHead:i=>prDayLbl(days[i],true), fmt:v=>v+' em', fmtTop:v=>v, h:200})}
+    </div>
+    <div class="card"><h3 style="margin-top:0">Tổng thời gian luyện của lớp mỗi ngày (phút)</h3>
+      ${sks.length ? (sks.length>1 ? prLegend(sks) : '') + prBars(days.map(d=>prDayLbl(d)), mins, {tipHead:i=>prDayLbl(days[i],true), fmt:v=>Math.round(v)+' phút'}) : '<p class="muted">Chưa có dữ liệu thời gian trong khoảng này.</p>'}
+    </div>
+    <div class="card"><h3 style="margin-top:0">Ai luyện ngày nào?</h3>
+      <p class="muted" style="margin:0 0 8px">Mỗi ô là số phút em luyện trong ngày, màu càng đậm càng lâu. Ô có dấu • là có làm bài nhưng dưới 1 phút. Bấm tên em để xem chi tiết.</p>
+      <div class="prleg" style="margin-bottom:8px"><span>Phút:</span>${['1–4','5–9','10–19','20–29','30–44','45–59','60+'].map((l,i)=>`<span><i style="background:${PR_HEAT[i]}"></i>${l}</span>`).join('')}</div>
+      <div class="gwrap"><table class="gtable prheat"><thead><tr><th class="gname">Học sinh</th><th>Số ngày</th><th>Tổng</th><th>Lượt</th><th>% đúng</th>${days.map(d=>`<th>${prDayLbl(d,true).replace(' ','<br>')}</th>`).join('')}</tr></thead><tbody>
+        ${rows.map(({s,r})=>`<tr><td class="gname"><a href="javascript:void 0" data-pst="${esc(s.uid)}">${esc(s.name||'')}</a></td>
+          <td><b>${r.active}</b>/${days.length}</td><td style="white-space:nowrap">${Math.round(r.m)}′</td><td>${r.a}</td><td>${r.acc!=null?r.acc+'%':'–'}</td>
+          ${days.map(d=>{ const v = r.perDay[d], c = prHeat(v.m); const det = Object.entries(prDaysOf(s)[d]||{}).filter(([k])=>!sk||k===sk).map(([k,x])=>`${prSk(k).label}: ${Math.round(x.m)} phút, ${x.a} lượt${x.t?`, đúng ${Math.round(x.c/x.t*100)}%`:''}`).join('\n');
+            return `<td class="prc" style="${c?`background:${c};color:${PR_HEAT.indexOf(c)>=3?'#fff':'#1F2B3A'}`:''}" data-tip="${esc(s.name+' · '+prDayLbl(d,true)+'\n'+(det||'Không luyện'))}">${v.m>=1 ? Math.round(v.m) : v.a>0 ? '•' : ''}</td>`; }).join('')}</tr>`).join('')}
+      </tbody></table></div>
+    </div>`;
+}
+
+function prStudentView(studs, days, sk){
+  const g = T.pr;
+  if(!studs.length) return '<div class="card"><p class="muted">Lớp chưa có học sinh.</p></div>';
+  if(!studs.some(s=>s.uid===g.uid)) g.uid = studs[0].uid;
+  const s = studs.find(x=>x.uid===g.uid), r = prAgg(s, days, sk), all = prAgg(s, days, null);
+  const idx = studs.indexOf(s);
+  const sks = PR_SK.map(x=>x.id).filter(k=> (!sk || k===sk) && r.by[k]);
+  const series = sks.map(k=>({name: prSk(k).label, col: prSk(k).col, values: days.map(d=> ((prDaysOf(s)[d]||{})[k]||{}).m||0)}));
+  const RD = Object.values(rdOf(s));
+  const skillRows = PR_SK.filter(x=>x.g || all.by[x.id]).map(x=>{
+    const b = all.by[x.id] || {m:0, a:0, c:0, t:0, x:0, days:0, last:null};
+    const units = (sumOf(s).topics||[]).filter(t=> x.g && grSkillOf(t.id)===x.g);
+    const learned = units.reduce((a,t)=>a+(t.learned||0),0), total = CATALOG.filter(c=> x.g && grSkillOf(c.id)===x.g).reduce((a,c)=>a+(c.n||0),0);
+    const rd = RD.filter(y=> x.g && grSkillOf(y.tid)===x.g);
+    const vt = grAvg(rd.filter(y=>y.part==='test').map(grTen)), pr = grAvg(rd.filter(y=>y.part!=='test').map(grTen));
+    const viol = rd.reduce((a,y)=>a+(y.viol||0),0);
+    return {x, b, learned, total, vt, pr, viol, nTests: rd.length};
+  });
+  const tests = RD.filter(y=>y.at && y.tot && (!sk || (prSk(sk).g && grSkillOf(y.tid)===prSk(sk).g))).sort((a,b)=>a.at-b.at)
+    .map(y=>({v: grTen(y), lab: new Date(y.at).getDate()+'/'+(new Date(y.at).getMonth()+1), tip: `${topicName(y.tid)} · ${RT_PART[y.part]||y.part}\n${y.title}\nĐiểm: ${grFmt(grTen(y))}/10 (${y.sc}/${y.tot} câu)${y.dur?`\nThời gian: ${Math.round(y.dur/60)} phút`:''}${y.viol?`\nRời trang: ${y.viol} lần`:''}`}));
+  const flags = prFlags(s, days, all, RD);
+  return `
+    <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn small" data-pnav="-1" ${idx<=0?'disabled':''}>←</button>
+      <select id="prStu" style="font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid var(--line);width:auto;min-width:240px;flex:0 1 auto">${studs.map(x=>`<option value="${esc(x.uid)}" ${x.uid===s.uid?'selected':''}>${esc(x.name||'')}</option>`).join('')}</select>
+      <button class="btn small" data-pnav="1" ${idx>=studs.length-1?'disabled':''}>→</button>
+      <span class="muted">Học gần nhất: ${esc(fmtDate(lastMs(s)))} · chuỗi ${sumOf(s).streak||0} ngày</span>
+    </div></div>
+    <div class="kpis">
+      <div><b>${prMin(r.m)}</b><span>thời gian luyện thật</span></div>
+      <div><b>${r.active}/${days.length}</b><span>số ngày có luyện</span></div>
+      <div><b>${r.a}</b><span>lượt làm bài</span></div>
+      <div><b>${r.acc!=null?r.acc+'%':'–'}</b><span>tỉ lệ đúng</span></div>
+      <div><b>${r.active ? Math.round(r.m/r.active) : 0} phút</b><span>TB mỗi ngày có học</span></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Đánh giá mức độ luyện tập</h3>
+      <ul class="prflags">${flags.map(f=>`<li class="${f.ok?'ok':'bad'}">${f.ok?'✅':'⚠️'} ${f.t}</li>`).join('')}</ul></div>
+    <div class="card"><h3 style="margin-top:0">Thời gian luyện mỗi ngày (phút)</h3>
+      ${series.length ? (series.length>1 ? prLegend(sks) : '') + prBars(days.map(d=>prDayLbl(d)), series, {labels: days.length<=14, tipHead:i=>prDayLbl(days[i],true), fmt:v=>Math.round(v)+' phút', fmtTop:v=>Math.round(v)}) : '<p class="muted">Chưa có dữ liệu thời gian trong khoảng này.</p>'}
+    </div>
+    <div class="card"><h3 style="margin-top:0">Theo từng kỹ năng <span class="muted" style="font-size:13px;font-weight:400">(${days.length} ngày gần nhất; từ vựng và điểm test tính từ trước tới nay)</span></h3>
+      <div class="gwrap"><table class="gtable"><thead><tr><th class="gname">Kỹ năng</th><th>Thời gian</th><th>Số ngày</th><th>Lượt làm</th><th>% đúng</th><th>Phút/lượt</th><th>Lần cuối</th><th>Từ đã học</th><th>Vocab Test</th><th>Pre/Post-Reading</th><th>Rời trang</th></tr></thead><tbody>
+        ${skillRows.map(({x,b,learned,total,vt,pr,viol,nTests})=>`<tr><td class="gname"><i class="prdot" style="background:${x.col}"></i>${esc(x.label)}</td>
+          <td>${b.m ? prMin(b.m) : '–'}</td><td>${b.days||'–'}</td><td>${b.a||'–'}</td>
+          <td>${b.t ? `<span class="gv ${grCls(Math.round(b.c/b.t*100),true)}">${Math.round(b.c/b.t*100)}%</span>` : '–'}</td>
+          <td>${b.a ? (Math.round(b.m/b.a*10)/10) : '–'}</td><td>${b.last ? prDayLbl(b.last,true) : '–'}</td>
+          <td>${total ? `${learned}/${total}` : '–'}</td>
+          <td>${vt!=null ? `<span class="gv ${grCls(vt)}">${grFmt(vt)}</span>` : '–'}</td>
+          <td>${pr!=null ? `<span class="gv ${grCls(pr)}">${grFmt(pr)}</span>` : '–'}</td>
+          <td>${viol ? `<b style="color:#8F2E24">${viol}</b>` : nTests ? '0' : '–'}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Điểm các bài kiểm tra theo thời gian (thang 10)</h3>${prLine(tests)}</div>`;
+}
+
+// Các dấu hiệu cho thấy em có luyện thật hay không
+function prFlags(s, days, r, RD){
+  const out = [], n = days.length;
+  const last7 = prAgg(s, days.slice(-7), null);
+  if(last7.active === 0) out.push({ok:false, t:'<b>Không luyện ngày nào</b> trong 7 ngày gần nhất.'});
+  else if(last7.active < 3) out.push({ok:false, t:`Chỉ luyện <b>${last7.active}/7 ngày</b> trong tuần qua (nên ít nhất 3–4 ngày).`});
+  else out.push({ok:true, t:`Luyện đều: <b>${last7.active}/7 ngày</b> trong tuần qua.`});
+  if(last7.m < 30) out.push({ok:false, t:`Tổng thời gian tuần qua chỉ <b>${Math.round(last7.m)} phút</b> (gợi ý từ 60 phút/tuần).`});
+  else out.push({ok:true, t:`Tuần qua luyện <b>${prMin(last7.m)}</b>.`});
+  const top = Object.values(r.perDay).reduce((a,v)=>Math.max(a,v.m),0);
+  if(r.m >= 30 && top/r.m > 0.7 && r.active > 0) out.push({ok:false, t:`<b>Dồn vào 1 ngày</b>: ${Math.round(top/r.m*100)}% thời gian nằm trong một ngày, có thể học dồn trước hạn.`});
+  if(r.a >= 5 && r.m/r.a < 0.5) out.push({ok:false, t:`<b>Làm rất nhanh</b>: trung bình ${Math.round(r.m/r.a*60)} giây mỗi lượt, có thể bấm qua cho xong.`});
+  if(r.t >= 30 && r.acc != null && r.acc < 50) out.push({ok:false, t:`<b>Tỉ lệ đúng thấp (${r.acc}%)</b> dù làm nhiều, có thể đang đoán bừa.`});
+  else if(r.t >= 30 && r.acc != null) out.push({ok:true, t:`Tỉ lệ đúng <b>${r.acc}%</b> trên ${r.a} lượt làm.`});
+  const viol = RD.reduce((a,y)=>a+(y.viol||0),0), ab = RD.filter(y=>y.end==='abandoned'||y.end==='left').length;
+  if(viol) out.push({ok:false, t:`Rời trang <b>${viol} lần</b> khi làm bài đọc / bài test.`});
+  if(ab) out.push({ok:false, t:`<b>${ab} bài</b> đọc/test bị bỏ dở hoặc thoát giữa chừng.`});
+  const quick = RD.filter(y=> y.dur && y.tot && y.dur/y.tot < 6);
+  if(quick.length) out.push({ok:false, t:`<b>${quick.length} bài</b> test/đọc làm dưới 6 giây mỗi câu.`});
+  const onlyLearn = (sumOf(s).topics||[]).filter(t=> (t.sec||{}).learn >= 80 && !((t.sec||{}).practice) && !((t.sec||{}).game)).length;
+  if(onlyLearn >= 2) out.push({ok:false, t:`${onlyLearn} unit chỉ xem Learn, <b>chưa làm Game/Practice</b>.`});
+  return out;
+}
+
+function prSkillView(studs, days){
+  const A = studs.map(s=>({s, r: prAgg(s, days, null)}));
+  const rows = PR_SK.map(x=>{
+    let m = 0, a = 0, c = 0, t = 0, who = 0;
+    A.forEach(({r})=>{ const b = r.by[x.id]; if(!b) return; m += b.m; a += b.a; c += b.c; t += b.t; if(b.m>=1 || b.a>0) who++; });
+    const rd = studs.flatMap(s=> Object.values(rdOf(s)).filter(y=> x.g && grSkillOf(y.tid)===x.g));
+    return {x, m, a, acc: t ? Math.round(c/t*100) : null, who, vt: grAvg(rd.filter(y=>y.part==='test').map(grTen)), pr: grAvg(rd.filter(y=>y.part!=='test').map(grTen))};
+  }).filter(r=> r.x.g || r.m || r.a);
+  const ranked = rows.slice().sort((a,b)=>b.m-a.m);
+  return `
+    <div class="card"><h3 style="margin-top:0">Tổng thời gian cả lớp theo kỹ năng · ${days.length} ngày (phút)</h3>
+      ${prBars(ranked.map(r=>r.x.label), [{name:'Phút', col:'#257de0', values: ranked.map(r=>r.m)}], {labels:true, fmt:v=>Math.round(v)+' phút', fmtTop:v=>Math.round(v), h:220})}
+    </div>
+    <div class="card"><div class="gwrap"><table class="gtable"><thead><tr><th class="gname">Kỹ năng</th><th>Số em luyện</th><th>Tổng thời gian</th><th>Phút TB/em</th><th>Lượt làm</th><th>% đúng</th><th>Vocab Test TB</th><th>Pre/Post-Reading TB</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td class="gname"><i class="prdot" style="background:${r.x.col}"></i>${esc(r.x.label)}</td><td>${r.who}/${studs.length}</td><td>${r.m?prMin(r.m):'–'}</td>
+        <td>${studs.length ? Math.round(r.m/studs.length) : 0}</td><td>${r.a||'–'}</td>
+        <td>${r.acc!=null?`<span class="gv ${grCls(r.acc,true)}">${r.acc}%</span>`:'–'}</td>
+        <td>${r.vt!=null?`<span class="gv ${grCls(r.vt)}">${grFmt(r.vt)}</span>`:'–'}</td><td>${r.pr!=null?`<span class="gv ${grCls(r.pr)}">${grFmt(r.pr)}</span>`:'–'}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
 </script>
 </body>
 </html>

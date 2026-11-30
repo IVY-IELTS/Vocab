@@ -1428,7 +1428,6 @@ mark.rt-hl{background:#FFE36E;padding:0 1px;border-radius:3px;cursor:pointer;col
       <h1 id="topicIntroTitle">Từ vựng học thuật theo chủ đề IELTS Reading</h1>
       <p id="topicIntroDesc">Mỗi chủ đề là một hành trình từ vựng (Word Journey) — đi qua từng từ theo chuỗi liên hoàn, có thú cưng đồng hành, điểm và sao thưởng. Chọn một chủ đề để bắt đầu.</p>
     </div>
-    <div style="margin:4px 0 18px"><a class="hdr-btn primary" href="listening-part1/" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;padding:12px 18px;font-size:16px">🎧 Luyện nghe IELTS Listening Part 1</a></div>
     <div class="level-nav" id="levelNav"></div>
     <div id="reviewBanner"></div>
     <div class="topic-grid" id="topicGrid"></div>
@@ -3944,7 +3943,7 @@ const storage = (()=>{
   }
 })();
 
-const PERSIST_KEYS = ['status','wordStars','score','xp','level','badges','battleBest','practiceScores','practiceSeenWords','srs','streak','writings','reviewLog','learnHits','gameLog','gameBest','avatar','boat','useScores','dictScores','flashKnown','journeyDone','gameWords','sentScores','sentX','readTasks','readHL','readNotes'];
+const PERSIST_KEYS = ['status','wordStars','score','xp','level','badges','battleBest','practiceScores','practiceSeenWords','srs','streak','writings','reviewLog','learnHits','gameLog','gameBest','avatar','boat','useScores','dictScores','flashKnown','journeyDone','gameWords','sentScores','sentX','readTasks','readHL','readNotes','dayLog'];
 
 function saveProgress(){
   if(!currentStudent) return;
@@ -3968,7 +3967,7 @@ function resetStateDefaults(){
   state.score = 0; state.xp = 0; state.level = 1; state.badges = {}; state.battleBest = 0;
   state.practiceScores = {}; state.practiceSeenWords = {};
   state.srs = {}; state.streak = {count:0, last:''}; state.writings = {}; state.reviewLog = [];
-  state.learnHits = {}; state.gameLog = []; state.gameBest = {}; state.avatar = null; state.boat = null; state.useScores = {}; state.dictScores = {}; state.flashKnown = {}; state.journeyDone = {}; state.gameWords = {}; state.sentScores = {}; state.sentX = {}; state.readTasks = {}; state.readHL = {}; state.readNotes = {};
+  state.learnHits = {}; state.gameLog = []; state.gameBest = {}; state.avatar = null; state.boat = null; state.useScores = {}; state.dictScores = {}; state.flashKnown = {}; state.journeyDone = {}; state.gameWords = {}; state.sentScores = {}; state.sentX = {}; state.readTasks = {}; state.readHL = {}; state.readNotes = {}; state.dayLog = {};
 }
 
 function loadProgress(student){
@@ -3978,7 +3977,7 @@ function loadProgress(student){
   // status / wordStars: gộp lên mặc định để từ mới thêm sau này vẫn có giá trị
   Object.keys(data.status||{}).forEach(k=>{ if(k in state.status) state.status[k] = data.status[k]; });
   Object.keys(data.wordStars||{}).forEach(k=>{ if(k in state.wordStars) state.wordStars[k] = data.wordStars[k]; });
-  ['score','xp','level','badges','battleBest','practiceScores','practiceSeenWords','srs','streak','writings','reviewLog','learnHits','gameLog','gameBest','avatar','boat','useScores','dictScores','flashKnown','journeyDone','gameWords','sentScores','sentX','readTasks','readHL','readNotes'].forEach(k=>{
+  ['score','xp','level','badges','battleBest','practiceScores','practiceSeenWords','srs','streak','writings','reviewLog','learnHits','gameLog','gameBest','avatar','boat','useScores','dictScores','flashKnown','journeyDone','gameWords','sentScores','sentX','readTasks','readHL','readNotes','dayLog'].forEach(k=>{
     if(data[k] !== undefined && data[k] !== null) state[k] = data[k];
   });
 }
@@ -7402,9 +7401,9 @@ function showCloudLogin(why){
   document.getElementById('loginCard').innerHTML = `
     <button class="rv-close" id="loginX" title="Đóng">✕</button>
     <h2>${why ? 'Đăng nhập để tiếp tục' : 'Vào lớp học'} 👋</h2>
-    <p class="rv-lead">${why ? `<b>${escHtml(why)}</b><br>` : ''}Nhập <b>mã lớp</b>, <b>tên đăng nhập</b> và <b>mật khẩu</b> trên phiếu cô phát. Nếu em đã có tài khoản từ trước: nhập <b>họ tên đầy đủ</b> và <b>PIN 4 số</b> như cũ.</p>
+    <p class="rv-lead">${why ? `<b>${escHtml(why)}</b><br>` : ''}Nhập <b>mã lớp</b>, <b>tên đăng nhập</b> và <b>mật khẩu</b> trên phiếu tài khoản cô phát.</p>
     <label class="login-field"><span>Mã lớp</span><input id="clCode" maxlength="20" placeholder="VD: TH-K1" autocomplete="off" value="${escHtml(last.code||'')}" style="text-transform:uppercase"></label>
-    <label class="login-field"><span>Tên đăng nhập / Họ tên</span><input id="clName" maxlength="40" placeholder="VD: nguyenminhanh" autocomplete="username" autocapitalize="none" spellcheck="false" value="${escHtml(last.name||'')}"></label>
+    <label class="login-field"><span>Tên đăng nhập</span><input id="clName" maxlength="40" placeholder="VD: nguyenminhanh" autocomplete="username" autocapitalize="none" spellcheck="false" value="${escHtml(last.name||'')}"></label>
     <label class="login-field"><span>Mật khẩu</span><input id="clPin" maxlength="20" type="password" placeholder="••••••" autocomplete="current-password"></label>
     <div class="login-err" id="loginErr"></div>
     <div class="pg-actions">
@@ -7429,34 +7428,23 @@ function showCloudLogin(why){
       await cloudInit();
       const cls = await CLOUD.db.collection('classes').doc(code).get();
       if(!cls.exists){ err.style.color = ''; err.textContent = `Không tìm thấy lớp có mã "${code}". Em kiểm tra lại mã cô gửi nhé.`; btn.disabled = false; return; }
-      const cdata = cls.data()||{};
-      const finish = async (uid, displayName, lastName)=>{
-        await cloudPull(uid);
-        CLOUD.className = cdata.name || '';
-        storage.set('cloud_last', {code, name: lastName});
-        loginAs({id:uid, name: displayName, cls:code, cloud:true});
-        cloudSchedulePush(1500);
-      };
-      const realNameOf = async (uid, fallback)=>{ try{ const sd = await CLOUD.db.collection('students').doc(uid).get(); return ((sd.exists && sd.data()) || {}).name || fallback; }catch(e){ return fallback; } };
-      /* 1) tài khoản cô cấp (tên đăng nhập + mật khẩu 6 số) */
-      try{
-        const cred = await CLOUD.auth.signInWithEmailAndPassword(managedEmail(code, name), studentPass(code, pin));
+      /* lớp do cô cấp tài khoản: chỉ đăng nhập, không tự đăng ký */
+      if((cls.data()||{}).managed !== false){
+        let cred;
+        try{ cred = await CLOUD.auth.signInWithEmailAndPassword(managedEmail(code, name), studentPass(code, pin)); }
+        catch(e){
+          if(e.code==='auth/network-request-failed' || e.code==='auth/too-many-requests') throw e;
+          err.style.color = ''; err.textContent = 'Tên đăng nhập hoặc mật khẩu chưa đúng. Em xem lại phiếu tài khoản cô phát, hoặc nhờ cô cấp lại.'; btn.disabled = false; return;
+        }
         const uid = cred.user.uid;
-        await finish(uid, await realNameOf(uid, name), normUser(name));
+        const sd = await CLOUD.db.collection('students').doc(uid).get();
+        const realName = ((sd.exists && sd.data()) || {}).name || name;
+        await cloudPull(uid);
+        CLOUD.className = (cls.data()||{}).name || '';
+        storage.set('cloud_last', {code, name: normUser(name)});
+        loginAs({id:uid, name: realName, cls:code, cloud:true});
+        cloudSchedulePush(1500);
         return;
-      }catch(e){ if(e.code==='auth/network-request-failed' || e.code==='auth/too-many-requests') throw e; }
-      /* 2) tài khoản cũ học sinh tự tạo (họ tên + PIN 4 số) – vẫn cho vào dù lớp đã chuyển sang tài khoản cô cấp */
-      if(/^\d{4}$/.test(pin) && name.split(' ').length >= 2){
-        try{
-          const cred = await CLOUD.auth.signInWithEmailAndPassword(studentEmail(code, name), studentPass(code, pin));
-          const uid = cred.user.uid;
-          await finish(uid, await realNameOf(uid, name), name);
-          return;
-        }catch(e){ if(e.code==='auth/network-request-failed' || e.code==='auth/too-many-requests') throw e; }
-      }
-      /* lớp chỉ dùng tài khoản cô cấp: không tự đăng ký */
-      if(cdata.managed === true){
-        err.style.color = ''; err.textContent = 'Tên đăng nhập hoặc mật khẩu chưa đúng. Em dùng tên đăng nhập + mật khẩu 6 số trên phiếu cô phát (hoặc họ tên đầy đủ + PIN 4 số nếu em đã tạo tài khoản từ trước), hoặc nhờ cô cấp lại.'; btn.disabled = false; return;
       }
       if(name.split(' ').length < 2){ err.style.color = ''; err.textContent = 'Lớp này đăng nhập bằng họ tên đầy đủ và mã PIN 4 số.'; btn.disabled = false; return; }
       if(!/^\d{4}$/.test(pin)){ err.style.color = ''; err.textContent = 'Mã PIN gồm đúng 4 chữ số.'; btn.disabled = false; return; }
@@ -8158,6 +8146,95 @@ function rtRenderHub(){
   }
   window.addEventListener('beforeunload', e=>{ if(RT && RT.phase!=='done'){ e.preventDefault(); e.returnValue = ''; } });
 })();
+
+</script>
+<script>
+/* ===================== Nhật ký luyện tập theo ngày & kỹ năng ===================== */
+// state.dayLog = { 'YYYY-MM-DD': { <skill>: {m: giây học thật, a: lượt làm bài, c: điểm đúng, t: điểm tối đa, x: XP} }, _seen:{...} }
+// Thời gian chỉ được tính khi: đang mở một unit, trang đang hiển thị, và học sinh có thao tác trong 60 giây gần nhất.
+const DL_TICK = 15;
+let dlLastInput = 0;
+['pointerdown','keydown','touchstart','wheel','input'].forEach(ev=> document.addEventListener(ev, ()=>{ dlLastInput = Date.now(); }, {capture:true, passive:true}));
+
+function dlSkillOf(tid){
+  const t = (typeof TOPICS!=='undefined') && TOPICS.find(x=>x.id===tid);
+  if(!t) return 'other';
+  return t.level==='ielts' ? 'ielts' : (t.skill || 'other');
+}
+function dlDay(ms){ return localDateStr(ms ? new Date(ms) : new Date()); }
+function dlCell(day, skill){
+  const L = state.dayLog || (state.dayLog = {});
+  const d = L[day] || (L[day] = {});
+  return d[skill] || (d[skill] = {m:0, a:0, c:0, t:0, x:0});
+}
+function dlSeen(){ const L = state.dayLog || (state.dayLog = {}); return L._seen || (L._seen = {g:0, r:0, k:{}}); }
+function dlCurrentSkill(){
+  const ws = document.getElementById('topicWorkspace');
+  if(ws && ws.style.display !== 'none' && state.currentTopic) return dlSkillOf(state.currentTopic);
+  return null;
+}
+function dlAttempt(skill, day, correct, total){
+  const c = dlCell(day, skill); c.a++;
+  if(total > 0){ c.c += Math.max(0, Math.min(correct, total)); c.t += total; }
+}
+// Quét các bản ghi có mốc thời gian (game, ôn tập, dictation, đặt câu, bài đọc) để ghi lượt làm vào đúng ngày.
+function dlScan(){
+  if(!currentStudent || !state) return;
+  const S = dlSeen();
+  const G = state.gameLog || [];
+  for(; S.g < G.length; S.g++){ const x = G[S.g]; if(x && x.at) dlAttempt(dlSkillOf(x.topic), dlDay(x.at), x.correct||0, x.total||0); }
+  const R = state.reviewLog || [];
+  for(; S.r < R.length; S.r++){ const x = R[S.r]; if(x && x.at) dlAttempt(x.scope && x.scope!=='all' ? dlSkillOf(x.scope) : 'review', dlDay(x.at), x.correct||0, x.total||0); }
+  const mark = (key, at, skill, c, t)=>{ if(!at || S.k[key]===at) return; S.k[key] = at; dlAttempt(skill, dlDay(at), c, t); };
+  Object.entries(state.useScores||{}).forEach(([tid,x])=> x && mark('u|'+tid, x.at, dlSkillOf(tid), x.correct||0, x.total||0));
+  Object.entries(state.dictScores||{}).forEach(([tid,x])=> x && mark('d|'+tid, x.at, dlSkillOf(tid), Math.round(x.avg||0), 100));
+  Object.entries(state.sentScores||{}).forEach(([tid,x])=> x && mark('s|'+tid, x.at, dlSkillOf(tid), Math.round(x.avg||0), 100));
+  Object.entries(state.readTasks||{}).forEach(([tid,parts])=> Object.entries(parts||{}).forEach(([part,ps])=> Object.entries(ps||{}).forEach(([pid,r])=>{
+    if(!r) return;
+    const k = 'r|'+tid+'|'+part+'|'+pid;
+    if(r.first && r.first.at) mark(k+'|f', r.first.at, dlSkillOf(tid), r.first.sc||0, r.first.tot||0);
+    if(r.last && r.last.at && (!r.first || r.last.at !== r.first.at)) mark(k+'|l', r.last.at, dlSkillOf(tid), r.last.sc||0, r.last.tot||0);
+  })));
+}
+// Bài Practice ghi điểm qua recordActivityResult: thêm một lượt làm cho kỹ năng hiện tại.
+if(typeof recordActivityResult === 'function'){
+  const _rar = recordActivityResult;
+  recordActivityResult = function(activityId, correct, total){
+    try{ dlAttempt(dlSkillOf(state.currentTopic), dlDay(), correct||0, total||0); }catch(e){}
+    return _rar.apply(this, arguments);
+  };
+}
+if(typeof addXp === 'function'){
+  const _ax = addXp;
+  addXp = function(amount){
+    try{ const sk = dlCurrentSkill() || 'review'; dlCell(dlDay(), sk).x += (amount||0); }catch(e){}
+    return _ax.apply(this, arguments);
+  };
+}
+setInterval(()=>{
+  try{
+    if(!currentStudent || document.visibilityState !== 'visible') return;
+    if(Date.now() - dlLastInput > 60000) return;
+    const sk = dlCurrentSkill(); if(!sk) return;
+    dlCell(dlDay(), sk).m += DL_TICK;
+  }catch(e){}
+}, DL_TICK*1000);
+setInterval(()=>{ try{ dlScan(); }catch(e){} }, 20000);
+
+// Gửi 60 ngày gần nhất lên cho cô.
+function dlRecent(n){
+  dlScan();
+  const out = {}, L = state.dayLog || {};
+  const cut = dlDay(Date.now() - (n||60)*DAY_MS);
+  Object.keys(L).forEach(d=>{ if(d!=='_seen' && d >= cut){
+    out[d] = {}; Object.entries(L[d]).forEach(([k,v])=>{ out[d][k] = {m:Math.round(v.m/60*10)/10, a:v.a, c:v.c, t:v.t, x:v.x}; });
+  }});
+  return out;
+}
+if(typeof progressSummary === 'function'){
+  const _psDL = progressSummary;
+  progressSummary = function(){ const s = _psDL.apply(this, arguments); try{ s.days = dlRecent(60); }catch(e){} return s; };
+}
 
 </script>
 </body>
