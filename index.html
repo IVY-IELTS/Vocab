@@ -1469,6 +1469,51 @@ nav.sections button.active .pct, nav.sections button.active span[class*="pct"]{b
 a.hdr-btn.primary[href="listening-part1/"]{background:var(--ivy-red) !important;border:none !important;color:#fff !important;border-radius:999px !important;box-shadow:0 8px 18px -10px rgba(187,0,0,.8) !important;font-weight:700 !important}
 
 </style>
+<style>
+#shArea{max-width:920px;margin:0 auto}
+#shArea,#shArea *{text-align:left !important}
+#shArea .pr-ring span,#shArea .sh-row::before{text-align:center !important}
+.sh-head{display:flex;gap:18px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sh-head h2{margin:0 0 4px;font-size:24px}
+.sh-guide{margin:0;color:var(--ink-soft);font-size:14.5px;line-height:1.55}
+.sh-parts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.sh-part{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;display:flex;gap:8px;align-items:center;color:var(--ink)}
+.sh-part small{background:rgba(0,0,0,.07);border-radius:999px;padding:1px 7px;font-size:11.5px}
+.sh-part.on{background:var(--ivy-red,#BB0000);border-color:var(--ivy-red,#BB0000);color:#fff}
+.sh-part.on small{background:rgba(255,255,255,.25)}
+.sh-q{background:#fff;border:1px solid var(--rule);border-left:5px solid var(--ivy-red,#BB0000);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.sh-qlab{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--ivy-red,#BB0000);text-transform:uppercase}
+.sh-qtext{font-size:19px;font-weight:700;margin-top:4px}
+.sh-points{margin-top:8px;font-size:15px;color:var(--ink-soft)}.sh-points ul{margin:4px 0 0 20px;padding:0}
+.say-mini{border:none;background:transparent;cursor:pointer;font-size:17px}
+.sh-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 12px;font-size:14px;color:var(--ink-soft)}
+.sh-chip{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:13.5px;color:var(--ink)}
+.sh-chip.on,.sh-auto{background:#1D1D22;color:#fff;border-color:#1D1D22}
+.sh-chip.g{border-color:#2C8443;color:#1D6234}.sh-chip.y{border-color:#C9861B;color:#8a5a10}.sh-chip.r{border-color:#BB0000;color:#8E0000}
+.sh-list{list-style:none;margin:0;padding:0;counter-reset:sh}
+.sh-row{counter-increment:sh;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:12px 14px 12px 50px;margin-bottom:10px;position:relative;transition:box-shadow .2s,border-color .2s}
+.sh-row::before{content:counter(sh);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:#F3EFEC;display:grid;place-items:center;font-weight:800;font-size:13px}
+.sh-row.cur{border-color:#257de0;box-shadow:0 0 0 3px rgba(37,125,224,.18)}
+.sh-row.yours{border-color:#BB0000;box-shadow:0 0 0 3px rgba(187,0,0,.18)}
+.sh-row.yours::after{content:'🎙️ Đến lượt em nói!';position:absolute;right:14px;top:-11px;background:#BB0000;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+.sh-text{font-size:17.5px;line-height:1.55}
+.sh-voc{color:var(--ivy-red,#BB0000)}
+.sh-list.hide .sh-text{filter:blur(6px);user-select:none}
+.sh-list.hide .sh-row:hover .sh-text{filter:blur(3px)}
+.sh-ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.sh-btn{border:1px solid var(--rule);background:#fff;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:14px}
+.sh-mic{background:var(--ivy-red,#BB0000);color:#fff;border-color:var(--ivy-red,#BB0000)}
+.sh-mic.rec{background:#1D1D22;border-color:#1D1D22;animation:shPulse 1s infinite}
+@keyframes shPulse{50%{box-shadow:0 0 0 6px rgba(187,0,0,.25)}}
+.sh-score{margin-left:auto;font-weight:800;border-radius:999px;padding:3px 10px;background:#F3EFEC;font-size:13.5px}
+.sh-score.g{background:#D8F5E1;color:#1D6234}.sh-score.y{background:#FFF0C2;color:#8a5a10}.sh-score.r{background:#FBE3E3;color:#8E0000}
+.sh-fb{margin-top:6px;font-size:14px}.sh-fb:empty{display:none}
+.sh-cmp{font-size:16px;line-height:1.6}.sh-cmp .ok{color:#1D6234;font-weight:700}.sh-cmp .miss{color:#BB0000;text-decoration:underline wavy}
+.sh-self{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sh-note{color:var(--ink-soft);font-size:13.5px;margin-top:10px}
+@media (max-width:600px){.sh-row{padding-left:44px}.sh-text{font-size:16px}.sh-head{flex-direction:column;align-items:flex-start}}
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -4013,7 +4058,7 @@ const storage = (()=>{
   }
 })();
 
-const PERSIST_KEYS = ['status','wordStars','score','xp','level','badges','battleBest','practiceScores','practiceSeenWords','srs','streak','writings','reviewLog','learnHits','gameLog','gameBest','avatar','boat','useScores','dictScores','flashKnown','journeyDone','gameWords','sentScores','sentX','readTasks','readHL','readNotes','dayLog'];
+const PERSIST_KEYS = ['status','wordStars','score','xp','level','badges','battleBest','practiceScores','practiceSeenWords','srs','streak','writings','reviewLog','learnHits','gameLog','gameBest','avatar','boat','useScores','dictScores','flashKnown','journeyDone','gameWords','sentScores','sentX','readTasks','readHL','readNotes','dayLog','shadowScores'];
 
 function saveProgress(){
   if(!currentStudent) return;
@@ -4037,7 +4082,7 @@ function resetStateDefaults(){
   state.score = 0; state.xp = 0; state.level = 1; state.badges = {}; state.battleBest = 0;
   state.practiceScores = {}; state.practiceSeenWords = {};
   state.srs = {}; state.streak = {count:0, last:''}; state.writings = {}; state.reviewLog = [];
-  state.learnHits = {}; state.gameLog = []; state.gameBest = {}; state.avatar = null; state.boat = null; state.useScores = {}; state.dictScores = {}; state.flashKnown = {}; state.journeyDone = {}; state.gameWords = {}; state.sentScores = {}; state.sentX = {}; state.readTasks = {}; state.readHL = {}; state.readNotes = {}; state.dayLog = {};
+  state.learnHits = {}; state.gameLog = []; state.gameBest = {}; state.avatar = null; state.boat = null; state.useScores = {}; state.dictScores = {}; state.flashKnown = {}; state.journeyDone = {}; state.gameWords = {}; state.sentScores = {}; state.sentX = {}; state.readTasks = {}; state.readHL = {}; state.readNotes = {}; state.dayLog = {}; state.shadowScores = {};
 }
 
 function loadProgress(student){
@@ -4047,7 +4092,7 @@ function loadProgress(student){
   // status / wordStars: gộp lên mặc định để từ mới thêm sau này vẫn có giá trị
   Object.keys(data.status||{}).forEach(k=>{ if(k in state.status) state.status[k] = data.status[k]; });
   Object.keys(data.wordStars||{}).forEach(k=>{ if(k in state.wordStars) state.wordStars[k] = data.wordStars[k]; });
-  ['score','xp','level','badges','battleBest','practiceScores','practiceSeenWords','srs','streak','writings','reviewLog','learnHits','gameLog','gameBest','avatar','boat','useScores','dictScores','flashKnown','journeyDone','gameWords','sentScores','sentX','readTasks','readHL','readNotes','dayLog'].forEach(k=>{
+  ['score','xp','level','badges','battleBest','practiceScores','practiceSeenWords','srs','streak','writings','reviewLog','learnHits','gameLog','gameBest','avatar','boat','useScores','dictScores','flashKnown','journeyDone','gameWords','sentScores','sentX','readTasks','readHL','readNotes','dayLog','shadowScores'].forEach(k=>{
     if(data[k] !== undefined && data[k] !== null) state[k] = data[k];
   });
 }
@@ -8316,6 +8361,215 @@ if(typeof progressSummary === 'function'){
   const _psDL = progressSummary;
   progressSummary = function(){ const s = _psDL.apply(this, arguments); try{ s.days = dlRecent(60); }catch(e){} return s; };
 }
+
+</script>
+<script>
+const SHADOW = {"PRE-S1": {"p1": [{"q": "What do you like doing in your spare time?", "a": ["In my spare time, I'm really keen on playing the guitar.", "I usually practise for about thirty minutes after dinner.", "It's a relaxing way to unwind after a long day at school."]}, {"q": "Did you have any hobbies when you were a child?", "a": ["Yes, when I was little, I used to collect stickers.", "I had a big book full of cartoon stickers.", "But I gave up that hobby when I started secondary school."]}, {"q": "Do you prefer doing hobbies alone or with others?", "a": ["I prefer doing hobbies with my friends.", "For example, we hang out and play badminton at the weekend.", "We always have a whale of a time together."]}, {"q": "Is there any hobby you would like to take up?", "a": ["Yes, I'd love to take up photography.", "I think it's a rewarding hobby because you can keep good memories.", "However, a good camera is quite expensive, so I need to save money first."]}], "p2": {"cue": "Describe a hobby that you enjoy.", "points": ["what the hobby is", "when you started it", "how often you do it", "and explain why you enjoy it"], "a": ["I'd like to talk about my favourite hobby, which is drawing.", "I took it up about three years ago, when I was in grade eight.", "At first, my older sister taught me some simple techniques.", "Now I draw almost every day, usually in the evening after I finish my homework.", "I mostly draw cartoon characters and sometimes my friends.", "To be honest, drawing can be quite time-consuming, but I never feel bored.", "I enjoy it because it helps me clear my head and forget about stress.", "It's also a fascinating hobby, because I can learn something new every time.", "In the future, I hope I can join an art club and share my drawings with others."]}}, "PRE-S2": {"p1": [{"q": "Where is your hometown?", "a": ["My hometown is Hai Phong, a city in the north of Vietnam.", "It's located on the coast, about two hours from Hanoi.", "It's famous for its harbour and delicious local cuisine."]}, {"q": "What do you like most about your hometown?", "a": ["I like the people most, because they are friendly and helpful.", "I also love the street food, especially crab noodle soup.", "It's cheap and really good value for money."]}, {"q": "Is there anything you dislike about it?", "a": ["Yes, the traffic is a big problem.", "There is heavy traffic during rush hour in the city centre.", "Also, the air is quite polluted because of the factories."]}, {"q": "Would you like to live somewhere else in the future?", "a": ["Maybe, I'd like to live in Da Nang one day.", "It's a peaceful city with beautiful beaches and green spaces.", "But I think I'll always come back to my hometown."]}], "p2": {"cue": "Describe the place where you grew up.", "points": ["where it is", "what it looks like", "what people do there", "and explain how you feel about it"], "a": ["I'd like to describe the town where I grew up, which is a small town in Nam Dinh province.", "It's located about ninety kilometres from Hanoi, so it's quite close to the capital city.", "It's not a bustling city, but it's peaceful and close to nature.", "There are lots of rice fields, a big market and a few old temples.", "Most residents work in farming or run small shops.", "In the evening, people often go for a walk around the lake to get some fresh air.", "In recent years, the infrastructure has improved a lot, with new roads and a modern hospital.", "I love my hometown because it's where my family and childhood friends live.", "Whenever I feel stressed, going back there always makes me feel relaxed."]}}, "PRE-S3": {"p1": [{"q": "Do you work or are you a student?", "a": ["I'm a student in grade eleven at a high school in Hanoi.", "My favourite subjects are English and biology.", "I study hard because I want to pass the university entrance exam."]}, {"q": "What is your favourite subject? Why?", "a": ["My favourite subject is English, because it's very practical.", "I can use it to watch films and talk to foreigners.", "Our teacher also makes the lessons fun with games and discussions."]}, {"q": "How do you prepare for exams?", "a": ["Usually, I go over my notes every evening.", "A week before the exam, I really hit the books.", "I try not to cram the night before, because I forget things quickly."]}, {"q": "Do you prefer studying alone or in a group?", "a": ["I prefer studying alone, because I can focus better.", "But for presentations, I like working in a group.", "My friends can help me when I fall behind."]}], "p2": {"cue": "Describe a teacher who has influenced you.", "points": ["who this teacher is", "what subject he or she teaches", "what this teacher is like", "and explain how he or she has influenced you"], "a": ["I'd like to talk about Ms Lan, who was my English teacher in secondary school.", "She taught me for three years, from grade seven to grade nine.", "She was very knowledgeable and always well prepared for every lesson.", "Her classes were never boring, because she used songs, games and short videos.", "She also encouraged shy students to participate in discussions.", "Before that, I didn't like English very much, and I often fell behind.", "But she helped me with extra exercises and gave me useful advice on self-study.", "Thanks to her, I passed the entrance exam with flying colours.", "Now I want to apply for a scholarship to study abroad, and that dream started with her."]}}, "PRE-S4": {"p1": [{"q": "How do you usually travel to school?", "a": ["I usually go to school by bus.", "The bus stop is only five minutes from my house.", "It's cheap and quite punctual, so I'm rarely late."]}, {"q": "Is public transport good in your city?", "a": ["I think it's getting better.", "We now have a metro line, which is fast and eco-friendly.", "However, buses sometimes get stuck in traffic during rush hour."]}, {"q": "Do you prefer travelling by motorbike or by bus?", "a": ["I prefer travelling by bus.", "On a motorbike, you have to worry about the rain and the air pollution.", "On the bus, I can relax, listen to music or even review my lessons."]}, {"q": "How could public transport be improved?", "a": ["First, the city should build more metro lines.", "Second, buses should have their own lanes so they don't run late.", "If public transport is more reliable, more people will rely on it."]}], "p2": {"cue": "Describe a journey you often take by public transport.", "points": ["where you go", "how you travel", "how long it takes", "and explain how you feel about this journey"], "a": ["I'd like to describe the bus journey I take to my English centre twice a week.", "I take bus number 32 from the stop near my house to the city centre.", "It usually takes about forty minutes, but at rush hour it can take an hour.", "The bus is affordable, because students only pay three thousand dong for a ticket.", "It's also air-conditioned, so it's comfortable in summer.", "The only problem is that it's often crowded and sometimes runs late.", "On the bus, I usually listen to podcasts or review new vocabulary.", "Overall, I like this journey because it's safe and I don't have to ride a motorbike in heavy traffic.", "I hope the city will open the new metro line soon, so my journey will be even faster."]}}, "PRE-S5": {"p1": [{"q": "Do you like travelling?", "a": ["Yes, I really love travelling.", "I enjoy exploring new places and trying the local food.", "Travelling also helps me forget about stress from school."]}, {"q": "Where did you go on your last holiday?", "a": ["Last summer, I went to Da Lat with my family.", "The weather was cool and the landscape was breathtaking.", "We went sightseeing and bought some souvenirs at the night market."]}, {"q": "Do you prefer travelling alone or with others?", "a": ["I prefer travelling with my family or friends.", "It's safer, and we can share the costs.", "Travelling together also gives us unforgettable memories."]}, {"q": "Where would you like to travel in the future?", "a": ["I'd love to travel abroad to Japan one day.", "I want to see the cherry blossoms and visit old temples.", "I'm saving money for that trip, so I look forward to it a lot."]}], "p2": {"cue": "Describe a holiday you really enjoyed.", "points": ["where you went", "who you went with", "what you did there", "and explain why you enjoyed it"], "a": ["I'd like to talk about a trip to Phu Quoc island that I took last summer.", "I went there with my parents and my younger brother for four days.", "We booked a package holiday, so the flight and the hotel were included.", "The island was stunning, with white sand and clear blue water.", "During the day, we went swimming and took a boat trip to some small islands.", "In the evening, we walked around the night market and tried a lot of seafood.", "I also bought some souvenirs, like a keyring and a shell bracelet, for my friends.", "I enjoyed this holiday because I could relax and spend quality time with my family.", "It was truly an unforgettable trip, and I hope to go back there one day."]}}, "PRE-S6": {"p1": [{"q": "What is your favourite food?", "a": ["My favourite food is pho, a kind of Vietnamese noodle soup.", "I love the rich flavour of the beef broth.", "It's also my comfort food on cold winter mornings."]}, {"q": "Do you prefer eating at home or eating out?", "a": ["I prefer eating at home, because homemade food is healthier.", "My mum always uses fresh ingredients.", "But at the weekend, my family sometimes eats out at a local restaurant."]}, {"q": "Do you have a sweet tooth?", "a": ["Yes, I definitely have a sweet tooth.", "I love bubble tea and chocolate cake.", "But I'm trying to cut down on sugar, because it's not good for my health."]}, {"q": "Can you cook?", "a": ["I can cook some simple dishes, like fried rice and omelettes.", "I usually follow a recipe on YouTube.", "I'd like to learn how to cook traditional dishes from my grandma."]}], "p2": {"cue": "Describe a restaurant you like to go to.", "points": ["where it is", "what kind of food it serves", "who you go there with", "and explain why you like it"], "a": ["I'd like to describe a small restaurant near my house called Bep Nha.", "It's located in a quiet street, only ten minutes' walk from where I live.", "It serves traditional Vietnamese food, such as grilled pork, spring rolls and sour soup.", "The dishes are mouth-watering, and the portions are quite big.", "The prices are reasonable, so it's good value for money.", "I usually go there with my family on Sunday evenings.", "We have to make a reservation, because it's always crowded at the weekend.", "I like this restaurant because the food tastes like homemade food and the staff are very friendly.", "Whenever we have something to celebrate, it's always our first choice."]}}, "PRE-S7": {"p1": [{"q": "What kind of music do you like?", "a": ["I'm a big fan of pop music, especially K-pop.", "The songs are upbeat and really catchy.", "Music can lift my spirits when I feel tired."]}, {"q": "How often do you watch films?", "a": ["I watch films about twice a week, usually at the weekend.", "I often stream them on Netflix at home.", "Sometimes I go to the cinema with my friends when a new film comes out."]}, {"q": "What kind of films do you like?", "a": ["I like fantasy films with a thrilling plot.", "The sound effects and special effects are amazing.", "I'm not keen on horror films, because they are too scary for me."]}, {"q": "Do you prefer watching films at home or at the cinema?", "a": ["I prefer watching films at the cinema.", "The big screen and the sound are much better.", "But watching at home is cheaper, so I do that more often."]}], "p2": {"cue": "Describe a film you enjoyed watching.", "points": ["what the film is", "when and where you watched it", "what it is about", "and explain why you enjoyed it"], "a": ["I'd like to talk about a Vietnamese film called Mai, which I watched last spring.", "I watched it at the cinema with my best friend during the Tet holiday.", "It was a box-office hit, so the cinema was really crowded.", "The film is about a young woman who works hard and tries to find love.", "The plot is simple, but the story is very moving and realistic.", "The leading actress gave an outstanding performance.", "I also loved the theme song, and I put it on repeat for weeks.", "I enjoyed the film because it made me think about family and kindness.", "I would definitely recommend it to anyone who likes emotional films."]}}, "PRE-S8": {"p1": [{"q": "How many people are there in your family?", "a": ["There are four people in my family: my parents, my younger brother and me.", "We live in a nuclear family in a small house.", "My grandparents live nearby, so we visit them every weekend."]}, {"q": "Who are you closest to in your family?", "a": ["I'm closest to my mum.", "She is very caring and supportive.", "I can tell her everything, and she always gives me good advice."]}, {"q": "Do you look like your parents?", "a": ["People say I take after my dad.", "We both have dark eyes and curly hair.", "But my personality is more like my mum's."]}, {"q": "Do you often spend time with your family?", "a": ["Yes, we have dinner together every evening.", "At the weekend, we sometimes go for a picnic or visit relatives.", "I think spending quality time together is very important."]}], "p2": {"cue": "Describe a family member you admire.", "points": ["who this person is", "what this person is like", "what you do together", "and explain why you admire him or her"], "a": ["I'd like to talk about my grandfather, who is seventy-five years old.", "He used to be a primary school teacher in our village.", "He is a kind and patient man, and everyone in the village respects him.", "When I was a child, he took care of me while my parents were at work.", "He taught me how to read, play chess and grow vegetables in the garden.", "Even now, we still play chess together every Sunday afternoon.", "He always tells me that blood is thicker than water, so I should help my family.", "I really look up to him because he works hard and never complains.", "I hope that I can be as kind and wise as he is when I grow up."]}}, "PRE-S9": {"p1": [{"q": "Have you ever lost something important?", "a": ["Yes, I once lost my phone on the bus.", "I was in a hurry and left it on the seat.", "I freaked out because all my photos were in it."]}, {"q": "What do you usually do when you lose something?", "a": ["First, I try to stay calm and retrace my steps.", "Then I check through my bag and my pockets carefully.", "If I still can't find it, I ask people nearby for help."]}, {"q": "Are you an organized person?", "a": ["Not really, I'm quite absent-minded.", "I often misplace my keys and my earphones.", "So now I always keep my belongings in the same place."]}, {"q": "Have you ever found something that someone else lost?", "a": ["Yes, last year I found a wallet in the school yard.", "There was an ID card and some money inside.", "I decided to hand it in to the teacher, and the owner was really happy."]}], "p2": {"cue": "Describe a time when you lost something.", "points": ["what you lost", "when and where you lost it", "what you did to find it", "and explain how you felt"], "a": ["I'd like to talk about a time when I lost my backpack last summer.", "I was travelling by train from Hanoi to Hue with my family.", "When we got off the train, I was in a hurry and left my backpack on the shelf.", "Inside the backpack, there was my laptop, my wallet and my ID card.", "When I realised it was missing, I started to freak out.", "My dad told me to go to the lost and found office at the station.", "I had to describe the missing item and fill out a form.", "Luckily, a kind passenger had handed it in, and I collected it the next morning.", "I felt so relieved, and since then I've been much more careful with my belongings."]}}, "PRE-S10": {"p1": [{"q": "What do you do to stay healthy?", "a": ["I try to eat a balanced diet with lots of vegetables.", "I also play badminton three times a week to stay in shape.", "And I try to get enough sleep, at least seven hours a night."]}, {"q": "Do you think you have a healthy lifestyle?", "a": ["Not completely, to be honest.", "I spend too much time sitting in front of my computer.", "I know a sedentary lifestyle is harmful, so I'm trying to move more."]}, {"q": "How do you relax when you feel stressed?", "a": ["When I feel stressed, I go for a walk in the park.", "Listening to music also helps me relieve stress.", "Sometimes I just talk to my best friend about my problems."]}, {"q": "Do you like doing exercise?", "a": ["Yes, I enjoy doing exercise, especially swimming.", "It makes me feel energetic and helps me sleep better.", "I always warm up first so that I don't get an injury."]}], "p2": {"cue": "Describe a healthy habit you have.", "points": ["what the habit is", "when you started it", "how often you do it", "and explain why it is good for you"], "a": ["I'd like to talk about a healthy habit I have, which is jogging in the morning.", "I started this habit about a year ago, when I felt tired all the time.", "Now I jog for about twenty minutes in the park near my house.", "I usually do it five days a week, before I go to school.", "Before I run, I always warm up and stretch to avoid injuries.", "After that, I drink a glass of water to stay hydrated.", "This habit is really beneficial for both my body and my mental health.", "I feel more energetic during the day, and I can focus better in class.", "I hope I can keep this habit for the rest of my life."]}}, "PRE-S11": {"p1": [{"q": "What job would you like to do in the future?", "a": ["I'd like to become a software engineer.", "I'm interested in computers and solving problems.", "It's also a well-paid job with good career opportunities."]}, {"q": "What do your parents do?", "a": ["My dad works as an accountant in a bank.", "My mum is a nurse in a big hospital.", "Her job is very demanding, because she sometimes works round the clock."]}, {"q": "Have you ever had a part-time job?", "a": ["Yes, last summer I had a part-time job in a café.", "I worked as a waiter four evenings a week.", "It helped me gain hands-on experience and earn some pocket money."]}, {"q": "What is more important: a high salary or job satisfaction?", "a": ["In my opinion, job satisfaction is more important.", "If you love your job, you will work harder and feel happier.", "But of course, a good salary is also necessary to support your family."]}], "p2": {"cue": "Describe a job you would like to do in the future.", "points": ["what the job is", "what skills you need", "how you will prepare for it", "and explain why you want to do this job"], "a": ["I'd like to talk about my dream job, which is being a tour guide.", "A tour guide shows tourists around famous places and tells them about the local culture.", "To do this job, you need good English and excellent communication skills.", "You also need to be patient and able to handle pressure.", "To prepare for it, I'm studying English hard and reading about Vietnamese history.", "After high school, I plan to major in tourism at university.", "I'd also like to do an internship at a travel company to gain hands-on experience.", "I want to do this job because I love travelling and meeting new people.", "I think it will be a fulfilling career, and it will broaden my horizons."]}}, "PRE-S12": {"p1": [{"q": "Do you like shopping?", "a": ["Yes, I like shopping, but I don't go very often.", "I usually go shopping once a month with my sister.", "We like looking for a bargain at small shops."]}, {"q": "Do you prefer shopping online or in stores?", "a": ["I prefer online shopping, because it saves time.", "I can browse and compare prices easily on my phone.", "But for clothes, I like to go to stores, so I can try them on."]}, {"q": "What do you usually buy?", "a": ["I usually buy clothes, books and school supplies.", "I don't buy designer brands, because they cost an arm and a leg.", "I prefer second-hand clothes, which are cheap and eco-friendly."]}, {"q": "Have you ever bought something you didn't need?", "a": ["Yes, I sometimes make an impulse buy during big sales.", "Last month I bought a cute bag that I never use.", "Now I try to make a shopping list before I go out."]}], "p2": {"cue": "Describe a shop you like to visit.", "points": ["where it is", "what it sells", "how often you go there", "and explain why you like it"], "a": ["I'd like to describe a bookshop that I love, called Nha Nam.", "It's located in the city centre, about fifteen minutes from my house by bus.", "It sells all kinds of books, from novels and comics to English textbooks.", "There is also a small café inside, where people can sit and read.", "I go there about twice a month, usually on Saturday afternoon.", "I love to browse the shelves and read a few pages before I purchase a book.", "The prices are reasonable, and students sometimes get a discount.", "The shop assistants are friendly and always help me find what I want.", "I like this shop because it's quiet and relaxing, and I always discover something new there."]}}};
+/* ===================== SPEAKING · SHADOWING (Part 1 + Part 2) ===================== */
+// SHADOW[tid] = {p1:[{q, a:[sentences]}], p2:{cue, points, a:[sentences]}}
+const SH_ACT = {id:'shadow', icon:'🎙️', title:'Shadowing', desc:'Nghe và nói theo câu trả lời mẫu Speaking Part 1 & Part 2 (band 4.5–5.5)'};
+const SH_REC = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const SH = {tid:null, part:'p1-0', rate:0.9, hide:false, auto:null, rec:null, recKey:null};
+try{ if(typeof PR_COLORS === 'object') PR_COLORS.shadow = ['#FBE3E3', '#BB0000']; }catch(e){}
+
+function shAvail(tid){ return !!(typeof SHADOW !== 'undefined' && SHADOW[tid]); }
+function shParts(tid){
+  const d = SHADOW[tid]; if(!d) return [];
+  const out = d.p1.map((x,i)=>({key:'p1-'+i, label:'Part 1 · Câu '+(i+1), q:x.q, a:x.a}));
+  out.push({key:'p2', label:'Part 2 · Cue card', q:d.p2.cue, points:d.p2.points, a:d.p2.a});
+  return out;
+}
+function shTotal(tid){ return shParts(tid).reduce((s,p)=>s+p.a.length, 0); }
+function shStore(tid){ const S = state.shadowScores || (state.shadowScores = {}); return S[tid] || (S[tid] = {best:{}, total:shTotal(tid), at:0}); }
+function shRatio(tid){
+  const s = (state.shadowScores||{})[tid]; if(!s) return null;
+  const tot = shTotal(tid) || 1, sum = Object.values(s.best||{}).reduce((a,v)=>a+v,0);
+  return Math.min(1, sum/(100*tot));
+}
+function shPartPct(tid, part){
+  const s = (state.shadowScores||{})[tid], b = (s&&s.best)||{};
+  const n = part.a.length; let sum = 0;
+  for(let i=0;i<n;i++) sum += b[part.key+'-'+i] || 0;
+  return Math.round(sum/n);
+}
+
+/* ---- so sánh câu nói với câu mẫu ---- */
+const SH_CONTR = {"i'm":'i am',"it's":'it is',"don't":'do not',"doesn't":'does not',"can't":'can not',"cannot":'can not',"i'd":'i would',"i've":'i have',"i'll":'i will',"we'll":'we will',"they're":'they are',"we're":'we are',"you're":'you are',"that's":'that is',"there's":'there is',"isn't":'is not',"aren't":'are not',"didn't":'did not',"won't":'will not',"he's":'he is',"she's":'she is',"let's":'let us',"wasn't":'was not',"couldn't":'could not'};
+function shWords(t){
+  return String(t).toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean)
+    .flatMap(w=> (SH_CONTR[w] || w.replace(/'s$/,'')).split(' '));
+}
+function shScore(target, heard){
+  const a = shWords(target), b = shWords(heard);
+  if(!a.length || !b.length) return {score:0, hit:new Array(a.length).fill(false)};
+  const m = a.length, n = b.length, L = Array.from({length:m+1}, ()=> new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--) for(let j=n-1;j>=0;j--) L[i][j] = a[i]===b[j] ? L[i+1][j+1]+1 : Math.max(L[i+1][j], L[i][j+1]);
+  const hit = new Array(m).fill(false); let i=0, j=0;
+  while(i<m && j<n){ if(a[i]===b[j]){ hit[i]=true; i++; j++; } else if(L[i+1][j] >= L[i][j+1]) i++; else j++; }
+  return {score: Math.round(L[0][0]/m*100), hit};
+}
+
+/* ---- đọc mẫu (giọng Anh) ---- */
+function shVoice(){
+  try{ const vs = speechSynthesis.getVoices(); return vs.find(v=>/en-GB/i.test(v.lang) && /female|Google UK English Female|Serena|Kate|Martha/i.test(v.name)) || vs.find(v=>/en-GB/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)); }catch(e){ return null; }
+}
+function shSpeak(text, onend){
+  if(!('speechSynthesis' in window)){ onend && onend(); return; }
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); const v = shVoice();
+    if(v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = SH.rate;
+    if(onend){ u.onend = onend; u.onerror = onend; }
+    speechSynthesis.speak(u);
+  }catch(e){ onend && onend(); }
+}
+
+/* ---- giao diện ---- */
+function renderShadowing(){
+  const tid = state.currentTopic; SH.tid = tid; shStopAll();
+  const parts = shParts(tid); if(!parts.some(p=>p.key===SH.part)) SH.part = parts[0].key;
+  const part = parts.find(p=>p.key===SH.part), store = shStore(tid);
+  const vocab = (topicById(tid)||{words:[]}).words.map(w=>w.word).filter(w=>w.length>3).sort((a,b)=>b.length-a.length);
+  const mark = (s)=>{ let h = escHtml(s); vocab.forEach(w=>{ const re = new RegExp('\\b('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')\\b','gi'); h = h.replace(re, '<b class="sh-voc">$1</b>'); }); return h; };
+  const box = document.getElementById('shArea');
+  const ratio = shRatio(tid);
+  box.innerHTML = `
+    <div class="sh-head">
+      <div><h2>🎙️ Shadowing · Speaking</h2>
+      <p class="sh-guide">Bấm <b>🔊</b> nghe câu mẫu → bấm <b>🎙️ Nói theo</b> và đọc lại <b>ngay</b> với cùng tốc độ, ngữ điệu. ${SH_REC ? 'Máy sẽ nghe và chấm độ khớp từng từ.' : 'Trình duyệt này không chấm tự động: em ghi âm, nghe lại rồi tự đánh giá.'} Từ in đậm là từ vựng của unit.</p></div>
+      <div class="pr-ring" style="--p:${Math.round((ratio||0)*100)}"><span>${Math.round((ratio||0)*100)}%</span></div>
+    </div>
+    <div class="sh-parts">${parts.map(p=>{ const pc = shPartPct(tid,p); return `<button class="sh-part${p.key===SH.part?' on':''}" data-shp="${p.key}">${p.label}<small>${pc}%</small></button>`; }).join('')}</div>
+    <div class="sh-q">
+      <div class="sh-qlab">${part.key==='p2' ? '🗂 Cue card' : '❓ Examiner'}</div>
+      <div class="sh-qtext">${escHtml(part.q)} <button class="say-mini" data-shq="1" title="Nghe câu hỏi">🔊</button></div>
+      ${part.points ? `<div class="sh-points">You should say:<ul>${part.points.map(x=>`<li>${escHtml(x)}</li>`).join('')}</ul></div>` : ''}
+    </div>
+    <div class="sh-tools">
+      <span>Tốc độ:</span>${[[0.75,'Chậm'],[0.9,'Vừa'],[1,'Chuẩn']].map(([r,l])=>`<button class="sh-chip${SH.rate===r?' on':''}" data-shr="${r}">${l}</button>`).join('')}
+      <button class="sh-chip${SH.hide?' on':''}" data-shh="1">${SH.hide?'👁 Hiện chữ':'🙈 Ẩn chữ (khó hơn)'}</button>
+      <button class="sh-chip sh-auto" data-sha="1">▶ Shadow cả bài</button>
+    </div>
+    <ol class="sh-list${SH.hide?' hide':''}">${part.a.map((s,i)=>{ const k = part.key+'-'+i, sc = store.best[k];
+      return `<li class="sh-row" data-k="${k}" data-i="${i}">
+        <div class="sh-text">${mark(s)}</div>
+        <div class="sh-ctrl">
+          <button class="sh-btn" data-shl="${i}" title="Nghe mẫu">🔊</button>
+          <button class="sh-btn sh-mic" data-shm="${i}">🎙️ Nói theo</button>
+          <span class="sh-score ${sc==null?'':sc>=80?'g':sc>=50?'y':'r'}">${sc==null?'–':sc+'%'}</span>
+        </div>
+        <div class="sh-fb" id="shfb-${i}"></div>
+      </li>`; }).join('')}</ol>
+    <p class="sh-note">Mẹo: nghe câu 2–3 lần ở tốc độ <b>Chậm</b>, sau đó tăng lên <b>Chuẩn</b>. Điểm Practice tính theo điểm cao nhất của từng câu.</p>`;
+  box.querySelectorAll('[data-shp]').forEach(b=> b.onclick = ()=>{ SH.part = b.dataset.shp; renderShadowing(); });
+  box.querySelectorAll('[data-shr]').forEach(b=> b.onclick = ()=>{ SH.rate = +b.dataset.shr; renderShadowing(); });
+  box.querySelector('[data-shh]').onclick = ()=>{ SH.hide = !SH.hide; renderShadowing(); };
+  box.querySelector('[data-shq]').onclick = ()=> shSpeak(part.q + (part.points ? '. You should say: ' + part.points.join(', ') : ''));
+  box.querySelectorAll('[data-shl]').forEach(b=> b.onclick = ()=> shSpeak(part.a[+b.dataset.shl]));
+  box.querySelectorAll('[data-shm]').forEach(b=> b.onclick = ()=> shTry(part, +b.dataset.shm, b));
+  box.querySelector('[data-sha]').onclick = (e)=> shAuto(part, e.currentTarget);
+}
+
+function shStopAll(){
+  if(SH.auto){ SH.auto.stop = true; SH.auto = null; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if(SH.rec){ try{ SH.rec.abort(); }catch(e){} SH.rec = null; }
+  try{ stopVoiceRecording(); }catch(e){}
+}
+
+function shSave(part, i, score){
+  const tid = SH.tid, st = shStore(tid), k = part.key+'-'+i;
+  st.best[k] = Math.max(st.best[k]||0, score); st.total = shTotal(tid); st.at = Date.now();
+  const done = part.a.every((_,j)=> st.best[part.key+'-'+j] != null);
+  if(done){ const key = part.key+'@'+new Date().toDateString(); st.log = st.log || {};
+    if(!st.log[key]){ st.log[key] = 1; try{ dlAttempt(dlSkillOf(tid), dlDay(), shPartPct(tid, part), 100); }catch(e){} } }
+  try{ saveProgress(); }catch(e){}
+  try{ updateSectionScores(); }catch(e){}
+}
+function shShowScore(i, score){
+  const row = document.querySelector(`.sh-row[data-i="${i}"] .sh-score`); if(!row) return;
+  const best = (shStore(SH.tid).best || {});
+  const k = document.querySelector(`.sh-row[data-i="${i}"]`).dataset.k, b = best[k];
+  row.className = 'sh-score ' + (b>=80?'g':b>=50?'y':'r'); row.textContent = b + '%';
+}
+
+// Nói theo 1 câu: chấm bằng nhận dạng giọng nói, hoặc ghi âm + tự đánh giá
+function shTry(part, i, btn){
+  const target = part.a[i], fb = document.getElementById('shfb-'+i);
+  if(SH.rec){ try{ SH.rec.stop(); }catch(e){} return; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if(SH_REC){
+    const r = new SH_REC(); SH.rec = r; r.lang = 'en-GB'; r.interimResults = false; r.maxAlternatives = 3;
+    btn.classList.add('rec'); btn.textContent = '⏺ Đang nghe… (bấm để dừng)'; fb.innerHTML = '<span class="muted">Em đọc to câu này nhé…</span>';
+    let got = false;
+    r.onresult = (e)=>{
+      got = true; const alts = Array.from(e.results[0]).map(x=>x.transcript);
+      let best = {score:-1}; alts.forEach(t=>{ const s = shScore(target, t); if(s.score > best.score) best = Object.assign(s, {heard:t}); });
+      const words = target.split(/\s+/); let wi = 0; const tw = shWords(target);
+      // tô màu từng từ theo kết quả khớp
+      const html = words.map(w=>{ const n = shWords(w).length; const ok = best.hit.slice(wi, wi+n).every(Boolean); wi += n; return `<span class="${ok?'ok':'miss'}">${escHtml(w)}</span>`; }).join(' ');
+      fb.innerHTML = `<div class="sh-cmp">${html}</div><div class="muted">Máy nghe được: “${escHtml(best.heard)}” · <b>${best.score}%</b> ${best.score>=80?'🎉 Rất tốt!':best.score>=50?'👍 Khá, thử lại cho trôi chảy hơn':'💪 Nghe lại mẫu rồi thử lần nữa'}</div>`;
+      shSave(part, i, best.score); shShowScore(i, best.score);
+    };
+    r.onerror = (e)=>{ if(e.error==='not-allowed' || e.error==='service-not-allowed'){ fb.innerHTML = '<span class="muted">Trình duyệt chưa cho dùng micro. Em bấm vào biểu tượng 🔒 trên thanh địa chỉ và cho phép Micro.</span>'; } else if(e.error==='no-speech'){ fb.innerHTML = '<span class="muted">Chưa nghe thấy gì, em nói to hơn và thử lại nhé.</span>'; } };
+    r.onend = ()=>{ SH.rec = null; btn.classList.remove('rec'); btn.textContent = '🎙️ Nói theo'; if(!got && !fb.textContent.trim()) fb.innerHTML = ''; };
+    try{ r.start(); }catch(e){ SH.rec = null; }
+    return;
+  }
+  // Không có nhận dạng giọng nói: ghi âm rồi tự đánh giá
+  if(btn.classList.contains('rec')){ stopVoiceRecording(); return; }
+  startVoiceRecording(
+    ()=>{ btn.classList.add('rec'); btn.textContent = '⏹ Dừng ghi'; fb.innerHTML = '<span class="muted">Đang ghi âm… đọc xong bấm Dừng.</span>'; },
+    ()=>{ btn.classList.remove('rec'); btn.textContent = '🎙️ Nói theo';
+      fb.innerHTML = `<div class="sh-self"><button class="sh-chip" data-x="me">▶ Nghe giọng em</button><button class="sh-chip" data-x="model">🔊 Nghe mẫu</button>
+        <span>Em thấy mình đọc:</span><button class="sh-chip g" data-v="90">Giống mẫu</button><button class="sh-chip y" data-v="65">Gần giống</button><button class="sh-chip r" data-v="35">Chưa giống</button></div>`;
+      fb.querySelector('[data-x="me"]').onclick = ()=> playLastRecording();
+      fb.querySelector('[data-x="model"]').onclick = ()=> shSpeak(target);
+      fb.querySelectorAll('[data-v]').forEach(b=> b.onclick = ()=>{ const v = +b.dataset.v; shSave(part, i, v); shShowScore(i, v); fb.innerHTML = `<span class="muted">Đã lưu: ${v}%</span>`; });
+    },
+    ()=>{ fb.innerHTML = '<span class="muted">Không dùng được micro trên trình duyệt này. Em vẫn có thể nghe mẫu và đọc theo thành tiếng.</span>'; }
+  );
+}
+
+// Tự động: đọc mẫu từng câu, chừa khoảng lặng để em nói theo
+function shAuto(part, btn){
+  if(SH.auto){ shStopAll(); btn.textContent = '▶ Shadow cả bài'; document.querySelectorAll('.sh-row').forEach(r=>r.classList.remove('cur','yours')); return; }
+  const run = {stop:false}; SH.auto = run; btn.textContent = '⏹ Dừng';
+  let i = 0;
+  const step = ()=>{
+    if(run.stop) return;
+    if(i >= part.a.length){ SH.auto = null; btn.textContent = '▶ Shadow cả bài'; document.querySelectorAll('.sh-row').forEach(r=>r.classList.remove('cur','yours')); return; }
+    const row = document.querySelector(`.sh-row[data-i="${i}"]`);
+    document.querySelectorAll('.sh-row').forEach(r=>r.classList.remove('cur','yours')); row && row.classList.add('cur');
+    row && row.scrollIntoView({block:'center', behavior:'smooth'});
+    const t0 = Date.now();
+    shSpeak(part.a[i], ()=>{
+      if(run.stop) return;
+      const dur = Math.max(1500, (Date.now()-t0) * 1.15);
+      row && row.classList.add('yours');
+      setTimeout(()=>{ i++; step(); }, dur);
+    });
+  };
+  step();
+}
+
+/* ---- gắn vào Practice ---- */
+if(typeof practiceList === 'function'){
+  const _plSH = practiceList;
+  practiceList = function(tid){ const l = _plSH.apply(this, arguments); return shAvail(tid) ? l.concat([SH_ACT]) : l; };
+}
+if(typeof activityRatio === 'function'){
+  const _arSH = activityRatio;
+  activityRatio = function(tid, id){ return id==='shadow' ? shRatio(tid) : _arSH.apply(this, arguments); };
+}
+if(typeof launchActivity === 'function'){
+  const _laSH = launchActivity;
+  launchActivity = function(id){
+    if(id==='shadow'){ exerciseShell('<div id="shArea"></div>'); const back = document.getElementById('backToGrid'); if(back) back.addEventListener('click', shStopAll, true); return renderShadowing(); }
+    return _laSH.apply(this, arguments);
+  };
+}
+if(typeof clearAllTimers === 'function'){ const _catSH = clearAllTimers; clearAllTimers = function(){ shStopAll(); return _catSH.apply(this, arguments); }; }
 
 </script>
 </body>
