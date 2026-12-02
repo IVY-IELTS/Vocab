@@ -7449,6 +7449,7 @@ async function cloudPush(){
   try{
     let blob = LZString.compressToBase64(JSON.stringify(compactProgress()));
     if(blob.length > 900000) blob = null;          // quá lớn thì chỉ lưu phần tóm tắt
+    if(SESS && SESS.uid===u.uid && !(await sessionCheck())) return;
     await CLOUD.db.collection('students').doc(u.uid).set({
       name: currentStudent.name, classCode: currentStudent.cls, summary: progressSummary(),
       blob, clientUpdatedAt: Date.now(), updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -7554,6 +7555,7 @@ function showCloudLogin(why){
         await cloudPull(uid);
         CLOUD.className = cdata.name || '';
         storage.set('cloud_last', {code, name: lastName});
+        CLOUD.fresh = true;
         loginAs({id:uid, name: displayName, cls:code, cloud:true});
         cloudSchedulePush(1500);
       };
@@ -7565,6 +7567,10 @@ function showCloudLogin(why){
         await finish(uid, await realNameOf(uid, name), normUser(name));
         return;
       }catch(e){ if(e.code==='auth/network-request-failed' || e.code==='auth/too-many-requests') throw e; }
+      /* lớp "chỉ tài khoản cô cấp": khóa tài khoản tự tạo và không cho tự đăng ký */
+      if(cdata.strict === true){
+        err.style.color = ''; err.textContent = 'Tên đăng nhập hoặc mật khẩu chưa đúng. Lớp này chỉ dùng tài khoản cô cấp (tên đăng nhập + mật khẩu 6 số trên phiếu). Nếu em chưa có phiếu, em nhờ cô cấp nhé.'; btn.disabled = false; return;
+      }
       /* 2) tài khoản cũ học sinh tự tạo (họ tên + PIN 4 số) – vẫn cho vào dù lớp đã chuyển sang tài khoản cô cấp */
       if(/^\d{4}$/.test(pin) && name.split(' ').length >= 2){
         try{
@@ -7599,6 +7605,7 @@ function showCloudLogin(why){
       }
       CLOUD.className = (cls.data()||{}).name || '';
       storage.set('cloud_last', {code, name});
+      CLOUD.fresh = true;
       loginAs({id:uid, name, cls:code, cloud:true});
       cloudSchedulePush(1500);
     }catch(e){ err.style.color = ''; err.textContent = authMsg(e); btn.disabled = false; }
@@ -7628,7 +7635,7 @@ if(cloudOn()){
   /* học sinh quay lại: khôi phục phiên đăng nhập trên mạng */
   if(currentStudent && currentStudent.cloud){
     cloudInit().then(()=> CLOUD.auth.onAuthStateChanged(u=>{
-      if(u && currentStudent && u.uid===currentStudent.id){ cloudBadge('ok'); cloudLoadAssignments(); cloudSchedulePush(3000); }
+      if(u && currentStudent && u.uid===currentStudent.id){ cloudBadge('ok'); cloudLoadAssignments(); cloudSchedulePush(3000); sessionStart(u.uid, currentStudent.cls, false); }
     })).catch(()=>{});
   }
   /* học sinh dùng tài khoản cũ (chỉ trên máy) thì mời vào lớp */
@@ -7656,6 +7663,87 @@ function showCloudAccount(){
     storage.set('last', null);
     ov.classList.remove('show');
     enterGuest();
+  };
+}
+
+
+/* ===================== CHỐNG CHIA SẺ TÀI KHOẢN =====================
+   - Mỗi tài khoản chỉ dùng trên 1 máy tại một thời điểm: đăng nhập máy mới thì máy cũ tự đăng xuất.
+   - Ghi lại các thiết bị đã đăng nhập để cô xem (trang giáo viên, tab Tài khoản học sinh).
+   - Cô có thể "Đăng xuất khỏi mọi máy" (ghi classes/{lớp}.kick[uid] = thời điểm).                         */
+let SESS = null;
+function devId(){ let d = storage.get('ivy_dev'); if(!d){ d = Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); storage.set('ivy_dev', d); } return d; }
+function devName(){
+  const u = navigator.userAgent || '';
+  const os = /iPhone|iPad|iPod/.test(u) ? 'iPhone/iPad' : /Android/.test(u) ? 'Android' : /Macintosh|Mac OS/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /CrOS/.test(u) ? 'Chromebook' : 'Máy khác';
+  const br = /Edg\//.test(u) ? 'Edge' : /Zalo/i.test(u) ? 'Zalo' : /FBAN|FBAV/.test(u) ? 'Facebook' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : '';
+  return os + (br ? ' · ' + br : '');
+}
+async function sessionStart(uid, code, fresh){
+  try{
+    if(!CLOUD.ready || !uid || String(uid).startsWith('giao-vien')) return;
+    const kSid = 'ivy_sid_' + uid, kStart = 'ivy_sst_' + uid;
+    let sid = storage.get(kSid);
+    const ref = CLOUD.db.collection('students').doc(uid);
+    const doc = await ref.get(); const data = (doc.exists && doc.data()) || {};
+    if(fresh || !sid){
+      sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      storage.set(kSid, sid); storage.set(kStart, Date.now());
+      const d = devId(), devices = Object.assign({}, data.devices || {});
+      devices[d] = {name: devName(), first: (devices[d] && devices[d].first) || Date.now(), last: Date.now()};
+      await ref.set({session: {id: sid, dev: d, name: devName(), at: Date.now()}, devices}, {merge: true});
+    }
+    SESS = {uid, code, sid, start: storage.get(kStart) || Date.now(), kicked: false};
+    if(!fresh && !(await sessionCheck())) return;
+    clearInterval(SESS.timer);
+    SESS.timer = setInterval(()=>{ if(document.visibilityState === 'visible') sessionCheck(); }, 45000);
+  }catch(e){}
+}
+async function sessionCheck(){
+  if(!SESS || SESS.kicked) return !(SESS && SESS.kicked);
+  try{
+    const st = await CLOUD.db.collection('students').doc(SESS.uid).get();
+    const ses = ((st.exists && st.data()) || {}).session;
+    if(ses && ses.id && ses.id !== SESS.sid){ sessionKick('other', ses.name); return false; }
+    const cl = await CLOUD.db.collection('classes').doc(SESS.code).get();
+    const k = (((cl.exists && cl.data()) || {}).kick || {})[SESS.uid];
+    if(k && k > SESS.start){ sessionKick('teacher'); return false; }
+  }catch(e){}
+  return true;
+}
+async function sessionKick(why, where){
+  if(!SESS || SESS.kicked) return;
+  SESS.kicked = true; clearInterval(SESS.timer);
+  try{ storage.set('ivy_sid_' + SESS.uid, null); }catch(e){}
+  try{ clearAllTimers(); }catch(e){}
+  try{ if(CLOUD.ready) await CLOUD.auth.signOut(); }catch(e){}
+  try{ storage.set('last', null); }catch(e){}
+  try{ enterGuest(); }catch(e){}
+  const ov = document.getElementById('loginOverlay');
+  document.getElementById('loginCard').innerHTML = `
+    <h2>🔒 Em đã bị đăng xuất</h2>
+    <p class="rv-lead">${why === 'teacher' ? 'Cô vừa đăng xuất tài khoản của em khỏi mọi thiết bị.' : `Tài khoản của em vừa được đăng nhập trên một thiết bị khác${where ? ` (<b>${escHtml(where)}</b>)` : ''}. Mỗi tài khoản chỉ dùng được trên một máy tại một thời điểm.`}<br><br>
+    Nếu đó không phải em, hãy báo cô ngay để cô đổi mật khẩu. <b>Không đưa tài khoản cho người khác</b>, vì kết quả học của em sẽ bị tính sai.</p>
+    <div class="pg-actions"><button class="pg-btn go" id="kickIn">Đăng nhập lại</button></div>`;
+  ov.classList.add('show');
+  document.getElementById('kickIn').onclick = ()=> showCloudLogin();
+  SESS = null;
+}
+if(cloudOn()){
+  const _laSess = loginAs;
+  loginAs = function(s){
+    const r = _laSess.apply(this, arguments);
+    if(s && s.cloud){ const fresh = !!CLOUD.fresh; CLOUD.fresh = false; cloudInit().then(()=> sessionStart(s.id, s.cls, fresh)).catch(()=>{}); }
+    return r;
+  };
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible' && SESS) sessionCheck(); });
+}
+/* Khách chưa đăng nhập không mở được bài học (chỉ xem trang chủ) */
+if(cloudOn()){
+  const _otGuard = openTopic;
+  openTopic = function(){
+    if(!currentStudent){ PENDING_AFTER_LOGIN = null; const args = arguments; showCloudLogin('Em đăng nhập bằng tài khoản cô cấp để vào học nhé.'); PENDING_AFTER_LOGIN = ()=> _otGuard.apply(this, args); return; }
+    return _otGuard.apply(this, arguments);
   };
 }
 

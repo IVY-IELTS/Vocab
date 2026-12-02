@@ -469,6 +469,12 @@ async function createStudentAccount(code, name, used){
   used.add(u);
   return {name, username: u, password: pw, uid};
 }
+async function kickStudent(uid){
+  if(!uid || !T.cls) return;
+  const ref = T.db.collection('classes').doc(T.cls.code);
+  const snap = await ref.get(); const kick = Object.assign({}, ((snap.exists && snap.data()) || {}).kick || {});
+  kick[uid] = Date.now(); await ref.set({kick}, {merge:true}); T.cls.kick = kick;
+}
 async function renderAccounts(){
   if(!T.cls) return;
   $('panel').innerHTML = '<div class="card muted">Đang tải danh sách tài khoản…</div>';
@@ -476,7 +482,25 @@ async function renderAccounts(){
   catch(e){ $('panel').innerHTML = `<div class="card"><h3>Chưa mở được danh sách tài khoản</h3><p class="muted">Cô cần cập nhật <b>Firestore Rules</b> (thêm quyền cho mục tài khoản học sinh). Nhắn Claude để lấy đoạn rules mới.</p><p class="muted">${esc(e.code||e.message||'')}</p></div>`; return; }
   const managed = T.cls.managed !== false;
   const R = T.roster;
+  const rosterUids = new Set(R.map(r=>r.uid));
+  const selfReg = T.students.filter(x=> !rosterUids.has(x.uid));
+  const strict = T.cls.strict === true;
+  const stOf = uid => T.students.find(x=>x.uid===uid) || {};
+  const devCell = (st)=>{ const D = Object.values(st.devices||{}); if(!D.length) return '<span class="muted">–</span>';
+    const tip = D.sort((a,b)=>(b.last||0)-(a.last||0)).map(d=>`${d.name} · lần cuối ${new Date(d.last||0).toLocaleString('vi-VN')}`).join('\n');
+    return `<span title="${esc(tip)}" style="cursor:help">${D.length>=3?'⚠️ ':''}<b style="color:${D.length>=3?'#8F2E24':'inherit'}">${D.length}</b> máy</span>`; };
+  const nowCell = (st)=> st.session && st.session.name ? `<span class="muted" title="${esc(new Date(st.session.at||0).toLocaleString('vi-VN'))}">${esc(st.session.name)}</span>` : '<span class="muted">–</span>';
   $('panel').innerHTML = `
+    <div class="card" style="border-left:5px solid ${strict?'#2C8443':'#C9861B'}">
+      <h3 style="margin-top:0">🔐 Bảo mật tài khoản</h3>
+      <ul style="margin:0 0 10px 18px;padding:0;line-height:1.7">
+        <li>✅ <b>Mỗi tài khoản chỉ dùng trên 1 máy cùng lúc.</b> Nếu ai đăng nhập ở máy khác, máy trước sẽ tự đăng xuất và hiện cảnh báo.</li>
+        <li>✅ Cột <b>Thiết bị</b> cho biết mỗi em đã đăng nhập trên bao nhiêu máy. Có <b>⚠️ từ 3 máy</b> trở lên là dấu hiệu cho người khác mượn tài khoản.</li>
+        <li>${strict ? '✅ <b>Lớp chỉ cho đăng nhập bằng tài khoản cô cấp.</b> Tài khoản tự tạo (họ tên + PIN) đã bị khóa.' : `⚠️ <b>Lớp vẫn cho đăng nhập bằng tài khoản tự tạo (họ tên + PIN)</b>${selfReg.length ? ` – hiện có <b>${selfReg.length}</b> tài khoản tự tạo` : ''}.`}</li>
+      </ul>
+      ${strict ? '<button class="btn small" id="acStrict" data-v="0">Mở lại đăng nhập bằng tài khoản tự tạo</button>' : `<button class="btn primary small" id="acStrict" data-v="1">🔒 Chỉ cho đăng nhập bằng tài khoản cô cấp</button> <span class="muted">Nên bật sau khi đã cấp tài khoản cho cả lớp.</span>`}
+      ${selfReg.length ? `<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Tài khoản tự tạo (${selfReg.length}) – ${strict?'đã bị khóa':'sẽ bị khóa khi bật'}</summary><p class="muted" style="margin:6px 0 0">${selfReg.map(x=>esc(x.name||'')).join(', ')}</p><p class="muted">Cô cấp tài khoản mới cho các em này ở ô bên dưới. Tiến độ cũ vẫn xem được ở tab Học sinh.</p></details>` : ''}
+    </div>
     <div class="card">
       <h3 style="margin-top:0">Cấp tài khoản cho lớp ${esc(T.cls.code)}</h3>
       ${managed ? '' : `<p class="pill y" style="display:inline-block">Lớp này đang cho học sinh tự đăng ký bằng họ tên + PIN.</p> <button class="btn small" id="acMng">Chuyển sang: chỉ dùng tài khoản cô cấp</button>`}
@@ -489,13 +513,20 @@ async function renderAccounts(){
         <h3 style="margin:0;flex:1">Danh sách tài khoản (${R.length})</h3>
         ${R.length ? '<button class="btn small" id="acPrint">🖨 In phiếu tài khoản</button><button class="btn small" id="acXls">⬇ Xuất Excel</button>' : ''}
       </div>
-      ${R.length ? `<div class="tscroll"><table><thead><tr><th>#</th><th>Họ tên</th><th>Tên đăng nhập</th><th>Mật khẩu</th><th></th></tr></thead><tbody>
+      ${R.length ? `<div class="tscroll"><table><thead><tr><th>#</th><th>Họ tên</th><th>Tên đăng nhập</th><th>Mật khẩu</th><th>Thiết bị</th><th>Đang dùng</th><th></th></tr></thead><tbody>
         ${R.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.name)}</b></td><td><code style="font-size:15px">${esc(r.username)}</code></td><td><code style="font-size:15px">${esc(r.password)}</code></td>
-          <td style="white-space:nowrap"><button class="btn small" data-pw="${esc(r.id)}">Đổi mật khẩu</button> <button class="btn small danger" data-del="${esc(r.id)}">Xóa</button></td></tr>`).join('')}
+          <td>${devCell(stOf(r.uid))}</td><td>${nowCell(stOf(r.uid))}</td>
+          <td style="white-space:nowrap"><button class="btn small" data-kick="${esc(r.uid)}" title="Đăng xuất tài khoản này trên mọi thiết bị">⏏ Đăng xuất mọi máy</button> <button class="btn small" data-pw="${esc(r.id)}">Đổi mật khẩu</button> <button class="btn small danger" data-del="${esc(r.id)}">Xóa</button></td></tr>`).join('')}
       </tbody></table></div>
       <p class="muted">Học sinh vào <b>${esc(siteUrl())}</b> → 🔑 Đăng nhập → nhập <b>Mã lớp ${esc(T.cls.code)}</b>, tên đăng nhập và mật khẩu.</p>`
       : '<p class="muted">Chưa có tài khoản nào. Dán danh sách họ tên ở trên rồi bấm "Tạo tài khoản".</p>'}
     </div>`;
+  $('acStrict').onclick = async ()=>{
+    const v = $('acStrict').dataset.v === '1';
+    if(v && !confirm('Bật chế độ này thì các tài khoản học sinh tự tạo (họ tên + PIN) sẽ không đăng nhập được nữa. Cô đã cấp tài khoản cho cả lớp chưa?')) return;
+    await T.db.collection('classes').doc(T.cls.code).set({strict: v, managed: true}, {merge:true}); T.cls.strict = v; T.cls.managed = true; renderAccounts();
+  };
+  document.querySelectorAll('[data-kick]').forEach(b=> b.onclick = async ()=>{ await kickStudent(b.dataset.kick); b.textContent = '✓ Đã đăng xuất'; b.disabled = true; });
   if($('acMng')) $('acMng').onclick = async ()=>{ await T.db.collection('classes').doc(T.cls.code).set({managed:true},{merge:true}); T.cls.managed = true; renderAccounts(); };
   $('acCreate').onclick = async ()=>{
     const names = $('acNames').value.split('\n').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean);
@@ -526,6 +557,7 @@ async function renderAccounts(){
       await a.currentUser.updatePassword(studentPass(T.cls.code, pw));
       await a.signOut();
       await T.db.collection('classes').doc(T.cls.code).collection('roster').doc(r.id).set({password: pw}, {merge:true});
+      try{ await kickStudent(r.uid); }catch(e){}
       renderAccounts();
     }catch(e){ alert('Chưa đổi được mật khẩu: ' + authMsg(e)); b.disabled = false; }
   });
@@ -887,13 +919,14 @@ function newClassDialog(edit){
     <label class="f"><span>Tên lớp</span><input id="cName" maxlength="60" placeholder="VD: Pre-IELTS Tiền Hải K1 – Tối 2-4-6" value="${esc(edit?edit.name||'':'')}"></label>
     <label class="f"><span>Ghi chú</span><input id="cNote" maxlength="120" value="${esc(edit?edit.note||'':'')}"></label>
     <label class="f" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="cManaged" ${!edit || edit.managed!==false ? 'checked' : ''} style="width:auto;margin-top:4px"><span><b>Cô cấp tài khoản cho học sinh</b> (khuyên dùng). Bỏ chọn nếu muốn học sinh tự đăng ký bằng họ tên + PIN.</span></label>
+    <label class="f" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="cStrict" ${edit && edit.strict===true ? 'checked' : ''} style="width:auto;margin-top:4px"><span><b>Chỉ cho đăng nhập bằng tài khoản cô cấp</b>: khóa các tài khoản cũ học sinh tự tạo (họ tên + PIN). Bật sau khi đã cấp tài khoản cho cả lớp.</span></label>
     <div class="err" id="cErr"></div>
     <div style="display:flex;gap:8px"><button class="btn primary" id="cSave">Lưu</button><button class="btn" onclick="closeModal()">Hủy</button></div>`);
   $('cSave').onclick = async ()=>{
     const code = edit ? edit.code : $('cCode').value.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/Đ/g,'D').replace(/[^A-Z0-9-]/g,'');
     if(code.length < 3) return $('cErr').textContent = 'Mã lớp cần ít nhất 3 ký tự (chữ, số, gạch nối).';
     if(!edit && T.classes.some(c=>c.code===code)) return $('cErr').textContent = 'Mã lớp này đã có.';
-    await T.db.collection('classes').doc(code).set({name: $('cName').value.trim(), note: $('cNote').value.trim(), managed: $('cManaged').checked,
+    await T.db.collection('classes').doc(code).set({name: $('cName').value.trim(), note: $('cNote').value.trim(), managed: $('cManaged').checked, strict: $('cStrict').checked,
       ...(edit ? {} : {createdAt: firebase.firestore.FieldValue.serverTimestamp()})}, {merge:true});
     closeModal(); loadClasses(code);
   };
