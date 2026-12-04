@@ -347,7 +347,7 @@ function studentDetail(s){
       ${tps.map(t=>`<tr><td>${esc(topicName(t.id))}</td><td>${t.learned}/${t.total} · thuộc ${t.mastered}</td><td>${bar(t.sec.learn)}</td><td>${bar(t.sec.game)}</td><td>${bar(t.sec.practice)}</td><td>${bar(t.sec.review)}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="muted">Em chưa học unit nào.</p>'}
     ${Object.keys(rdOf(s)).length ? `<h3 style="margin:14px 0 6px">Pre/Post-Reading</h3><div class="tscroll"><table><thead><tr><th>Bài</th><th>Điểm lần đầu</th><th>Thời gian</th><th>Chống gian lận</th><th>Lần làm</th></tr></thead><tbody>
-      ${Object.entries(rdOf(s)).sort().map(([k,x])=>`<tr><td>${esc(topicName(x.tid))} · ${RT_PART[x.part]||x.part}<br><b>${esc(x.title)}</b></td><td>${x.test ? x.ten+'/'+(x.scale||10)+' điểm' : x.sc+'/'+x.tot}</td><td>${rdDur(x.dur)}</td><td>${rdFlags(x)}</td><td>${x.tries||1}</td></tr>`).join('')}
+      ${Object.entries(rdOf(s)).sort().map(([k,x])=>`<tr><td>${esc(topicName(x.tid))} · ${rtPL(x.tid, x.part)||x.part}<br><b>${esc(x.title)}</b></td><td>${x.test ? x.ten+'/'+(x.scale||10)+' điểm' : x.sc+'/'+x.tot}</td><td>${rdDur(x.dur)}</td><td>${rdFlags(x)}</td><td>${x.tries||1}</td></tr>`).join('')}
     </tbody></table></div>` : ''}
     <h3 style="margin:14px 0 6px">Từ hay sai</h3>
     <p>${(sm.weak||[]).length ? sm.weak.map(w=>`<span class="pill y" style="margin:2px">${esc(w.w)} ×${w.n}</span>`).join(' ') : '<span class="muted">Chưa có.</span>'}</p>
@@ -364,6 +364,8 @@ function studentDetail(s){
 /* ---------- Pre/Post-Reading ---------- */
 const RT_PART = {pre:'Pre-Reading', post:'Post-Reading', test:'Vocabulary Test'};
 const RT_LIST = {"PRE-R3":{"pre":[{"id":"p1","title":"Passage 1: William Kamkwamba","n":9},{"id":"p2","title":"Passage 2: Reducing errors in memory","n":8},{"id":"p3","title":"Passage 3: Patrick Malone (Part 2)","n":8},{"id":"p4","title":"Passage 4: Fighting fear using virtual reality","n":11}],"post":[{"id":"p1","title":"Passage 1: William Kamkwamba","n":8},{"id":"p2","title":"Passage 2: Reducing errors in memory","n":8},{"id":"p3","title":"Passage 3: Patrick Malone (Part 2)","n":8},{"id":"p4","title":"Passage 4: Fighting fear using virtual reality","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 3","n":38}]},"PRE-R1":{"pre":[{"id":"p1","title":"Guided Practice 1: The value of friendship","n":7},{"id":"p2","title":"Guided Practice 2: Making friends","n":7},{"id":"p3","title":"Exam Focus 1: Online and real friends","n":8},{"id":"p4","title":"Exam Focus 2: Closing the Gender Gap in Family","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 1","n":32}]},"PRE-R2":{"pre":[{"id":"p1","title":"Guided Practice 1: The search for the lost Inca city","n":7},{"id":"p2","title":"Guided Practice 2: The world’s friendliest city","n":7},{"id":"p3","title":"Exam Focus 1: A city survey with a difference","n":8},{"id":"p4","title":"Exam Focus 2: The best cities in the world","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 2","n":33}]},"PRE-R4":{"pre":[{"id":"p1","title":"Guided Practice 1: Financier of the United States","n":7},{"id":"p2","title":"Guided Practice 2: Wine tourism","n":7},{"id":"p3","title":"Exam Focus 1: The Future Of Malls","n":8},{"id":"p4","title":"Exam Focus 2: Is this the end of the High Street?","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 4","n":40}]},"PRE-R5":{"pre":[{"id":"p1","title":"Guided Practice 1: Demand for Water in the United States","n":7},{"id":"p2","title":"Guided Practice 2: The changing environment of Australia","n":7},{"id":"p3","title":"Exam Focus 1: What Is Happening to Our Planet?","n":8},{"id":"p4","title":"Exam Focus 2: More Cavities Needed","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 5","n":40}]},"PRE-R6":{"pre":[{"id":"p1","title":"Guided Practice 1: The Wright brothers","n":7},{"id":"p2","title":"Guided Practice 2: The electric revolution","n":8},{"id":"p3","title":"Exam Focus 1: Brackley College Supermileage team","n":7},{"id":"p4","title":"Exam Focus 2: The Boeing 787","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 6","n":40}]},"PRE-R7":{"pre":[{"id":"p1","title":"Guided Practice 1: Hot Days, Hot Nights","n":7},{"id":"p2","title":"Guided Practice 2: Amphibians in the World","n":7},{"id":"p3","title":"Exam Focus 1: Global Warming","n":8},{"id":"p4","title":"Exam Focus 2: The Modern Zoo","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 7","n":40}]},"PRE-R8":{"pre":[{"id":"p1","title":"Guided Practice 1: Education And The Workplace In The Uk","n":7},{"id":"p2","title":"Guided Practice 2: A Workaholic Economy","n":7},{"id":"p3","title":"Exam Focus 1: Globalisation of Education and the Workplace","n":8},{"id":"p4","title":"Exam Focus 2: Job-Sharing: Half a Job Is Better than None","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 8","n":39}]},"PRE-R9":{"pre":[{"id":"p1","title":"Guided Practice 1: Gifted students: acceleration or enrichment?","n":7},{"id":"p2","title":"Guided Practice 2: Where’s the classroom gone?","n":7},{"id":"p3","title":"Exam Focus 1: Speed reading","n":8},{"id":"p4","title":"Exam Focus 2: Public Libraries","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 9","n":40}]},"PRE-R10":{"pre":[{"id":"p1","title":"Guided Practice 1: Food Culture Shock","n":10},{"id":"p2","title":"Exam Focus 1: Elements, compounds and flavourings","n":10},{"id":"p3","title":"Exam Focus 2: Food Agency Takes on Industry over Junk Labels","n":10}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 10","n":40}]},"PRE-L1":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 1","n":27}]},"PRE-L2":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 2","n":19}]},"PRE-L3":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 3","n":27}]},"PRE-L4":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 4","n":31}]},"PRE-L5":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 5","n":40}]},"PRE-L6":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 6","n":40}]},"PRE-L7":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 7","n":30}]},"PRE-L8":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 8","n":33}]},"PRE-L9":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 9","n":40}]},"PRE-L10":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 10","n":40}]},"PRE-W1":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 1","n":40}]},"PRE-W2":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 2","n":40}]},"PRE-W3":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 3","n":40}]},"PRE-W4":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 4","n":40}]},"PRE-W5":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 5","n":40}]},"PRE-W6":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 6","n":40}]},"PRE-S1":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 1","n":35}]},"PRE-S2":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 2","n":40}]},"PRE-S3":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 3","n":34}]},"PRE-S4":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 4","n":30}]},"PRE-S5":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 5","n":30}]},"PRE-S6":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 6","n":33}]},"PRE-S7":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 7","n":39}]},"PRE-S8":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 8","n":37}]},"PRE-S9":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 9","n":29}]},"PRE-S10":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 10","n":33}]},"PRE-S11":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 11","n":35}]},"PRE-S12":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 12","n":31}]}};
+Object.assign(RT_LIST, {"PRE-L1": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 1: Friends Abroad", "n": 19}], "post": [{"id": "ql", "title": "Post-Listening · Unit 1: Friends Abroad", "n": 14}]}, "PRE-L2": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 2: Hobbies, Interests and Sports", "n": 16}], "post": [{"id": "ql", "title": "Post-Listening · Unit 2: Hobbies, Interests and Sports", "n": 14}]}, "PRE-L3": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 3: Academic and Personal Interests", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 3: Academic and Personal Interests", "n": 14}]}, "PRE-L4": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 4: On-Campus Services", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 4: On-Campus Services", "n": 14}]}, "PRE-L5": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 5: Studying, Exams and Revision", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 5: Studying, Exams and Revision", "n": 14}]}, "PRE-L6": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 6: Work", "n": 16}], "post": [{"id": "ql", "title": "Post-Listening · Unit 6: Work", "n": 14}]}, "PRE-L7": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 7: Shopping and Spending", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 7: Shopping and Spending", "n": 14}]}, "PRE-L8": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 8: Comparing Cultures", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 8: Comparing Cultures", "n": 14}]}, "PRE-L9": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 9: Work-Life Balance", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 9: Work-Life Balance", "n": 14}]}, "PRE-L10": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 10: Food and Cooking", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 10: Food and Cooking", "n": 14}]}});
+function rtPL(tid, part){ return (/^PRE-L\d+$/.test(tid||'') && part!=='test') ? ({pre:'Pre-Listening', post:'Post-Listening'})[part] : (RT_PART[part]||part); }
 function rdOf(s){ return (sumOf(s).reading) || {}; }
 function rdDur(sec){ sec = sec||0; return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
 function rdFlags(r){
@@ -382,8 +384,8 @@ function rdKeys(){
 }
 function rdOpenPanel(){
   const open = (T.cls && T.cls.open) || {};
-  const units = Object.keys(RT_LIST).filter(tid=> /^PRE-R\d+$/.test(tid)).sort((a,b)=> +a.slice(5) - +b.slice(5));
-  return `<div class="card"><h3 style="margin:0 0 4px">🔒 Mở / đóng bài Pre-Reading · Post-Reading cho lớp ${esc(T.cls.code)}</h3>
+  const units = Object.keys(RT_LIST).filter(tid=> /^PRE-[RL]\d+$/.test(tid)).sort((a,b)=> a[4]===b[4] ? +a.slice(5) - +b.slice(5) : (a[4]==='R' ? -1 : 1));
+  return `<div class="card"><h3 style="margin:0 0 4px">🔒 Mở / đóng bài Pre/Post-Reading · Pre/Post-Listening cho lớp ${esc(T.cls.code)}</h3>
     <p class="muted" style="margin:0 0 10px">Học sinh chỉ làm được bài cô <b>mở</b>. Bấm vào ô để mở hoặc đóng; thay đổi có hiệu lực ngay khi học sinh tải lại danh sách bài.</p>
     ${units.map(tid=>{ const u = RT_LIST[tid];
       const rows = ['pre','post'].flatMap(part=> (u[part]||[]).map(p=>({part, ...p})));
@@ -392,7 +394,7 @@ function rdOpenPanel(){
       return `<details class="rdo"${nOpen?' open':''}><summary><b>${esc(topicName(tid))}</b> <span class="muted">· đang mở ${nOpen}/${rows.length} bài</span>
         <button class="btn small" data-allo="${tid}" style="margin-left:8px">Mở tất cả</button> <button class="btn small" data-allc="${tid}">Đóng tất cả</button></summary>
         <div class="rdo-list">${rows.map(r=>{ const k = `${tid}|${r.part}|${r.id}`, on = !!open[k];
-          return `<label class="rdo-row${on?' on':''}"><input type="checkbox" data-ok="${esc(k)}" ${on?'checked':''}><span class="pill ${on?'g':'n'}">${on?'Đang mở':'Đang khoá'}</span> <span class="muted">${RT_PART[r.part]}</span> · ${esc(r.title)} <span class="muted">(${r.n} câu)</span></label>`; }).join('')}</div></details>`; }).join('')}
+          return `<label class="rdo-row${on?' on':''}"><input type="checkbox" data-ok="${esc(k)}" ${on?'checked':''}><span class="pill ${on?'g':'n'}">${on?'Đang mở':'Đang khoá'}</span> <span class="muted">${rtPL(tid, r.part)}</span> · ${esc(r.title)} <span class="muted">(${r.n} câu)</span></label>`; }).join('')}</div></details>`; }).join('')}
   </div>`;
 }
 async function rdSetOpen(keys, on){
@@ -417,7 +419,7 @@ function renderReading(){
     const flagged = done.filter(s=>{ const x = rdOf(s)[k]; return x.viol || (x.end && x.end!=='done'); }).length;
     return `<div class="card">
       <h3 style="margin:0 0 4px">${esc(r.title)}</h3>
-      <p class="muted" style="margin:0 0 10px">${esc(topicName(r.tid))} · ${RT_PART[r.part]||r.part} · ${done.length}/${T.students.length} em đã làm${avgTen!=null ? ` · điểm TB ${avgTen}/${r.scale||10}` : avg!=null?` · điểm TB ${avg}%`:''}${flagged?` · <b style="color:#8F2E24">${flagged} em cần chú ý</b>`:''}</p>
+      <p class="muted" style="margin:0 0 10px">${esc(topicName(r.tid))} · ${rtPL(r.tid, r.part)||r.part} · ${done.length}/${T.students.length} em đã làm${avgTen!=null ? ` · điểm TB ${avgTen}/${r.scale||10}` : avg!=null?` · điểm TB ${avg}%`:''}${flagged?` · <b style="color:#8F2E24">${flagged} em cần chú ý</b>`:''}</p>
       <div class="tscroll"><table><thead><tr><th>Học sinh</th><th>Điểm lần đầu</th><th>Thời gian</th><th>Làm lúc</th><th>Chống gian lận</th><th>Số lần làm</th><th>Tự luận</th></tr></thead><tbody>
       ${T.students.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','vi')).map(s=>{ const x = rdOf(s)[k];
         if(!x) return `<tr><td><b>${esc(s.name)}</b></td><td colspan="6"><span class="pill n">chưa làm</span></td></tr>`;
@@ -430,7 +432,7 @@ function renderReading(){
 function rdOpen(s, k){
   const x = rdOf(s)[k]; if(!x) return;
   modal(`<div style="display:flex;align-items:center"><h2 style="flex:1">${esc(s.name)} · ${esc(x.title)}</h2><button class="btn small" onclick="closeModal()">Đóng</button></div>
-    <p class="muted">${RT_PART[x.part]||x.part} · ${esc(topicName(x.tid))} · ${x.sc}/${x.tot} câu trắc nghiệm đúng · ${rdDur(x.dur)} · ${rdFlags(x)}</p>
+    <p class="muted">${rtPL(x.tid, x.part)||x.part} · ${esc(topicName(x.tid))} · ${x.sc}/${x.tot} câu trắc nghiệm đúng · ${rdDur(x.dur)} · ${rdFlags(x)}</p>
     ${(x.open||[]).map((o,i)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0">
       <b>${i+1}. ${esc(o.q)}</b>
       <p style="margin:6px 0">${o.a ? esc(o.a) : '<i class="muted">(bỏ trống / hết giờ)</i>'}</p>
@@ -766,7 +768,7 @@ function grCell(s, k){
   const x = rdOf(s)[k]; if(!x) return;
   const v = grTen(x);
   modal(`<div style="display:flex;align-items:center"><h2 style="flex:1">${esc(s.name)}</h2><button class="btn small" onclick="closeModal()">Đóng</button></div>
-    <p style="margin:0 0 10px"><b>${esc(topicName(x.tid))}</b> · ${RT_PART[x.part]||x.part}${x.part!=='test' ? ` · ${esc(x.title)}` : ''}</p>
+    <p style="margin:0 0 10px"><b>${esc(topicName(x.tid))}</b> · ${rtPL(x.tid, x.part)||x.part}${x.part!=='test' ? ` · ${esc(x.title)}` : ''}</p>
     <div class="kpis"><div><b class="${grCls(v)}t">${grFmt(v)}</b><span>điểm /10</span></div><div><b>${x.sc}/${x.tot}</b><span>câu đúng</span></div>
       <div><b>${rdDur(x.dur)}</b><span>thời gian làm</span></div><div><b>${x.tries||1}</b><span>số lần làm${x.best!=null && x.best>x.sc ? ` · tốt nhất ${x.best}/${x.tot}` : ''}</span></div></div>
     <p>Làm lúc ${fmtDate(x.at)} · ${rdFlags(x)}</p>
@@ -941,7 +943,7 @@ async function exportExcel(){
   const asgRows = [['Bài giao','Hạn','Học sinh','Tiến độ %','Trạng thái']];
   T.assignments.forEach(a=> T.students.forEach(s=>{ const p = asgPct(s,a); asgRows.push([a.title || (a.topicIds||[]).map(topicName).join(', '), a.due, s.name, p, p>=80?'Hoàn thành':(a.due && a.due<today())?'Trễ hạn':'Chưa xong']); }));
   const rdRows = [['Học sinh','Unit','Phần','Bài','Số câu đúng','Tổng','%','Điểm /10','Thời gian (giây)','Rời trang','Kết thúc','Số lần làm','Tự luận']];
-  T.students.forEach(s=> Object.values(rdOf(s)).forEach(x=> rdRows.push([s.name, topicName(x.tid), RT_PART[x.part]||x.part, x.title, x.sc, x.tot, x.tot?Math.round(x.sc/x.tot*100):0, x.test ? x.ten : '', x.dur||0, x.viol||0,
+  T.students.forEach(s=> Object.values(rdOf(s)).forEach(x=> rdRows.push([s.name, topicName(x.tid), rtPL(x.tid, x.part)||x.part, x.title, x.sc, x.tot, x.tot?Math.round(x.sc/x.tot*100):0, x.test ? x.ten : '', x.dur||0, x.viol||0,
     ({done:'Nộp bình thường', viol:'Tự nộp do rời trang', abandoned:'Bỏ dở', left:'Thoát giữa chừng'})[x.end]||x.end, x.tries||1, (x.open||[]).map((o,i)=>`${i+1}. ${o.a||'(trống)'}`).join(' | ')])));
   try{
     if(!window.XLSX) await loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
@@ -1134,7 +1136,7 @@ function prStudentView(studs, days, sk){
     return {x, b, learned, total, vt, pr, viol, nTests: rd.length};
   });
   const tests = RD.filter(y=>y.at && y.tot && (!sk || (prSk(sk).g && grSkillOf(y.tid)===prSk(sk).g))).sort((a,b)=>a.at-b.at)
-    .map(y=>({v: grTen(y), lab: new Date(y.at).getDate()+'/'+(new Date(y.at).getMonth()+1), tip: `${topicName(y.tid)} · ${RT_PART[y.part]||y.part}\n${y.title}\nĐiểm: ${grFmt(grTen(y))}/10 (${y.sc}/${y.tot} câu)${y.dur?`\nThời gian: ${Math.round(y.dur/60)} phút`:''}${y.viol?`\nRời trang: ${y.viol} lần`:''}`}));
+    .map(y=>({v: grTen(y), lab: new Date(y.at).getDate()+'/'+(new Date(y.at).getMonth()+1), tip: `${topicName(y.tid)} · ${rtPL(y.tid, y.part)||y.part}\n${y.title}\nĐiểm: ${grFmt(grTen(y))}/10 (${y.sc}/${y.tot} câu)${y.dur?`\nThời gian: ${Math.round(y.dur/60)} phút`:''}${y.viol?`\nRời trang: ${y.viol} lần`:''}`}));
   const flags = prFlags(s, days, all, RD);
   return `
     <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -1214,6 +1216,770 @@ function prSkillView(studs, days){
         <td>${r.vt!=null?`<span class="gv ${grCls(r.vt)}">${grFmt(r.vt)}</span>`:'–'}</td><td>${r.pr!=null?`<span class="gv ${grCls(r.pr)}">${grFmt(r.pr)}</span>`:'–'}</td></tr>`).join('')}
     </tbody></table></div></div>`;
 }
+
+
+/* ===================== 📋 Tổng kết theo ngày · kỹ năng · phần ===================== */
+// Khóa "kỹ năng:phần" (vd "reading:preread") là số liệu chi tiết theo phần; tách riêng để không cộng trùng.
+const PR_ACT = [
+  {id:'vocab',      label:'Từ vựng (Learn, Game, Practice, Review)'},
+  {id:'preread',    label:'Pre-Reading'},
+  {id:'postread',   label:'Post-Reading'},
+  {id:'prelisten',  label:'Pre-Listening'},
+  {id:'postlisten', label:'Post-Listening'},
+  {id:'test',       label:'Vocabulary Test'},
+  {id:'shadow',     label:'Shadowing'},
+  {id:'cam',        label:'Luyện thêm Cam'}
+];
+const PR_GRP = [
+  {id:'L', label:'Listening', icon:'🎧', unit:'nghe', keys:['listening','part1'], g:['L','P'], col:'#257de0'},
+  {id:'R', label:'Reading',   icon:'📖', unit:'đọc',  keys:['reading','ielts'],   g:['R','I'], col:'#f47230'},
+  {id:'S', label:'Speaking',  icon:'🗣️', unit:'nói',  keys:['speaking'],          g:['S'],     col:'#f2a600'},
+  {id:'W', label:'Writing',   icon:'✍️', unit:'viết', keys:['writing'],           g:['W'],     col:'#ee7fac'}
+];
+(function(){ const p1 = PR_SK.find(x=>x.id==='part1'); if(p1) p1.label = 'Luyện thêm Cam (Listening)'; })();
+const _prDaysOfRaw = prDaysOf;
+prDaysOf = function(s){
+  const D = _prDaysOfRaw(s), out = {};
+  Object.entries(D).forEach(([d,row])=>{ out[d] = {}; Object.entries(row||{}).forEach(([k,v])=>{ if(k.indexOf(':')<0) out[d][k] = v; }); });
+  return out;
+};
+function prActRows(s, days){
+  const D = _prDaysOfRaw(s), out = {};
+  days.forEach(d=> Object.entries(D[d]||{}).forEach(([k,v])=>{
+    const i = k.indexOf(':'); if(i<0) return;
+    let sk = k.slice(0,i), act = k.slice(i+1); if(sk==='part1'){ sk = 'listening'; act = 'cam'; }
+    const key = sk+':'+act, o = out[key] = out[key] || {sk, act, m:0, a:0, c:0, t:0, days:0};
+    o.m += v.m||0; o.a += v.a||0; o.c += v.c||0; o.t += v.t||0; if((v.m||0)>=1 || (v.a||0)>0) o.days++;
+  }));
+  return out;
+}
+function prInDays(ms, days){ if(!ms) return false; return days.includes(prDayStr(new Date(ms))); }
+function prGrpOf(s, days, G){
+  const D = prDaysOf(s); let m = 0, a = 0, c = 0, t = 0, act = 0;
+  days.forEach(d=>{ let dm = 0, da = 0; G.keys.forEach(k=>{ const v = (D[d]||{})[k]; if(!v) return; m += v.m||0; a += v.a||0; c += v.c||0; t += v.t||0; dm += v.m||0; da += v.a||0; }); if(dm>=1 || da>0) act++; });
+  const rd = Object.values(rdOf(s)).filter(y=> G.g.includes(grSkillOf(y.tid)) && prInDays(y.at, days));
+  return {m, a, acc: t ? Math.round(c/t*100) : null, days: act, sc: grAvg(rd.map(grTen)), nTest: rd.length};
+}
+function prSumView(studs, days){
+  const A = studs.map(s=>({s, G: PR_GRP.map(G=>prGrpOf(s, days, G)), r: prAgg(s, days, null)}));
+  const one = days.length===1;
+  const tot = PR_GRP.map((G,i)=>({G, m: A.reduce((a,x)=>a+x.G[i].m,0), a: A.reduce((a,x)=>a+x.G[i].a,0), who: A.filter(x=>x.G[i].m>=1||x.G[i].a>0).length}));
+  const rows = A.slice().sort((a,b)=> b.r.m - a.r.m || (a.s.name||'').localeCompare(b.s.name||'','vi'));
+  // chi tiết theo phần cho cả lớp
+  const acts = {};
+  studs.forEach(s=> Object.values(prActRows(s, days)).forEach(o=>{
+    const k = o.sk+':'+o.act, x = acts[k] = acts[k] || {sk:o.sk, act:o.act, m:0, a:0, c:0, t:0, who:0};
+    x.m += o.m; x.a += o.a; x.c += o.c; x.t += o.t; if(o.m>=1 || o.a>0) x.who++;
+  }));
+  const actList = PR_GRP.flatMap(G=> PR_ACT.map(A2=>{
+    const xs = G.keys.map(k=>acts[k+':'+A2.id]).filter(Boolean);
+    if(!xs.length) return null;
+    const m = xs.reduce((p,x)=>p+x.m,0), a = xs.reduce((p,x)=>p+x.a,0), c = xs.reduce((p,x)=>p+x.c,0), t = xs.reduce((p,x)=>p+x.t,0), who = Math.max(...xs.map(x=>x.who));
+    const rd = studs.flatMap(s=> Object.values(rdOf(s)).filter(y=> G.g.includes(grSkillOf(y.tid)) && prInDays(y.at, days) && (
+      A2.id==='test' ? y.part==='test' : (A2.id==='preread'||A2.id==='prelisten') ? y.part==='pre' : (A2.id==='postread'||A2.id==='postlisten') ? y.part==='post' : false)));
+    return {G, A: A2, m, a, acc: t ? Math.round(c/t*100) : null, who, sc: grAvg(rd.map(grTen))};
+  }).filter(Boolean));
+  const range = one ? prDayLbl(days[0], true) + '/' + days[0].slice(0,4) : `${prDayLbl(days[0],true)} – ${prDayLbl(days[days.length-1],true)} (${days.length} ngày)`;
+  const cell = (x, G)=> `<td class="prg${G.id}">${x.m>=1 ? prMin(x.m) : '–'}</td><td>${x.a||'–'}</td><td>${x.sc!=null ? `<span class="gv ${grCls(x.sc)}">${grFmt(x.sc)}</span>` : x.acc!=null ? `<span class="muted">${x.acc}%</span>` : '–'}</td>`;
+  return `
+    <div class="kpis">${tot.map(x=>`<div style="border-top:4px solid ${x.G.col}"><b>${prMin(x.m)}</b><span>${x.G.icon} Giờ ${x.G.unit} của lớp · ${x.who}/${studs.length} em · ${x.a} lượt</span></div>`).join('')}
+      <div><b>${A.filter(x=>x.r.active===0).length}</b><span>em không luyện ${one?'ngày này':'ngày nào'}</span></div></div>
+    <div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between">
+      <h3 style="margin:0">Tổng kết từng học sinh · ${esc(range)}</h3>
+      <button class="btn small" id="prSumXls">⬇ Xuất Excel</button></div>
+      <p class="muted" style="margin:6px 0 10px;font-size:13px">Mỗi kỹ năng: <b>thời gian</b> luyện thật · <b>số lượt</b> làm bài · <b>điểm</b> TB các bài test, Pre/Post (thang 10) làm trong khoảng này; chưa có bài test thì hiện % đúng của các lượt làm (chữ xám). Bấm tên em để xem chi tiết.</p>
+      <div class="gwrap"><table class="gtable prsum"><thead>
+        <tr><th class="gname" rowspan="2">Học sinh</th><th rowspan="2">Số ngày<br>có học</th><th rowspan="2">Tổng<br>thời gian</th>${PR_GRP.map(G=>`<th colspan="3" class="prg${G.id}" style="border-bottom:3px solid ${G.col}">${G.icon} ${G.label}</th>`).join('')}</tr>
+        <tr>${PR_GRP.map(G=>`<th class="prg${G.id}">Giờ ${G.unit}</th><th>Lượt</th><th>Điểm</th>`).join('')}</tr></thead><tbody>
+        ${rows.map(({s,G,r})=>`<tr><td class="gname"><a href="javascript:void 0" data-pst="${esc(s.uid)}">${esc(s.name||'')}</a></td>
+          <td><b>${r.active}</b>/${days.length}</td><td style="white-space:nowrap"><b>${r.m>=1?prMin(r.m):'–'}</b></td>${G.map((x,i)=>cell(x, PR_GRP[i])).join('')}</tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="card"><h3 style="margin-top:0">Cả lớp theo từng phần · ${esc(range)}</h3>
+      ${actList.length ? `<div class="gwrap"><table class="gtable"><thead><tr><th class="gname">Kỹ năng</th><th class="gname">Phần</th><th>Số em làm</th><th>Tổng thời gian</th><th>Phút TB/em</th><th>Lượt làm</th><th>% đúng</th><th>Điểm TB</th></tr></thead><tbody>
+        ${actList.map(x=>`<tr><td class="gname"><i class="prdot" style="background:${x.G.col}"></i>${x.G.label}</td><td class="gname">${esc(x.A.label)}</td><td>${x.who}/${studs.length}</td><td>${x.m>=1?prMin(x.m):'–'}</td>
+          <td>${x.who ? Math.round(x.m/x.who) : '–'}</td><td>${x.a||'–'}</td><td>${x.acc!=null?`<span class="gv ${grCls(x.acc,true)}">${x.acc}%</span>`:'–'}</td><td>${x.sc!=null?`<span class="gv ${grCls(x.sc)}">${grFmt(x.sc)}</span>`:'–'}</td></tr>`).join('')}
+      </tbody></table></div>` : '<p class="muted">Chưa có số liệu theo từng phần trong khoảng này. Số liệu này bắt đầu được ghi từ phiên bản web mới (04/12/2026), sau khi học sinh học tiếp.</p>'}
+    </div>`;
+}
+function prSumExport(studs, days){
+  const head1 = ['Học sinh','Số ngày có học','Tổng phút'], rows = [];
+  PR_GRP.forEach(G=> head1.push(`${G.label} - phút`, `${G.label} - lượt`, `${G.label} - điểm TB`, `${G.label} - % đúng`));
+  rows.push(head1);
+  studs.forEach(s=>{ const r = prAgg(s, days, null); const row = [s.name||'', r.active, Math.round(r.m)];
+    PR_GRP.forEach(G=>{ const x = prGrpOf(s, days, G); row.push(Math.round(x.m), x.a, x.sc!=null ? Math.round(x.sc*100)/100 : '', x.acc!=null ? x.acc : ''); });
+    rows.push(row); });
+  const det = [['Học sinh','Ngày','Kỹ năng','Phần','Phút','Lượt','% đúng']];
+  studs.forEach(s=>{ const D = _prDaysOfRaw(s); days.forEach(d=> Object.entries(D[d]||{}).forEach(([k,v])=>{
+    const i = k.indexOf(':'); if(i<0) return; const sk = k.slice(0,i), act = k.slice(i+1);
+    const G = PR_GRP.find(g=>g.keys.includes(sk)), A2 = PR_ACT.find(a=>a.id===(sk==='part1'?'cam':act));
+    det.push([s.name||'', d, G ? G.label : sk, A2 ? A2.label : act, Math.round((v.m||0)*10)/10, v.a||0, v.t ? Math.round(v.c/v.t*100) : '']);
+  })); });
+  const name = `IVY-Tong-ket_${T.cls.code}_${days[0]}_${days[days.length-1]}`;
+  try{
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Tổng kết');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), 'Theo ngày - phần');
+    XLSX.writeFile(wb, name + '.xlsx');
+  }catch(e){
+    const csv = '﻿' + rows.map(r=> r.map(v=> `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = name + '.csv'; a.click();
+  }
+}
+// chi tiết theo phần trong trang từng học sinh
+const _prStudentView = prStudentView;
+prStudentView = function(studs, days, sk){
+  let html = _prStudentView(studs, days, sk);
+  const s = studs.find(x=>x.uid===T.pr.uid); if(!s) return html;
+  const AR = prActRows(s, days), RD = Object.values(rdOf(s));
+  const list = PR_GRP.flatMap(G=> PR_ACT.map(A2=>{
+    const xs = G.keys.map(k=>AR[k+':'+A2.id]).filter(Boolean); if(!xs.length) return null;
+    const m = xs.reduce((p,x)=>p+x.m,0), a = xs.reduce((p,x)=>p+x.a,0), c = xs.reduce((p,x)=>p+x.c,0), t = xs.reduce((p,x)=>p+x.t,0), dd = Math.max(...xs.map(x=>x.days));
+    const rd = RD.filter(y=> G.g.includes(grSkillOf(y.tid)) && prInDays(y.at, days) && (A2.id==='test' ? y.part==='test' : /^pre/.test(A2.id) ? y.part==='pre' : /^post/.test(A2.id) ? y.part==='post' : false));
+    return {G, A: A2, m, a, dd, acc: t ? Math.round(c/t*100) : null, sc: grAvg(rd.map(grTen))};
+  }).filter(Boolean));
+  const card = `<div class="card"><h3 style="margin-top:0">Theo từng phần <span class="muted" style="font-size:13px;font-weight:400">(${days.length} ngày; ghi từ 04/12/2026)</span></h3>
+    ${list.length ? `<div class="gwrap"><table class="gtable"><thead><tr><th class="gname">Kỹ năng</th><th class="gname">Phần</th><th>Thời gian</th><th>Số ngày</th><th>Lượt làm</th><th>% đúng</th><th>Điểm TB</th></tr></thead><tbody>
+      ${list.map(x=>`<tr><td class="gname"><i class="prdot" style="background:${x.G.col}"></i>${x.G.label}</td><td class="gname">${esc(x.A.label)}</td><td>${x.m>=1?prMin(x.m):'–'}</td><td>${x.dd||'–'}</td><td>${x.a||'–'}</td>
+        <td>${x.acc!=null?`<span class="gv ${grCls(x.acc,true)}">${x.acc}%</span>`:'–'}</td><td>${x.sc!=null?`<span class="gv ${grCls(x.sc)}">${grFmt(x.sc)}</span>`:'–'}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="muted">Chưa có số liệu theo từng phần trong khoảng này.</p>'}</div>`;
+  const k = html.lastIndexOf('<div class="card"><h3 style="margin-top:0">Điểm các bài kiểm tra');
+  return k>0 ? html.slice(0,k) + card + html.slice(k) : html + card;
+};
+renderPractice = function(){
+  if(!T.cls) return;
+  const g = T.pr = T.pr || {mode:'sum', n:7, sk:'', uid:'', day:''};
+  if(!g.mode) g.mode = 'sum';
+  const P = $('panel'), days = g.day ? [g.day] : prDays(g.n), sk = g.sk || null;
+  const chip = (k,v,l)=> `<button class="gchip${String(g[k])===String(v) && (k!=='n' || !g.day)?' on':''}" data-pk="${k}" data-pv="${v}">${l}</button>`;
+  const studs = T.students.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','vi'));
+  let body = '';
+  if(g.mode==='sum') body = prSumView(studs, days);
+  else if(g.mode==='day') body = prDayView(studs, days, sk);
+  else if(g.mode==='student') body = prStudentView(studs, days, sk);
+  else body = prSkillView(studs, days);
+  P.innerHTML = `
+    <div class="card" style="padding:14px 18px">
+      <div class="gbar">${chip('mode','sum','📋 Tổng kết')}${chip('mode','day','📅 Theo ngày')}${chip('mode','student','👤 Từng học sinh')}${chip('mode','skill','🎯 Theo kỹ năng')}</div>
+      <div class="gbar" style="margin-top:8px"><span class="muted">Khoảng:</span>${chip('n',1,'Hôm nay')}${chip('n',7,'7 ngày')}${chip('n',14,'14 ngày')}${chip('n',30,'30 ngày')}
+        <label class="muted" style="display:inline-flex;align-items:center;gap:6px;margin-left:6px">hoặc ngày <input type="date" id="prDay" value="${esc(g.day||'')}" max="${prDayStr(new Date())}" style="width:auto;padding:5px 8px;border-radius:8px;border:1px solid var(--line);font:inherit"></label>
+        ${g.mode==='day'||g.mode==='student' ? `<span class="muted" style="margin-left:10px">Kỹ năng:</span>${chip('sk','','Tất cả')}${PR_SK.map(s=>chip('sk',s.id,s.label)).join('')}` : ''}</div>
+      <p class="muted" style="margin:10px 0 0;font-size:13px">⏱ <b>Thời gian</b> chỉ tính khi em đang mở bài, màn hình đang hiện và em có bấm/gõ trong 1 phút gần nhất (treo máy không được tính). <b>Lượt làm</b> = số lần hoàn thành một game, bài Practice, bài ôn, chính tả, Shadowing, bài đọc hoặc bài test.</p>
+    </div>${body}`;
+  P.querySelectorAll('[data-pk]').forEach(b=> b.onclick = ()=>{ const k = b.dataset.pk; if(k==='n'){ g.n = +b.dataset.pv; g.day = ''; } else g[k] = b.dataset.pv; renderPractice(); });
+  const di = $('prDay'); if(di) di.onchange = ()=>{ g.day = di.value || ''; renderPractice(); };
+  P.querySelectorAll('[data-pst]').forEach(a=> a.onclick = ()=>{ g.mode = 'student'; g.uid = a.dataset.pst; renderPractice(); window.scrollTo(0,0); });
+  const sel = $('prStu'); if(sel) sel.onchange = ()=>{ g.uid = sel.value; renderPractice(); };
+  P.querySelectorAll('[data-pnav]').forEach(b=> b.onclick = ()=>{ const i = studs.findIndex(s=>s.uid===g.uid) + (+b.dataset.pnav); if(studs[i]){ g.uid = studs[i].uid; renderPractice(); } });
+  const xb = $('prSumXls'); if(xb) xb.onclick = ()=> prSumExport(studs, days);
+  prTipInit(P);
+};
+(function(){ const st = document.createElement('style'); st.textContent = `
+  .prsum th,.prsum td{white-space:nowrap}
+  .prsum td.prgL,.prsum th.prgL,.prsum td.prgR,.prsum th.prgR,.prsum td.prgS,.prsum th.prgS,.prsum td.prgW,.prsum th.prgW{border-left:2px solid #E7DED0}
+  .kpis > div span{line-height:1.35}`; document.head.appendChild(st); })();
+
+/* =====================================================================
+   Trang giáo viên – bố cục quản lý lớp (Lớp học · Điểm danh · Giao bài · Bảng tin · Công cụ ·
+   Báo cáo · Tiến độ học · Học sinh & mã · Mở bài · Cài đặt)
+   ===================================================================== */
+const TABS2 = [
+  {id:'home',     label:'🏫 Lớp học'},
+  {id:'att',      label:'📅 Điểm danh'},
+  {id:'assign',   label:'📌 Giao bài'},
+  {id:'news',     label:'📰 Bảng tin'},
+  {id:'tools',    label:'🧰 Công cụ'},
+  {id:'report',   label:'📊 Báo cáo'},
+  {id:'prog',     label:'📈 Tiến độ học'},
+  {id:'people',   label:'🔑 Học sinh & mã'},
+  {id:'reading',  label:'🔒 Mở bài & bài làm'},
+  {id:'settings', label:'⚙️ Cài đặt'}
+];
+const SUBS = {
+  report:   [['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']],
+  people:   [['list','👩‍🎓 Danh sách học sinh'],['acc','🔑 Tài khoản & mã']],
+  settings: [['cls','⚙️ Lớp này'],['all','🏫 Tất cả các lớp']]
+};
+T.sub = T.sub || {report:'sum', people:'list', settings:'cls'};
+T.tab = 'home';
+
+(function setupTabs(){
+  const bar = $('tabs');
+  bar.innerHTML = TABS2.map(t=>`<button data-t="${t.id}" class="${t.id===T.tab?'on':''}">${t.label}</button>`).join('');
+  bar.insertAdjacentHTML('afterend', '<div class="subtabs" id="subtabs"></div>');
+  bar.querySelectorAll('button').forEach(b=> b.onclick = ()=>{ T.tab = b.dataset.t; bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); render(); });
+})();
+function goTab(t, sub){ T.tab = t; if(sub) T.sub[t] = sub; $('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.t===t)); render(); window.scrollTo(0,0); }
+
+render = function(){
+  const P = $('panel'), S = $('subtabs');
+  const tip = document.getElementById('prTip'); if(tip) tip.style.display = 'none';
+  const subs = SUBS[T.tab];
+  S.innerHTML = subs && T.cls ? subs.map(([k,l])=>`<button class="gchip${T.sub[T.tab]===k?' on':''}" data-sub="${k}">${l}</button>`).join('') : '';
+  S.querySelectorAll('[data-sub]').forEach(b=> b.onclick = ()=>{ T.sub[T.tab] = b.dataset.sub; render(); });
+  if(!T.cls && !(T.tab==='settings')){ P.innerHTML = `<div class="card"><h3>Chưa có lớp nào</h3><p class="muted">Bấm <b>＋ Tạo lớp mới</b> để tạo lớp đầu tiên, rồi cấp tài khoản cho học sinh.</p></div>`; return; }
+  const sub = T.sub[T.tab];
+  if(T.tab==='home') return renderHome();
+  if(T.tab==='att') return renderAtt();
+  if(T.tab==='assign') return renderAssign();
+  if(T.tab==='news') return renderNews();
+  if(T.tab==='tools') return renderTools();
+  if(T.tab==='prog') return renderProg();
+  if(T.tab==='reading') return renderReading();
+  if(T.tab==='report'){
+    if(sub==='grades') return renderGrades();
+    if(sub==='stats') return renderStats();
+    if(sub==='card') return renderCard();
+    T.pr = T.pr || {mode:'sum', n:7, sk:'', uid:'', day:''}; T.pr.mode = sub; T.pr.noModes = true; return renderPractice();
+  }
+  if(T.tab==='people') return sub==='acc' ? renderAccounts() : renderStudents();
+  if(T.tab==='settings') return (sub==='all' || !T.cls) ? renderClasses() : renderSettings();
+  T.tab = 'home'; return render();
+};
+
+/* ---------- dữ liệu chung ---------- */
+async function loadRoster(){
+  try{ const r = await T.db.collection('classes').doc(T.cls.code).collection('roster').get(); T.roster = r.docs.map(d=>({id:d.id, ...d.data()})); }
+  catch(e){ T.roster = T.roster || []; }
+}
+const _loadClass2 = loadClass;
+loadClass = async function(code){
+  await _loadClass2(code);
+  if(T.cls){
+    try{ const d = await T.db.collection('classes').doc(T.cls.code).get(); if(d.exists) Object.assign(T.cls, d.data()); }catch(e){}
+    await loadRoster(); render();
+  }
+};
+// Mọi học sinh của lớp: tài khoản cô cấp + em đã từng đăng nhập
+function people(){
+  const out = [], seen = new Set();
+  (T.roster||[]).forEach(r=>{ if(!r.uid) return; seen.add(r.uid); out.push({uid:r.uid, name:r.name, s:T.students.find(x=>x.uid===r.uid)||null}); });
+  T.students.forEach(s=>{ if(!seen.has(s.uid)) out.push({uid:s.uid, name:s.name, s}); });
+  return out.sort((a,b)=>(a.name||'').localeCompare(b.name||'','vi'));
+}
+async function saveCls(patch){
+  await T.db.collection('classes').doc(T.cls.code).set(patch, {merge:true});
+  Object.assign(T.cls, patch);
+}
+const todayStr = ()=> prDayStr(new Date());
+const VN_DOW = ['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+const VN_DOW_S = ['CN','T2','T3','T4','T5','T6','T7'];
+function dmy(ds){ const [y,m,d] = ds.split('-'); return `${d}.${m}.${y}`; }
+function dowOf(ds){ const [y,m,d] = ds.split('-').map(Number); return new Date(y, m-1, d).getDay(); }
+function addDays(ds, n){ const [y,m,d] = ds.split('-').map(Number); return prDayStr(new Date(y, m-1, d+n)); }
+
+/* =====================================================================
+   📈 TIẾN ĐỘ HỌC: tổng thể → bấm vào để xem chi tiết
+   ===================================================================== */
+const PG_SK = [
+  {g:'L', label:'Listening',               icon:'🎧', col:'#257de0', time:'Giờ nghe', secs:['vocab','pre','post','test']},
+  {g:'R', label:'Reading',                 icon:'📖', col:'#f47230', time:'Giờ đọc',  secs:['vocab','pre','post','test']},
+  {g:'S', label:'Speaking',                icon:'🗣️', col:'#f2a600', time:'Giờ nói',  secs:['vocab','shadow','test']},
+  {g:'W', label:'Writing Task 1',          icon:'✍️', col:'#ee7fac', time:'Giờ viết', secs:['vocab','test']},
+  {g:'P', label:'Luyện thêm Cam (Part 1)', icon:'📘', col:'#00b894', time:'Giờ nghe', secs:['vocab']},
+  {g:'I', label:'IELTS Reading (chủ đề)',  icon:'🎓', col:'#008a17', time:'Giờ đọc',  secs:['vocab']}
+];
+const PG_SEC = {vocab:'Từ vựng', pre:'Pre-', post:'Post-', test:'Vocabulary Test', shadow:'Shadowing'};
+function pgSecLabel(sk, sec){ return sec==='pre' ? (sk.g==='L'?'Pre-Listening':'Pre-Reading') : sec==='post' ? (sk.g==='L'?'Post-Listening':'Post-Reading') : PG_SEC[sec]; }
+function pgSk(g){ return PG_SK.find(x=>x.g===g); }
+function pgUnits(g){ return CATALOG.filter(c=> grSkillOf(c.id)===g); }
+function pgHas(tid, sec){
+  if(sec==='vocab') return true;
+  const L = RT_LIST[tid] || {};
+  if(sec==='pre' || sec==='post') return !!(L[sec] && L[sec].length);
+  if(sec==='test') return !!(L.test && L.test.length) || /^PRE-[LRSW]\d+$/.test(tid);
+  if(sec==='shadow') return /^PRE-S\d+$/.test(tid);
+  return false;
+}
+function pgActKey(tid, sec){ if(/^PRE-P/.test(tid)) return 'cam'; if(sec==='pre') return /^PRE-L/.test(tid)?'prelisten':'preread'; if(sec==='post') return /^PRE-L/.test(tid)?'postlisten':'postread'; return sec; }
+const pgTp = (s, tid)=> s ? (sumOf(s).topics||[]).find(t=>t.id===tid) : null;
+const pgTl = (s, tid)=> s ? ((sumOf(s).tlog||{})[tid] || null) : null;
+// % hoàn thành của 1 em ở 1 unit, 1 phần
+function pgPct(s, tid, sec){
+  if(!s) return 0;
+  if(sec==='vocab'){ const tp = pgTp(s, tid); if(!tp) return 0; const v = tp.sec||{}; return Math.round(((v.learn||0)+(v.game||0)+(v.practice||0)+(v.review||0))/4); }
+  if(sec==='shadow'){ const tp = pgTp(s, tid); return tp && tp.acts && tp.acts.shadow!=null ? tp.acts.shadow : 0; }
+  const parts = sec==='test' ? ['vt'] : ((RT_LIST[tid]||{})[sec]||[]).map(p=>p.id);
+  const R = rdOf(s);
+  if(sec==='test') return Object.values(R).some(x=>x.tid===tid && x.part==='test') ? 100 : 0;
+  if(!parts.length) return 0;
+  const done = parts.filter(pid=> R[`${tid}|${sec}|${pid}`]).length;
+  return Math.round(done/parts.length*100);
+}
+function pgUnitPct(s, tid, g){ const sk = pgSk(g), secs = sk.secs.filter(x=>pgHas(tid,x)); return secs.length ? Math.round(secs.reduce((a,x)=>a+pgPct(s,tid,x),0)/secs.length) : 0; }
+function pgSecPct(s, g, sec){ const U = pgUnits(g).filter(u=>pgHas(u.id,sec)); return U.length ? Math.round(U.reduce((a,u)=>a+pgPct(s,u.id,sec),0)/U.length) : null; }
+function pgSkPct(s, g){ const v = pgSk(g).secs.map(x=>pgSecPct(s,g,x)).filter(x=>x!=null); return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : 0; }
+function pgAllPct(s){ const v = PG_SK.slice(0,4).map(k=>pgSkPct(s,k.g)); return Math.round(v.reduce((a,b)=>a+b,0)/v.length); }
+// thời gian (phút) + lượt: theo unit/phần, phần, kỹ năng
+function pgTA(s, tids, sec){
+  let m = 0, a = 0, c = 0, t = 0, last = '';
+  tids.forEach(tid=>{ const L = pgTl(s, tid); if(!L) return;
+    if(sec){ const x = (L.x||{})[pgActKey(tid, sec)]; if(x){ m += x.m||0; a += x.a||0; c += x.c||0; t += x.t||0; } }
+    else { m += L.m||0; a += L.a||0; c += L.c||0; t += L.t||0; }
+    Object.keys(L.d||{}).forEach(d=>{ if(d > last) last = d; }); });
+  return {m, a, acc: t ? Math.round(c/t*100) : null, last};
+}
+function pgScore(s, tid, sec){
+  if(sec==='vocab' || sec==='shadow') return null;
+  const R = Object.values(rdOf(s||{})).filter(x=>x.tid===tid && x.part===sec);
+  return R.length ? grAvg(R.map(grTen)) : null;
+}
+function pgCls(p){ return p>=80 ? 'g' : p>=50 ? 'b' : p>=20 ? 'y' : p>0 ? 'r' : 'e'; }
+function pgBar(p, col){ return `<div class="pgbar"><i style="width:${p||0}%;background:${col||'var(--ivy-red)'}"></i></div>`; }
+function pgPctCell(p, attrs){ return `<td class="pgc ${pgCls(p)}" ${attrs||''}><b>${p}%</b></td>`; }
+
+function renderProg(){
+  const g = T.pg = T.pg || {who:'class', sk:null, sec:null, tid:null};
+  const P = $('panel'), ppl = people();
+  const stu = g.who==='class' ? null : ppl.find(p=>p.uid===g.who);
+  if(g.who!=='class' && !stu){ g.who = 'class'; return renderProg(); }
+  const sk = g.sk ? pgSk(g.sk) : null;
+  const crumbs = [`<a data-pgo="root">${stu ? '👤 '+esc(stu.name) : '👥 Cả lớp'}</a>`];
+  if(sk) crumbs.push(`<a data-pgo="sk">${sk.icon} ${esc(sk.label)}</a>`);
+  if(sk && g.sec) crumbs.push(`<a data-pgo="sec">${esc(pgSecLabel(sk, g.sec))}</a>`);
+  if(g.tid) crumbs.push(`<span>${esc(topicName(g.tid))}</span>`);
+  let body = '';
+  if(!sk) body = pgRoot(ppl, stu);
+  else if(!g.sec) body = pgSkView(ppl, stu, sk);
+  else if(!g.tid) body = pgSecView(ppl, stu, sk, g.sec);
+  else body = stu ? pgUnitStudent(stu, sk, g.sec, g.tid) : pgUnitClass(ppl, sk, g.sec, g.tid);
+  P.innerHTML = `
+    <div class="card pghead">
+      <div class="pgwho"><span class="muted">Xem:</span>
+        <select id="pgWho"><option value="class">👥 Cả lớp (${ppl.length} em)</option>${ppl.map(p=>`<option value="${esc(p.uid)}" ${p.uid===g.who?'selected':''}>${esc(p.name||'')}</option>`).join('')}</select></div>
+      <div class="pgcrumb">${crumbs.join('<span class="sep">›</span>')}</div>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">Bấm vào bất kỳ ô, thẻ hay dòng nào để xem chi tiết bên trong. % hoàn thành: Từ vựng = trung bình Learn, Game, Practice, Review; Pre/Post = số bài đã làm; Vocabulary Test = đã làm hay chưa; Shadowing = số câu đã luyện.</p>
+    </div>${body}`;
+  $('pgWho').onchange = ()=>{ g.who = $('pgWho').value; if(g.tid && g.who==='class'){} render(); };
+  P.querySelectorAll('[data-pgo]').forEach(a=> a.onclick = ()=>{ const k = a.dataset.pgo; if(k==='root'){ g.sk = g.sec = g.tid = null; } else if(k==='sk'){ g.sec = g.tid = null; } else { g.tid = null; } render(); });
+  P.querySelectorAll('[data-go]').forEach(el=> el.onclick = (ev)=>{ ev.stopPropagation(); const o = JSON.parse(el.dataset.go); Object.assign(g, o); render(); window.scrollTo(0, 0); });
+  const tp2 = document.getElementById('prTip'); if(tp2) tp2.style.display = 'none';
+  prTipInit(P);
+}
+function pgCard(o){
+  return `<div class="pgcard" data-go='${JSON.stringify(o.go)}'>
+    <div class="pgcard-h">${o.icon||''} ${esc(o.title)}</div>
+    <div class="pgcard-p" style="color:${o.col||'inherit'}">${o.pct}%</div>${pgBar(o.pct, o.col)}
+    <div class="pgcard-m">${o.meta||''}</div><div class="pgcard-go">Xem chi tiết ›</div></div>`;
+}
+function pgRoot(ppl, stu){
+  if(stu){
+    const s = stu.s;
+    const cards = PG_SK.map(k=>{ const U = pgUnits(k.g).map(u=>u.id), ta = pgTA(s, U); return pgCard({go:{sk:k.g, sec:null, tid:null}, icon:k.icon, title:k.label, col:k.col, pct:pgSkPct(s,k.g), meta:`${k.time}: <b>${prMin(ta.m)}</b> · ${ta.a} lượt`}); }).join('');
+    const days = prDays(14), D = prDaysOf(s||{});
+    const series = PR_SK.filter(x=>days.some(d=>((D[d]||{})[x.id]||{}).m)).map(x=>({name:x.label, col:x.col, values: days.map(d=>((D[d]||{})[x.id]||{}).m||0)}));
+    return `<div class="kpis"><div><b>${pgAllPct(s)}%</b><span>hoàn thành chung (4 kỹ năng)</span></div>
+        <div><b>${prMin(pgTA(s, CATALOG.map(c=>c.id)).m)}</b><span>tổng thời gian học</span></div>
+        <div><b>${pgTA(s, CATALOG.map(c=>c.id)).a}</b><span>tổng lượt làm bài</span></div>
+        <div><b>${s ? esc(fmtDate(lastMs(s))) : '–'}</b><span>học gần nhất</span></div></div>
+      <div class="pgcards">${cards}</div>
+      <div class="card"><h3 style="margin-top:0">Thời gian học 14 ngày gần nhất (phút)</h3>${series.length ? prLegend(series.map(x=>PR_SK.find(y=>y.label===x.name).id)) + prBars(days.map(d=>prDayLbl(d)), series, {tipHead:i=>prDayLbl(days[i],true), fmt:v=>Math.round(v)+' phút'}) : '<p class="muted">Chưa có dữ liệu.</p>'}</div>`;
+  }
+  const cards = PG_SK.map(k=>{ const v = ppl.map(p=>pgSkPct(p.s,k.g)); const avg = v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : 0;
+    const U = pgUnits(k.g).map(u=>u.id), ta = ppl.reduce((o,p)=>{ const x = pgTA(p.s, U); o.m += x.m; o.a += x.a; return o; }, {m:0, a:0});
+    return pgCard({go:{sk:k.g, sec:null, tid:null}, icon:k.icon, title:k.label, col:k.col, pct:avg, meta:`TB lớp · ${k.time}: <b>${prMin(ta.m)}</b> · ${ta.a} lượt`}); }).join('');
+  return `<div class="pgcards">${cards}</div>
+    <div class="card"><h3 style="margin-top:0">% hoàn thành từng em theo kỹ năng</h3>
+      <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname">Học sinh</th><th>Chung</th>${PG_SK.map(k=>`<th>${k.icon} ${esc(k.label)}</th>`).join('')}<th>Tổng thời gian</th><th>Lượt</th><th>Học gần nhất</th></tr></thead><tbody>
+      ${ppl.map(p=>{ const ta = pgTA(p.s, CATALOG.map(c=>c.id));
+        return `<tr><td class="gname"><a data-go='${JSON.stringify({who:p.uid})}'>${esc(p.name||'')}</a></td>${pgPctCell(pgAllPct(p.s))}
+        ${PG_SK.map(k=>pgPctCell(pgSkPct(p.s,k.g), `data-go='${JSON.stringify({who:p.uid, sk:k.g, sec:null, tid:null})}' title="${esc(p.name+' · '+k.label)}"`)).join('')}
+        <td>${ta.m>=1?prMin(ta.m):'–'}</td><td>${ta.a||'–'}</td><td>${p.s ? esc(fmtDate(lastMs(p.s))) : '<span class="muted">chưa đăng nhập</span>'}</td></tr>`; }).join('')}
+      </tbody></table></div></div>`;
+}
+function pgSkView(ppl, stu, sk){
+  const U = pgUnits(sk.g);
+  const secs = sk.secs;
+  if(stu){
+    const s = stu.s;
+    const cards = secs.map(x=>{ const ta = pgTA(s, U.map(u=>u.id), x); return pgCard({go:{sec:x, tid:null}, title:pgSecLabel(sk,x), col:sk.col, pct:pgSecPct(s,sk.g,x)||0, meta:`${sk.time}: <b>${prMin(ta.m)}</b> · ${ta.a} lượt`}); }).join('');
+    return `<div class="pgcards">${cards}</div>${pgUnitTable([stu], sk, null, U)}`;
+  }
+  const cards = secs.map(x=>{ const v = ppl.map(p=>pgSecPct(p.s,sk.g,x)||0); const avg = v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : 0;
+    const ta = ppl.reduce((o,p)=>{ const y = pgTA(p.s, U.map(u=>u.id), x); o.m += y.m; o.a += y.a; return o; }, {m:0,a:0});
+    return pgCard({go:{sec:x, tid:null}, title:pgSecLabel(sk,x), col:sk.col, pct:avg, meta:`TB lớp · <b>${prMin(ta.m)}</b> · ${ta.a} lượt`}); }).join('');
+  return `<div class="pgcards">${cards}</div>
+    <div class="card"><h3 style="margin-top:0">${sk.icon} ${esc(sk.label)} · % hoàn thành từng em theo phần</h3>
+      <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname">Học sinh</th><th>Cả kỹ năng</th>${secs.map(x=>`<th>${esc(pgSecLabel(sk,x))}</th>`).join('')}<th>${sk.time}</th><th>Lượt</th></tr></thead><tbody>
+      ${ppl.map(p=>{ const ta = pgTA(p.s, U.map(u=>u.id)); return `<tr><td class="gname"><a data-go='${JSON.stringify({who:p.uid})}'>${esc(p.name||'')}</a></td>${pgPctCell(pgSkPct(p.s,sk.g))}
+        ${secs.map(x=>pgPctCell(pgSecPct(p.s,sk.g,x)||0, `data-go='${JSON.stringify({who:p.uid, sec:x, tid:null})}'`)).join('')}<td>${ta.m>=1?prMin(ta.m):'–'}</td><td>${ta.a||'–'}</td></tr>`; }).join('')}
+      </tbody></table></div></div>`;
+}
+// bảng unit của 1 em (sec = null: mọi phần)
+function pgUnitTable(list, sk, sec, U){
+  const p = list[0], s = p.s;
+  const secs = sec ? [sec] : sk.secs;
+  return `<div class="card"><h3 style="margin-top:0">Từng unit${sec ? ' · ' + esc(pgSecLabel(sk,sec)) : ''}</h3>
+    <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname">Unit</th>${sec ? '<th>% hoàn thành</th>' : `<th>Cả unit</th>${secs.map(x=>`<th>${esc(pgSecLabel(sk,x))}</th>`).join('')}`}<th>${sk.time}</th><th>Lượt làm</th><th>% đúng</th>${sec && sec!=='vocab' && sec!=='shadow' ? '<th>Điểm</th>' : ''}<th>Lần cuối</th></tr></thead><tbody>
+    ${U.map(u=>{ if(sec && !pgHas(u.id, sec)) return ''; const ta = pgTA(s, [u.id], sec), sc = sec ? pgScore(s, u.id, sec) : null;
+      return `<tr class="pgrow" data-go='${JSON.stringify({sec: sec || 'vocab', tid:u.id})}'><td class="gname"><a>${esc(topicName(u.id))}</a></td>
+        ${sec ? pgPctCell(pgPct(s,u.id,sec)) : pgPctCell(pgUnitPct(s,u.id,sk.g)) + secs.map(x=> pgHas(u.id,x) ? pgPctCell(pgPct(s,u.id,x), `data-go='${JSON.stringify({sec:x, tid:u.id})}'`) : '<td class="muted">–</td>').join('')}
+        <td>${ta.m>=1?prMin(ta.m):ta.m>0?'<1 phút':'–'}</td><td>${ta.a||'–'}</td><td>${ta.acc!=null?ta.acc+'%':'–'}</td>
+        ${sec && sec!=='vocab' && sec!=='shadow' ? `<td>${sc!=null?`<span class="gv ${grCls(sc)}">${grFmt(sc)}</span>`:'–'}</td>` : ''}<td>${ta.last ? prDayLbl(ta.last,true) : '–'}</td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
+}
+function pgSecView(ppl, stu, sk, sec){
+  const U = pgUnits(sk.g).filter(u=>pgHas(u.id, sec));
+  if(stu) return pgUnitTable([stu], sk, sec, U);
+  const uAvg = U.map(u=>{ const v = ppl.map(p=>pgPct(p.s,u.id,sec)); return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : 0; });
+  return `<div class="card"><h3 style="margin-top:0">${esc(pgSecLabel(sk,sec))} · ${esc(sk.label)}: % hoàn thành từng em × từng unit</h3>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Di chuột vào ô để xem thời gian, số lượt; bấm ô để xem chi tiết em đó ở unit đó. Bấm tên unit để so sánh cả lớp ở unit đó.</p>
+    <div class="gwrap"><table class="gtable pgt pgmx"><thead><tr><th class="gname">Học sinh</th><th>TB</th>${U.map(u=>`<th><a data-go='${JSON.stringify({tid:u.id})}' title="${esc(topicName(u.id))}">U${esc(u.id.replace(/^PRE-[A-Z]/,''))}</a></th>`).join('')}<th>${sk.time}</th><th>Lượt</th></tr>
+      <tr class="pgavg"><td class="gname muted">Trung bình lớp</td><td></td>${uAvg.map(v=>`<td><b>${v}%</b></td>`).join('')}<td></td><td></td></tr></thead><tbody>
+    ${ppl.map(p=>{ const all = pgTA(p.s, U.map(u=>u.id), sec); return `<tr><td class="gname"><a data-go='${JSON.stringify({who:p.uid, tid:null})}'>${esc(p.name||'')}</a></td>${pgPctCell(pgSecPct(p.s,sk.g,sec)||0)}
+      ${U.map(u=>{ const v = pgPct(p.s,u.id,sec), ta = pgTA(p.s,[u.id],sec), sc = pgScore(p.s,u.id,sec);
+        return pgPctCell(v, `data-go='${JSON.stringify({who:p.uid, tid:u.id})}' data-tip="${esc(`${p.name} · ${topicName(u.id)}\n${pgSecLabel(sk,sec)}: ${v}%\nThời gian: ${prMin(ta.m)} · ${ta.a} lượt${sc!=null?`\nĐiểm: ${grFmt(sc)}/10`:''}`)}"`); }).join('')}
+      <td>${all.m>=1?prMin(all.m):'–'}</td><td>${all.a||'–'}</td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
+}
+function pgUnitClass(ppl, sk, sec, tid){
+  return `<div class="card"><h3 style="margin-top:0">${esc(topicName(tid))} · ${esc(pgSecLabel(sk,sec))}: cả lớp</h3>
+    <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname">Học sinh</th><th>% phần này</th><th>% cả unit</th><th>${sk.time}</th><th>Lượt</th><th>% đúng</th><th>Điểm</th><th>Lần cuối</th></tr></thead><tbody>
+    ${ppl.map(p=>{ const ta = pgTA(p.s,[tid],sec), sc = pgScore(p.s,tid,sec);
+      return `<tr class="pgrow" data-go='${JSON.stringify({who:p.uid})}'><td class="gname"><a>${esc(p.name||'')}</a></td>${pgPctCell(pgPct(p.s,tid,sec))}${pgPctCell(pgUnitPct(p.s,tid,sk.g))}
+        <td>${ta.m>=1?prMin(ta.m):'–'}</td><td>${ta.a||'–'}</td><td>${ta.acc!=null?ta.acc+'%':'–'}</td><td>${sc!=null?`<span class="gv ${grCls(sc)}">${grFmt(sc)}</span>`:'–'}</td><td>${ta.last?prDayLbl(ta.last,true):'–'}</td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
+}
+function pgUnitStudent(stu, sk, sec, tid){
+  const s = stu.s, tp = pgTp(s, tid) || {sec:{}, acts:{}, games:{}}, L = pgTl(s, tid) || {x:{}, d:{}};
+  const secCards = sk.secs.filter(x=>pgHas(tid,x)).map(x=>{ const ta = pgTA(s,[tid],x);
+    return `<div class="pgcard${x===sec?' on':''}" data-go='${JSON.stringify({sec:x})}'><div class="pgcard-h">${esc(pgSecLabel(sk,x))}</div><div class="pgcard-p" style="color:${sk.col}">${pgPct(s,tid,x)}%</div>${pgBar(pgPct(s,tid,x), sk.col)}<div class="pgcard-m">${prMin(ta.m)} · ${ta.a} lượt</div></div>`; }).join('');
+  const v = tp.sec || {};
+  const actsT = (ASGCAT.acts[tid] || []).map(a=>[a.title, (tp.acts||{})[a.id]]);
+  const gamesT = ASGCAT.games.map(gm=>[gm.icon+' '+gm.title, (tp.games||{})[gm.id]]);
+  const R = Object.values(rdOf(s||{})).filter(x=>x.tid===tid).sort((a,b)=>(a.at||0)-(b.at||0));
+  const days = Object.entries(L.d||{}).sort((a,b)=>a[0].localeCompare(b[0])).slice(-14);
+  const ta = pgTA(s, [tid]);
+  return `<div class="kpis"><div><b>${pgUnitPct(s,tid,sk.g)}%</b><span>hoàn thành cả unit</span></div><div><b>${prMin(ta.m)}</b><span>${sk.time.toLowerCase()} ở unit này</span></div>
+      <div><b>${ta.a}</b><span>lượt làm bài</span></div><div><b>${ta.acc!=null?ta.acc+'%':'–'}</b><span>tỉ lệ đúng</span></div><div><b>${tp.learned!=null?`${tp.learned}/${tp.total}`:'–'}</b><span>từ đã học · ${tp.mastered||0} đã thuộc</span></div></div>
+    <div class="pgcards">${secCards}</div>
+    <div class="pggrid">
+      <div class="card"><h3 style="margin-top:0">📚 Từ vựng</h3>
+        <table class="gtable"><tbody>${[['Learn',v.learn],['Game',v.game],['Practice',v.practice],['Review',v.review]].map(([n,p])=>`<tr><td class="gname">${n}</td><td style="width:55%">${pgBar(p||0, sk.col)}</td><td><b>${p||0}%</b></td></tr>`).join('')}</tbody></table>
+        ${actsT.length ? `<h4>Các bài Practice</h4><table class="gtable"><tbody>${actsT.map(([n,p])=>`<tr><td class="gname">${esc(n)}</td><td style="width:45%">${pgBar(p||0, sk.col)}</td><td>${p!=null?`<b>${p}%</b>`:'<span class="muted">chưa làm</span>'}</td></tr>`).join('')}</tbody></table>` : ''}
+        <h4>Game</h4><table class="gtable"><tbody>${gamesT.map(([n,x])=>`<tr><td class="gname">${n}</td><td>${x ? '★'.repeat(Math.min(3,x.s||0))+'<span class="muted">'+'☆'.repeat(Math.max(0,3-(x.s||0)))+'</span>' : '<span class="muted">chưa chơi</span>'}</td><td>${x ? x.n+' lần chơi' : ''}</td></tr>`).join('')}</tbody></table>
+      </div>
+      <div class="card"><h3 style="margin-top:0">⏱ Thời gian & lượt theo phần</h3>
+        <table class="gtable"><thead><tr><th class="gname">Phần</th><th>Thời gian</th><th>Lượt</th><th>% đúng</th></tr></thead><tbody>
+        ${Object.entries(L.x||{}).map(([k,x])=>`<tr><td class="gname">${esc((PR_ACT.find(a=>a.id===k)||{label:k}).label)}</td><td>${x.m>=1?prMin(x.m):x.m>0?'<1 phút':'–'}</td><td>${x.a||'–'}</td><td>${x.t?Math.round(x.c/x.t*100)+'%':'–'}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Chưa có số liệu (ghi từ 04/12/2026).</td></tr>'}</tbody></table>
+        <h4>Các ngày học unit này</h4>
+        ${days.length ? prBars(days.map(([d])=>prDayLbl(d)), [{name:'Phút', col:sk.col, values:days.map(([,x])=>x[0])}], {labels:true, h:170, fmt:v=>Math.round(v*10)/10+' phút', fmtTop:v=>Math.round(v)}) : '<p class="muted">Chưa có.</p>'}
+        <h4>Bài Pre/Post/Test đã làm</h4>
+        ${R.length ? `<table class="gtable"><thead><tr><th class="gname">Bài</th><th>Điểm</th><th>Thời gian</th><th>Lần làm</th><th>Ghi chú</th></tr></thead><tbody>${R.map(x=>`<tr><td class="gname">${esc(rtPL(x.tid,x.part))}<br><small class="muted">${esc(x.title||'')}</small></td><td><b>${x.test ? x.ten+'/10' : x.sc+'/'+x.tot}</b></td><td>${rdDur(x.dur)}</td><td>${x.tries||1}</td><td>${rdFlags(x)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Chưa làm bài nào.</p>'}
+      </div></div>`;
+}
+
+/* =====================================================================
+   📅 ĐIỂM DANH + LỊCH HỌC
+   ===================================================================== */
+const ATT = {P:{l:'Có mặt', c:'g'}, L:{l:'Muộn', c:'y'}, E:{l:'Vắng có phép', c:'b'}, A:{l:'Vắng không phép', c:'r'}};
+function attSessions(){
+  const S = T.cls.sched; if(!S || !S.start || !(S.days||[]).length) return [];
+  const off = T.cls.off || {}, extra = (T.cls.extra || []).slice().sort(), total = Math.max(1, +S.total || 24);
+  const out = []; let d = S.start, guard = 0;
+  while(out.length + extra.filter(x=>!out.includes(x)).length < total && guard++ < 1500){
+    if(S.days.includes(dowOf(d)) && !off[d]) out.push(d);
+    d = addDays(d, 1);
+  }
+  const all = Array.from(new Set(out.concat(extra))).sort();
+  return all.slice(0, total);
+}
+function attIn(){ const att = T.cls.att || {}; return attSessions().map(d=>att[d]).filter(Boolean); }
+function attStat(){
+  const ss = attSessions(), att = T.cls.att || {}, today = todayStr();
+  const done = ss.filter(d=> att[d] || d < today).length;
+  let A = 0; ss.forEach(d=> Object.values(att[d]||{}).forEach(v=>{ if(v==='A') A++; }));
+  return {ss, done, last: ss[ss.length-1], next: ss.find(d=> d >= today && !att[d]), A};
+}
+function renderAtt(){
+  const P = $('panel'), S = T.cls.sched || {}, ppl = people();
+  if(!S.start){ P.innerHTML = `<div class="card"><h3 style="margin-top:0">📅 Chưa có lịch học</h3><p class="muted">Cô nhập ngày khai giảng, các thứ học và số buổi. Web sẽ tự tạo danh sách buổi học để điểm danh.</p>${schedForm()}</div>`; bindSched(); return; }
+  const st = attStat(), att = T.cls.att || {}, today = todayStr(), lesson = T.cls.lesson || {};
+  const rows = st.ss.map((d,i)=>{ const m = att[d], n = m ? Object.values(m).filter(v=>v==='P'||v==='L').length : 0, tot = m ? Object.keys(m).length : 0;
+    return `<div class="att-row${d===today?' today':''}${d<today && !m?' miss':''}"><span class="att-n">${i+1}</span>
+      <div class="att-d"><b>${VN_DOW[dowOf(d)]}</b><br>${dmy(d)}</div>
+      <div class="att-l"><span class="att-note" data-note="${d}" title="Bấm để ghi nội dung buổi học">${lesson[d] ? esc(lesson[d]) : '<span class="muted">+ ghi nội dung buổi học</span>'}</span>${(T.cls.extra||[]).includes(d)?' <span class="pill b">học bù</span>':''}</div>
+      <div class="att-s">${m ? `<span class="pill g">✓ ${n}/${tot} có mặt</span>${Object.values(m).filter(v=>v==='A').length ? ` <span class="pill r">${Object.values(m).filter(v=>v==='A').length} vắng KP</span>` : ''}` : `<span class="muted">${d<today ? 'chưa điểm danh' : d===today ? 'hôm nay' : ''}</span>`}</div>
+      <div class="att-b"><button class="btn small ${m?'':'primary'}" data-att="${d}">${m?'Sửa':'Điểm danh'}</button>
+        <button class="btn small" data-move="${d}" title="Đổi ngày buổi này">📅</button>
+        <button class="btn small danger" data-off="${d}" title="Lớp nghỉ buổi này, các buổi sau tự lùi">Nghỉ</button></div></div>`; }).join('');
+  const offList = Object.keys(T.cls.off||{}).filter(d=>T.cls.off[d]).sort();
+  const sumRows = ppl.map(p=>{ const c = {P:0,L:0,E:0,A:0}; attIn().forEach(m=>{ const v = (m||{})[p.uid]; if(v) c[v]++; }); const tot = c.P+c.L+c.E+c.A;
+    return `<tr><td class="gname">${esc(p.name||'')}</td><td>${c.P}</td><td>${c.L}</td><td>${c.E}</td><td>${c.A ? `<b style="color:#8F2E24">${c.A}</b>` : 0}</td><td>${tot ? Math.round((c.P+c.L)/tot*100)+'%' : '–'}</td></tr>`; }).join('');
+  P.innerHTML = `
+    <div class="kpis">
+      <div><b>${st.done}/${st.ss.length}</b><span>buổi đã học</span></div>
+      <div><b>${st.next ? VN_DOW_S[dowOf(st.next)]+' '+dmy(st.next).slice(0,5) : '–'}</b><span>buổi học tiếp theo</span></div>
+      <div><b>${st.last ? VN_DOW_S[dowOf(st.last)]+' '+dmy(st.last) : '–'}</b><span>dự kiến buổi cuối</span></div>
+      <div><b style="color:${st.A?'#8F2E24':'inherit'}">${st.A}</b><span>lượt vắng không phép</span></div>
+    </div>
+    <div class="card att-top"><button class="btn" id="attExtra">＋ Thêm buổi học bù</button>
+      <span class="muted">Lịch ${(S.days||[]).map(x=>VN_DOW_S[x]).join(', ')}${S.time?' · '+esc(S.time):''} · khai giảng ${VN_DOW[dowOf(S.start)]} ${dmy(S.start)} · ${st.ss.length} buổi. Bấm “Nghỉ” thì các buổi sau tự lùi sang lần học kế tiếp.</span>
+      <button class="btn small" id="attSched" style="margin-left:auto">Sửa lịch học</button></div>
+    ${offList.length ? `<div class="card" style="padding:10px 16px"><span class="muted">Các buổi lớp nghỉ:</span> ${offList.map(d=>`<span class="pill n">${VN_DOW_S[dowOf(d)]} ${dmy(d)} <a data-unoff="${d}" title="Bỏ nghỉ" style="cursor:pointer">✕</a></span>`).join(' ')}</div>` : ''}
+    <div class="card att-list">${rows}</div>
+    <div class="card"><h3 style="margin-top:0">Chuyên cần từng em</h3>
+      <div class="gwrap"><table class="gtable"><thead><tr><th class="gname">Học sinh</th><th>Có mặt</th><th>Muộn</th><th>Vắng có phép</th><th>Vắng không phép</th><th>Tỉ lệ đi học</th></tr></thead><tbody>${sumRows}</tbody></table></div></div>`;
+  P.querySelectorAll('[data-att]').forEach(b=> b.onclick = ()=> attDialog(b.dataset.att));
+  P.querySelectorAll('[data-off]').forEach(b=> b.onclick = async ()=>{ const d = b.dataset.off; if(!confirm(`Lớp nghỉ buổi ${VN_DOW[dowOf(d)]} ${dmy(d)}? Các buổi sau sẽ lùi lại một buổi.${(T.cls.att||{})[d] ? '\n\nLưu ý: buổi này đã điểm danh, điểm danh sẽ không được tính nữa.' : ''}`)) return;
+    const off = Object.assign({}, T.cls.off||{}); off[d] = true; const extra = (T.cls.extra||[]).filter(x=>x!==d); await saveCls({off, extra}); renderAtt(); });
+  P.querySelectorAll('[data-unoff]').forEach(a=> a.onclick = async ()=>{ const off = Object.assign({}, T.cls.off||{}); delete off[a.dataset.unoff]; await saveCls({off}); renderAtt(); });
+  P.querySelectorAll('[data-move]').forEach(b=> b.onclick = ()=> moveDialog(b.dataset.move));
+  P.querySelectorAll('[data-note]').forEach(el=> el.onclick = async ()=>{ const d = el.dataset.note; const v = prompt(`Nội dung buổi ${dmy(d)} (VD: Unit 3 · Pre-Listening · SB tr. 20–21):`, (T.cls.lesson||{})[d]||''); if(v==null) return;
+    const lesson = Object.assign({}, T.cls.lesson||{}); lesson[d] = v.trim().slice(0,120); await saveCls({lesson}); renderAtt(); });
+  $('attExtra').onclick = ()=> moveDialog(null);
+  $('attSched').onclick = ()=>{ modal(`<h2>Sửa lịch học</h2>${schedForm()}<div style="margin-top:8px"><button class="btn" onclick="closeModal()">Đóng</button></div>`); bindSched(()=>{ closeModal(); renderAtt(); }); };
+}
+function moveDialog(from){
+  modal(`<h2>${from ? 'Đổi ngày buổi ' + dmy(from) : 'Thêm buổi học bù'}</h2>
+    <label class="f"><span>Ngày học</span><input type="date" id="mvDate" value="${from||todayStr()}"></label>
+    <div style="display:flex;gap:8px"><button class="btn primary" id="mvOk">Lưu</button><button class="btn" onclick="closeModal()">Hủy</button></div>`);
+  $('mvOk').onclick = async ()=>{ const d = $('mvDate').value; if(!d) return;
+    const extra = Array.from(new Set((T.cls.extra||[]).filter(x=>x!==from).concat([d]))).sort(), off = Object.assign({}, T.cls.off||{});
+    if(from){ off[from] = true; const att = T.cls.att||{}; if(att[from] && !att[d]){ const a2 = Object.assign({}, att); a2[d] = a2[from]; delete a2[from]; await saveCls({att:a2}); } }
+    delete off[d]; await saveCls({extra, off}); closeModal(); renderAtt(); };
+}
+function attDialog(d){
+  const ppl = people(), cur = Object.assign({}, (T.cls.att||{})[d] || {});
+  ppl.forEach(p=>{ if(!cur[p.uid]) cur[p.uid] = 'P'; });
+  const row = p=> `<div class="att-p"><span class="att-pn">${esc(p.name||'')}</span>${Object.entries(ATT).map(([k,o])=>`<button class="att-o ${cur[p.uid]===k?'on '+o.c:''}" data-u="${esc(p.uid)}" data-v="${k}">${o.l}</button>`).join('')}</div>`;
+  modal(`<h2>Điểm danh · ${VN_DOW[dowOf(d)]} ${dmy(d)}</h2>
+    <p class="muted">Mặc định tất cả <b>có mặt</b>. Cô chỉ cần bấm vào em đi muộn hoặc vắng.</p>
+    <div class="att-dlg">${ppl.map(row).join('') || '<p class="muted">Lớp chưa có học sinh. Cô cấp tài khoản ở tab Học sinh & mã.</p>'}</div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" id="attSave">Lưu điểm danh</button><button class="btn" onclick="closeModal()">Hủy</button>
+      ${(T.cls.att||{})[d] ? '<button class="btn danger" id="attDel" style="margin-left:auto">Xóa điểm danh buổi này</button>' : ''}</div>`);
+  document.querySelectorAll('.att-o').forEach(b=> b.onclick = ()=>{ cur[b.dataset.u] = b.dataset.v;
+    b.parentNode.querySelectorAll('.att-o').forEach(x=>{ x.className = 'att-o' + (x===b ? ' on ' + ATT[x.dataset.v].c : ''); }); });
+  $('attSave').onclick = async ()=>{ const att = Object.assign({}, T.cls.att||{}); att[d] = cur; await saveCls({att}); closeModal(); render(); };
+  if($('attDel')) $('attDel').onclick = async ()=>{ const att = Object.assign({}, T.cls.att||{}); delete att[d]; await saveCls({att}); closeModal(); render(); };
+}
+function schedForm(){
+  const S = T.cls.sched || {};
+  return `<div class="sched">
+    <label class="f"><span>Ngày khai giảng</span><input type="date" id="scStart" value="${esc(S.start||'')}"></label>
+    <div class="f"><span>Học vào các thứ</span><div class="sc-days">${[1,2,3,4,5,6,0].map(x=>`<label><input type="checkbox" data-dow="${x}" ${(S.days||[]).includes(x)?'checked':''}> ${VN_DOW_S[x]}</label>`).join('')}</div></div>
+    <label class="f"><span>Tổng số buổi của khóa</span><input type="number" id="scTotal" min="1" max="300" value="${esc(S.total||24)}"></label>
+    <label class="f"><span>Giờ học (không bắt buộc)</span><input id="scTime" maxlength="30" placeholder="VD: 18:00 – 19:30" value="${esc(S.time||'')}"></label>
+    <div class="err" id="scErr"></div><button class="btn primary" id="scSave">Lưu lịch học</button></div>`;
+}
+function bindSched(after){
+  $('scSave').onclick = async ()=>{
+    const days = Array.from(document.querySelectorAll('[data-dow]')).filter(x=>x.checked).map(x=>+x.dataset.dow);
+    const start = $('scStart').value, total = +$('scTotal').value;
+    if(!start) return $('scErr').textContent = 'Cô chọn ngày khai giảng.';
+    if(!days.length) return $('scErr').textContent = 'Cô chọn ít nhất một thứ trong tuần.';
+    await saveCls({sched:{start, days, total: total||24, time: $('scTime').value.trim()}});
+    if(after) after(); else render();
+  };
+}
+
+/* =====================================================================
+   🏫 LỚP HỌC (tổng quan)
+   ===================================================================== */
+function renderHome(){
+  const P = $('panel'), ppl = people(), S = T.cls.sched || {}, st = attStat(), today = todayStr();
+  const d7 = prDays(7);
+  const A = ppl.map(p=>({p, r: p.s ? prAgg(p.s, d7, null) : {m:0, a:0, active:0, perDay:{}}}));
+  const todayOn = A.filter(x=> x.p.s && ((x.r.perDay[today]||{}).m>=1 || (x.r.perDay[today]||{}).a>0));
+  const idle = A.filter(x=> x.r.active===0);
+  const lis = ppl.reduce((a,p)=> a + (p.s ? prAgg(p.s, d7, 'listening').m + prAgg(p.s, d7, 'part1').m : 0), 0);
+  const rea = ppl.reduce((a,p)=> a + (p.s ? prAgg(p.s, d7, 'reading').m : 0), 0);
+  const devWarn = ppl.filter(p=> p.s && Object.keys(p.s.devices||{}).length >= 3);
+  const absent = ppl.map(p=>({p, n: attIn().filter(m=>(m||{})[p.uid]==='A').length})).filter(x=>x.n>=2);
+  const news = (T.cls.news||[]).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0) || b.at-a.at)[0];
+  const sess = st.ss.includes(today) ? today : st.next;
+  P.innerHTML = `
+    <div class="cls-hero"><div class="cls-tag">${esc(T.cls.code)}${T.cls.note ? ' · ' + esc(T.cls.note) : ''}</div>
+      <h2>${esc(T.cls.name || 'Lớp ' + T.cls.code)}</h2>
+      <p>${ppl.length} học sinh${S.start ? ` · Khai giảng ${dmy(S.start)} · Lịch học ${(S.days||[]).map(x=>VN_DOW_S[x]).join(', ')}${S.time?' · '+esc(S.time):''}` : ' · <a id="hSched">Đặt lịch học để điểm danh ›</a>'}</p></div>
+    <div class="kpis">
+      <div><b>${S.start ? `${st.done}/${st.ss.length}` : '–'}</b><span>buổi đã học</span></div>
+      <div><b>${todayOn.length}/${ppl.length}</b><span>em đã tự học hôm nay</span></div>
+      <div><b>${prMin(lis)}</b><span>🎧 giờ nghe của lớp · 7 ngày</span></div>
+      <div><b>${prMin(rea)}</b><span>📖 giờ đọc của lớp · 7 ngày</span></div>
+      <div><b>${ppl.length ? Math.round(ppl.reduce((a,p)=>a+pgAllPct(p.s),0)/ppl.length) : 0}%</b><span>hoàn thành chung (TB lớp)</span></div>
+    </div>
+    <div class="pggrid">
+      <div class="card"><h3 style="margin-top:0">📅 ${sess===today ? 'Buổi học hôm nay' : 'Buổi học tiếp theo'}</h3>
+        ${sess ? `<p style="font-size:18px;margin:4px 0"><b>${VN_DOW[dowOf(sess)]} ${dmy(sess)}</b>${S.time?' · '+esc(S.time):''}</p><p class="muted" style="margin:0 0 10px">${esc((T.cls.lesson||{})[sess]||'Chưa ghi nội dung buổi học')}</p>
+          <button class="btn primary" id="hAtt">${(T.cls.att||{})[sess] ? 'Xem điểm danh' : 'Điểm danh'}</button> <button class="btn" data-goto="att">Mở lịch học</button>` : '<p class="muted">Chưa có lịch học. Vào ⚙️ Cài đặt hoặc 📅 Điểm danh để đặt lịch.</p><button class="btn" data-goto="att">Đặt lịch học</button>'}
+        ${news ? `<h3>📰 Bảng tin</h3><div class="news-it">${news.pin?'📌 ':''}<b>${esc(news.title)}</b><p>${esc(news.body).replace(/\n/g,'<br>')}</p></div>` : ''}</div>
+      <div class="card"><h3 style="margin-top:0">⚠️ Cần chú ý</h3><ul class="prflags">
+        ${idle.length ? `<li class="bad">⚠️ <b>${idle.length} em không tự học</b> trong 7 ngày: ${idle.slice(0,8).map(x=>`<a data-stu="${esc(x.p.uid)}">${esc(x.p.name)}</a>`).join(', ')}${idle.length>8?'…':''}</li>` : '<li class="ok">✅ Em nào cũng có tự học trong 7 ngày qua.</li>'}
+        ${absent.length ? `<li class="bad">⚠️ Vắng không phép từ 2 buổi: ${absent.map(x=>`<a data-stu="${esc(x.p.uid)}">${esc(x.p.name)}</a> (${x.n})`).join(', ')}</li>` : ''}
+        ${devWarn.length ? `<li class="bad">⚠️ Đăng nhập trên ≥3 máy (có thể cho mượn tài khoản): ${devWarn.map(p=>esc(p.name)).join(', ')}</li>` : ''}
+        ${T.cls.strict!==true ? '<li class="bad">⚠️ Lớp vẫn cho đăng nhập bằng tài khoản tự tạo. <a data-goto="people:acc">Bật “chỉ tài khoản cô cấp”</a></li>' : ''}
+        </ul>
+        <h3>🔥 Hôm nay đã tự học</h3>${todayOn.length ? `<p>${todayOn.map(x=>`<a class="pill g" data-stu="${esc(x.p.uid)}">${esc(x.p.name)} · ${Math.round(x.r.perDay[today].m)}′</a>`).join(' ')}</p>` : '<p class="muted">Chưa có em nào.</p>'}</div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Học sinh · tuần này</h3>
+      <div class="gwrap"><table class="gtable"><thead><tr><th class="gname">Học sinh</th><th>Hoàn thành chung</th><th>Số ngày tự học (7 ngày)</th><th>Thời gian (7 ngày)</th><th>Lượt làm</th><th>Đi học</th><th>Học gần nhất</th></tr></thead><tbody>
+      ${A.map(({p,r})=>{ const c = {P:0,L:0,E:0,A:0}; attIn().forEach(m=>{ const v = (m||{})[p.uid]; if(v) c[v]++; }); const tot = c.P+c.L+c.E+c.A;
+        return `<tr><td class="gname"><a data-stu="${esc(p.uid)}">${esc(p.name||'')}</a></td><td style="min-width:140px">${bar(pgAllPct(p.s))}</td><td><b>${r.active}</b>/7</td><td>${r.m>=1?prMin(r.m):'–'}</td><td>${r.a||'–'}</td>
+        <td>${tot ? Math.round((c.P+c.L)/tot*100)+'%' : '–'}${c.A?` <span class="pill r">${c.A} vắng KP</span>`:''}</td><td>${p.s ? esc(fmtDate(lastMs(p.s))) : '<span class="muted">chưa đăng nhập</span>'}</td></tr>`; }).join('')}
+      </tbody></table></div></div>`;
+  if($('hAtt')) $('hAtt').onclick = ()=> attDialog(sess);
+  if($('hSched')) $('hSched').onclick = ()=> goTab('att');
+  P.querySelectorAll('[data-goto]').forEach(b=> b.onclick = ()=>{ const [t,s] = b.dataset.goto.split(':'); goTab(t, s); });
+  P.querySelectorAll('[data-stu]').forEach(a=> a.onclick = ()=>{ T.pg = {who:a.dataset.stu, sk:null, sec:null, tid:null}; goTab('prog'); });
+}
+
+/* =====================================================================
+   📰 BẢNG TIN (học sinh thấy trên trang học)
+   ===================================================================== */
+function renderNews(){
+  const P = $('panel'), N = (T.cls.news||[]).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0) || b.at-a.at);
+  P.innerHTML = `<div class="card"><h3 style="margin-top:0">✏️ Đăng tin cho lớp ${esc(T.cls.code)}</h3>
+      <p class="muted" style="margin:0 0 8px">Tin hiện ngay trên trang học của học sinh lớp này (trên danh sách bài), khi các em đăng nhập.</p>
+      <label class="f"><span>Tiêu đề</span><input id="nwT" maxlength="80" placeholder="VD: Bài tập tuần này"></label>
+      <label class="f"><span>Nội dung</span><textarea id="nwB" rows="4" maxlength="600" placeholder="VD: Các em làm Pre-Listening Unit 3 trước thứ 5 nhé."></textarea></label>
+      <label style="display:flex;gap:8px;align-items:center;margin:4px 0 10px"><input type="checkbox" id="nwP" style="width:auto"> 📌 Ghim lên đầu</label>
+      <button class="btn primary" id="nwSave">Đăng tin</button></div>
+    <div class="card"><h3 style="margin-top:0">Các tin đã đăng (${N.length})</h3>
+      ${N.length ? N.map(n=>`<div class="news-it">${n.pin?'📌 ':''}<b>${esc(n.title)}</b> <span class="muted">· ${esc(fmtDate(n.at))}</span>
+        <p>${esc(n.body).replace(/\n/g,'<br>')}</p><button class="btn small" data-pin="${esc(n.id)}">${n.pin?'Bỏ ghim':'📌 Ghim'}</button> <button class="btn small danger" data-del="${esc(n.id)}">Xóa</button></div>`).join('') : '<p class="muted">Chưa có tin nào.</p>'}</div>`;
+  $('nwSave').onclick = async ()=>{ const t = $('nwT').value.trim(), b = $('nwB').value.trim(); if(!t && !b) return;
+    const news = (T.cls.news||[]).concat([{id: Date.now().toString(36), at: Date.now(), title: t || 'Thông báo', body: b, pin: $('nwP').checked}]).slice(-30);
+    await saveCls({news}); renderNews(); };
+  P.querySelectorAll('[data-pin]').forEach(b=> b.onclick = async ()=>{ const news = (T.cls.news||[]).map(n=> n.id===b.dataset.pin ? Object.assign({}, n, {pin:!n.pin}) : n); await saveCls({news}); renderNews(); });
+  P.querySelectorAll('[data-del]').forEach(b=> b.onclick = async ()=>{ if(!confirm('Xóa tin này?')) return; const news = (T.cls.news||[]).filter(n=> n.id!==b.dataset.del); await saveCls({news}); renderNews(); });
+}
+
+/* =====================================================================
+   🧰 CÔNG CỤ trên lớp
+   ===================================================================== */
+let TL = {timer:null, left:0};
+function renderTools(){
+  const P = $('panel'), ppl = people();
+  P.innerHTML = `<div class="pggrid">
+    <div class="card"><h3 style="margin-top:0">🎲 Gọi tên ngẫu nhiên</h3><div class="tool-big" id="tlName">?</div>
+      <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="tlNoRep" checked style="width:auto"> Không gọi lại em đã gọi</label>
+      <button class="btn primary" id="tlPick">Gọi tên</button> <button class="btn" id="tlReset">Làm lại từ đầu</button><p class="muted" id="tlLeft"></p></div>
+    <div class="card"><h3 style="margin-top:0">⏱ Đồng hồ đếm ngược</h3><div class="tool-big" id="tlClock">05:00</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${[1,3,5,10,15].map(m=>`<button class="btn small" data-min="${m}">${m} phút</button>`).join('')}</div>
+      <div style="margin-top:8px"><button class="btn primary" id="tlStart">▶ Bắt đầu</button> <button class="btn" id="tlStop">⏸ Dừng</button></div></div>
+    <div class="card"><h3 style="margin-top:0">👥 Chia nhóm ngẫu nhiên</h3>
+      <label class="f"><span>Số nhóm</span><input type="number" id="tlG" min="2" max="10" value="4"></label><button class="btn primary" id="tlGroup">Chia nhóm</button><div id="tlGroups"></div></div></div>`;
+  let pool = ppl.map(p=>p.name);
+  const left = ()=> $('tlLeft').textContent = `Còn ${pool.length}/${ppl.length} em chưa gọi.`; left();
+  $('tlPick').onclick = ()=>{ if(!ppl.length) return; if(!pool.length) pool = ppl.map(p=>p.name);
+    let n = 0; const iv = setInterval(()=>{ $('tlName').textContent = ppl[Math.floor(Math.random()*ppl.length)].name; if(++n > 14){ clearInterval(iv);
+      const i = Math.floor(Math.random()*pool.length), nm = pool[i]; $('tlName').textContent = nm; if($('tlNoRep').checked) pool.splice(i,1); left(); } }, 70); };
+  $('tlReset').onclick = ()=>{ pool = ppl.map(p=>p.name); $('tlName').textContent = '?'; left(); };
+  const show = ()=>{ const m = Math.floor(TL.left/60), s = TL.left%60; $('tlClock').textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); $('tlClock').classList.toggle('end', TL.left===0); };
+  if(!TL.left) TL.left = 300; show();
+  P.querySelectorAll('[data-min]').forEach(b=> b.onclick = ()=>{ clearInterval(TL.timer); TL.left = +b.dataset.min*60; show(); });
+  $('tlStart').onclick = ()=>{ clearInterval(TL.timer); TL.timer = setInterval(()=>{ if(!$('tlClock')){ clearInterval(TL.timer); return; } TL.left = Math.max(0, TL.left-1); show(); if(!TL.left){ clearInterval(TL.timer); try{ const a = new (window.AudioContext||window.webkitAudioContext)(), o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); setTimeout(()=>o.stop(), 900); }catch(e){} } }, 1000); };
+  $('tlStop').onclick = ()=> clearInterval(TL.timer);
+  $('tlGroup').onclick = ()=>{ const k = Math.max(2, Math.min(10, +$('tlG').value||4)), a = ppl.map(p=>p.name).sort(()=>Math.random()-0.5), G = Array.from({length:k}, ()=>[]);
+    a.forEach((n,i)=> G[i%k].push(n)); $('tlGroups').innerHTML = G.map((g,i)=>`<div class="news-it"><b>Nhóm ${i+1}</b>: ${g.map(esc).join(', ')}</div>`).join(''); };
+}
+
+/* =====================================================================
+   ⚙️ CÀI ĐẶT LỚP
+   ===================================================================== */
+function renderSettings(){
+  const c = T.cls;
+  $('panel').innerHTML = `<div class="pggrid">
+    <div class="card"><h3 style="margin-top:0">Thông tin lớp ${esc(c.code)}</h3>
+      <label class="f"><span>Tên lớp</span><input id="stName" maxlength="60" value="${esc(c.name||'')}"></label>
+      <label class="f"><span>Ghi chú (cấp độ, giáo trình…)</span><input id="stNote" maxlength="120" value="${esc(c.note||'')}"></label>
+      <label class="f" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="stMg" ${c.managed!==false?'checked':''} style="width:auto;margin-top:4px"><span><b>Cô cấp tài khoản cho học sinh</b></span></label>
+      <label class="f" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="stSt" ${c.strict===true?'checked':''} style="width:auto;margin-top:4px"><span><b>Chỉ cho đăng nhập bằng tài khoản cô cấp</b> (khóa tài khoản tự tạo)</span></label>
+      <button class="btn primary" id="stSave">Lưu thông tin</button> <span class="muted" id="stMsg"></span></div>
+    <div class="card"><h3 style="margin-top:0">📅 Lịch học</h3>${schedForm()}</div></div>`;
+  bindSched(()=>{ renderSettings(); });
+  $('stSave').onclick = async ()=>{ await saveCls({name:$('stName').value.trim(), note:$('stNote').value.trim(), managed:$('stMg').checked, strict:$('stSt').checked});
+    const i = T.classes.findIndex(x=>x.code===c.code); if(i>=0) Object.assign(T.classes[i], {name:c.name, note:c.note}); $('stMsg').textContent = '✓ Đã lưu'; };
+}
+
+/* =====================================================================
+   📄 PHIẾU BÁO CÁO TỪNG EM (in được)
+   ===================================================================== */
+function renderCard(){
+  const ppl = people(); T.rc = T.rc || {uid:'', n:30};
+  if(!ppl.some(p=>p.uid===T.rc.uid)) T.rc.uid = (ppl[0]||{}).uid;
+  const p = ppl.find(x=>x.uid===T.rc.uid);
+  if(!p){ $('panel').innerHTML = '<div class="card muted">Lớp chưa có học sinh.</div>'; return; }
+  const s = p.s, days = prDays(T.rc.n), att = T.cls.att||{}, c = {P:0,L:0,E:0,A:0};
+  attIn().forEach(m=>{ const v = (m||{})[p.uid]; if(v) c[v]++; }); const tot = c.P+c.L+c.E+c.A;
+  const R = Object.values(rdOf(s||{})).filter(x=>x.tot).sort((a,b)=>(a.at||0)-(b.at||0));
+  $('panel').innerHTML = `<div class="card noprint" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <select id="rcStu" style="width:auto;min-width:220px">${ppl.map(x=>`<option value="${esc(x.uid)}" ${x.uid===p.uid?'selected':''}>${esc(x.name||'')}</option>`).join('')}</select>
+      <span class="muted">Khoảng:</span>${[7,30,90].map(n=>`<button class="gchip${T.rc.n===n?' on':''}" data-rcn="${n}">${n} ngày</button>`).join('')}
+      <button class="btn primary" id="rcPrint" style="margin-left:auto">🖨 In / lưu PDF</button></div>
+    <div class="card rc" id="rcBox">
+      <div class="rc-h"><div><div class="rc-brand">IVY <span>IELTS</span></div><div class="muted">Phiếu báo cáo học tập</div></div>
+        <div style="text-align:right"><b style="font-size:20px">${esc(p.name||'')}</b><br>Lớp ${esc(T.cls.code)} · ${esc(T.cls.name||'')}<br><span class="muted">${prDayLbl(days[0],true)}/${days[0].slice(0,4)} – ${prDayLbl(days[days.length-1],true)}/${days[days.length-1].slice(0,4)}</span></div></div>
+      <div class="kpis">
+        <div><b>${pgAllPct(s)}%</b><span>hoàn thành chương trình trên web</span></div>
+        <div><b>${s ? prAgg(s, days, null).active : 0}/${days.length}</b><span>số ngày tự học</span></div>
+        <div><b>${s ? prMin(prAgg(s, days, null).m) : '0 phút'}</b><span>thời gian tự học</span></div>
+        <div><b>${tot ? Math.round((c.P+c.L)/tot*100)+'%' : '–'}</b><span>đi học (${c.P+c.L}/${tot} buổi${c.A?`, ${c.A} vắng KP`:''})</span></div></div>
+      <h3>Theo kỹ năng</h3>
+      <table class="gtable"><thead><tr><th class="gname">Kỹ năng</th><th>% hoàn thành</th><th>Thời gian (${days.length} ngày)</th><th>Lượt làm</th><th>Điểm test TB</th></tr></thead><tbody>
+      ${PG_SK.map(k=>{ const keys = PR_GRP.find(G=>G.g.includes(k.g)); const r = s ? prGrpOf(s, days, {keys: k.g==='P'?['part1']:k.g==='I'?['ielts']:keys.keys.filter(x=> x!=='part1' && x!=='ielts'), g:[k.g]}) : {m:0,a:0,sc:null};
+        return `<tr><td class="gname">${k.icon} ${esc(k.label)}</td><td style="min-width:160px">${bar(pgSkPct(s,k.g))}</td><td>${r.m>=1?prMin(r.m):'–'}</td><td>${r.a||'–'}</td><td>${r.sc!=null?`<span class="gv ${grCls(r.sc)}">${grFmt(r.sc)}</span>`:'–'}</td></tr>`; }).join('')}
+      </tbody></table>
+      <h3>Các bài kiểm tra</h3>
+      ${R.length ? `<table class="gtable"><thead><tr><th class="gname">Bài</th><th>Ngày</th><th>Điểm</th></tr></thead><tbody>${R.map(x=>`<tr><td class="gname">${esc(topicName(x.tid))} · ${esc(rtPL(x.tid,x.part))}</td><td>${x.at?esc(fmtDate(x.at)):''}</td><td><b>${x.test ? x.ten+'/10' : x.sc+'/'+x.tot}</b></td></tr>`).join('')}</tbody></table>` : '<p class="muted">Chưa làm bài kiểm tra nào.</p>'}
+      <h3>Nhận xét của giáo viên</h3>
+      <textarea id="rcCmt" rows="4" class="rc-cmt" placeholder="Cô ghi nhận xét (được lưu lại cho lần in sau)…">${esc(((T.cls.cmt||{})[p.uid])||'')}</textarea>
+      <div class="rc-sign"><div>Phụ huynh</div><div>Giáo viên</div></div></div>`;
+  $('rcStu').onchange = ()=>{ T.rc.uid = $('rcStu').value; renderCard(); };
+  document.querySelectorAll('[data-rcn]').forEach(b=> b.onclick = ()=>{ T.rc.n = +b.dataset.rcn; renderCard(); });
+  $('rcCmt').onchange = async ()=>{ const cmt = Object.assign({}, T.cls.cmt||{}); cmt[p.uid] = $('rcCmt').value.slice(0,1000); await saveCls({cmt}); };
+  $('rcPrint').onclick = ()=>{ document.body.classList.add('printing-rc'); window.print(); setTimeout(()=>document.body.classList.remove('printing-rc'), 500); };
+}
+
+/* ---------- bỏ chip chế độ trong Báo cáo (đã có thanh con) ---------- */
+(function(){
+  const _rp = renderPractice;
+  renderPractice = function(){
+    _rp();
+    if(T.pr && T.pr.noModes && T.tab==='report'){ const first = document.querySelector('#panel .card .gbar'); if(first) first.style.display = 'none'; }
+  };
+})();
+
+(function(){ const st = document.createElement('style'); st.textContent = `
+  .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+  .subtabs:empty{display:none}
+  .pghead select,#rcStu{font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid var(--line);width:auto;min-width:240px}
+  .pgwho{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pgcrumb{margin-top:10px;font-size:17px;font-weight:700;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .pgcrumb a{color:var(--ivy-red);cursor:pointer;text-decoration:underline;text-underline-offset:3px}.pgcrumb .sep{color:#aaa}
+  .pgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+  .pgcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;transition:.15s;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .pgcard:hover,.pgcard.on{border-color:var(--ivy-red);box-shadow:0 6px 18px rgba(187,0,0,.12);transform:translateY(-2px)}
+  .pgcard-h{font-weight:800}.pgcard-p{font-size:32px;font-weight:800;margin:6px 0 4px}.pgcard-m{font-size:13px;color:var(--soft);margin-top:8px}
+  .pgcard-go{font-size:12px;color:var(--ivy-red);font-weight:700;margin-top:6px}
+  .pgbar{height:8px;background:#F1ECE4;border-radius:99px;overflow:hidden}.pgbar i{display:block;height:100%;border-radius:99px}
+  .pgt td.pgc{cursor:pointer;text-align:center}
+  .pgc.g{background:#DDF3E3;color:#1E6B35}.pgc.b{background:#E2EEFC;color:#1F4E8C}.pgc.y{background:#FFF1CC;color:#7A5300}.pgc.r{background:#FBE0DC;color:#8F2E24}.pgc.e{color:#B8B0A4}
+  .pgt td.pgc:hover{outline:2px solid var(--ivy-red);outline-offset:-2px}
+  .pgt a,.pgrow a,[data-stu]{color:inherit;cursor:pointer;font-weight:700}.pgrow{cursor:pointer}.pgrow:hover{background:#FFF6F5}
+  .pgmx th{font-size:12px}.pgavg td{background:#FAF7F2;font-size:13px}
+  .pggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+  .pggrid .card h4{margin:14px 0 6px}
+  .cls-hero{background:linear-gradient(120deg,#8F0000,#BB0000 55%,#D4302A);color:#fff;border-radius:22px;padding:26px 30px;margin-bottom:16px}
+  .cls-hero h2{margin:6px 0;font-size:32px}.cls-hero p{margin:0;opacity:.92}.cls-hero a{color:#fff;text-decoration:underline;cursor:pointer}
+  .cls-tag{display:inline-block;background:#fff;color:#BB0000;font-weight:800;border-radius:8px;padding:4px 10px;font-size:13px;letter-spacing:.04em}
+  .att-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .att-list{padding:6px 0}.att-row{display:grid;grid-template-columns:44px 120px 1fr 190px auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+  .att-row:last-child{border-bottom:none}.att-row.today{background:#FFF6F5}.att-row.miss .att-s .muted{color:#8F2E24}
+  .att-n{width:34px;height:34px;border-radius:50%;background:#F3EEE6;display:grid;place-items:center;font-weight:800}
+  .att-note{cursor:pointer}.att-note:hover{text-decoration:underline}.att-b{display:flex;gap:6px;white-space:nowrap}
+  .att-dlg{max-height:56vh;overflow:auto}.att-p{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)}
+  .att-pn{flex:1;min-width:160px;font-weight:700}.att-o{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;cursor:pointer}
+  .att-o.on.g{background:#2C8443;color:#fff;border-color:#2C8443}.att-o.on.y{background:#C9861B;color:#fff;border-color:#C9861B}.att-o.on.b{background:#2C64AD;color:#fff;border-color:#2C64AD}.att-o.on.r{background:#BB0000;color:#fff;border-color:#BB0000}
+  .sc-days{display:flex;gap:10px;flex-wrap:wrap}.sc-days label{display:flex;gap:4px;align-items:center}.sc-days input{width:auto}
+  .news-it{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:#FFFCF7}.news-it p{margin:6px 0}
+  .tool-big{font-size:44px;font-weight:800;text-align:center;padding:18px;background:#FAF7F2;border-radius:14px;margin:6px 0 10px;min-height:60px}
+  .tool-big.end{background:#BB0000;color:#fff}
+  .rc-h{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #BB0000;padding-bottom:12px;margin-bottom:12px}
+  .rc-brand{font-size:26px;font-weight:900;color:#BB0000}.rc-brand span{color:#1D1D22}.rc-cmt{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line)}
+  .rc-sign{display:flex;justify-content:space-around;margin-top:28px;height:90px;font-weight:700}
+  @media print{ body.printing-rc *{visibility:hidden} body.printing-rc #rcBox, body.printing-rc #rcBox *{visibility:visible} body.printing-rc #rcBox{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:none} }
+  @media(max-width:760px){ .att-row{grid-template-columns:36px 1fr;}.att-l,.att-s,.att-b{grid-column:2} }`; document.head.appendChild(st); })();
 
 </script>
 </body>
