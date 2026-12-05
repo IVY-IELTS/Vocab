@@ -364,8 +364,7 @@ function studentDetail(s){
 /* ---------- Pre/Post-Reading ---------- */
 const RT_PART = {pre:'Pre-Reading', post:'Post-Reading', test:'Vocabulary Test'};
 const RT_LIST = {"PRE-R3":{"pre":[{"id":"p1","title":"Passage 1: William Kamkwamba","n":9},{"id":"p2","title":"Passage 2: Reducing errors in memory","n":8},{"id":"p3","title":"Passage 3: Patrick Malone (Part 2)","n":8},{"id":"p4","title":"Passage 4: Fighting fear using virtual reality","n":11}],"post":[{"id":"p1","title":"Passage 1: William Kamkwamba","n":8},{"id":"p2","title":"Passage 2: Reducing errors in memory","n":8},{"id":"p3","title":"Passage 3: Patrick Malone (Part 2)","n":8},{"id":"p4","title":"Passage 4: Fighting fear using virtual reality","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 3","n":38}]},"PRE-R1":{"pre":[{"id":"p1","title":"Guided Practice 1: The value of friendship","n":7},{"id":"p2","title":"Guided Practice 2: Making friends","n":7},{"id":"p3","title":"Exam Focus 1: Online and real friends","n":8},{"id":"p4","title":"Exam Focus 2: Closing the Gender Gap in Family","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 1","n":32}]},"PRE-R2":{"pre":[{"id":"p1","title":"Guided Practice 1: The search for the lost Inca city","n":7},{"id":"p2","title":"Guided Practice 2: The world’s friendliest city","n":7},{"id":"p3","title":"Exam Focus 1: A city survey with a difference","n":8},{"id":"p4","title":"Exam Focus 2: The best cities in the world","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 2","n":33}]},"PRE-R4":{"pre":[{"id":"p1","title":"Guided Practice 1: Financier of the United States","n":7},{"id":"p2","title":"Guided Practice 2: Wine tourism","n":7},{"id":"p3","title":"Exam Focus 1: The Future Of Malls","n":8},{"id":"p4","title":"Exam Focus 2: Is this the end of the High Street?","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 4","n":40}]},"PRE-R5":{"pre":[{"id":"p1","title":"Guided Practice 1: Demand for Water in the United States","n":7},{"id":"p2","title":"Guided Practice 2: The changing environment of Australia","n":7},{"id":"p3","title":"Exam Focus 1: What Is Happening to Our Planet?","n":8},{"id":"p4","title":"Exam Focus 2: More Cavities Needed","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 5","n":40}]},"PRE-R6":{"pre":[{"id":"p1","title":"Guided Practice 1: The Wright brothers","n":7},{"id":"p2","title":"Guided Practice 2: The electric revolution","n":8},{"id":"p3","title":"Exam Focus 1: Brackley College Supermileage team","n":7},{"id":"p4","title":"Exam Focus 2: The Boeing 787","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 6","n":40}]},"PRE-R7":{"pre":[{"id":"p1","title":"Guided Practice 1: Hot Days, Hot Nights","n":7},{"id":"p2","title":"Guided Practice 2: Amphibians in the World","n":7},{"id":"p3","title":"Exam Focus 1: Global Warming","n":8},{"id":"p4","title":"Exam Focus 2: The Modern Zoo","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 7","n":40}]},"PRE-R8":{"pre":[{"id":"p1","title":"Guided Practice 1: Education And The Workplace In The Uk","n":7},{"id":"p2","title":"Guided Practice 2: A Workaholic Economy","n":7},{"id":"p3","title":"Exam Focus 1: Globalisation of Education and the Workplace","n":8},{"id":"p4","title":"Exam Focus 2: Job-Sharing: Half a Job Is Better than None","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 8","n":39}]},"PRE-R9":{"pre":[{"id":"p1","title":"Guided Practice 1: Gifted students: acceleration or enrichment?","n":7},{"id":"p2","title":"Guided Practice 2: Where’s the classroom gone?","n":7},{"id":"p3","title":"Exam Focus 1: Speed reading","n":8},{"id":"p4","title":"Exam Focus 2: Public Libraries","n":8}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 9","n":40}]},"PRE-R10":{"pre":[{"id":"p1","title":"Guided Practice 1: Food Culture Shock","n":10},{"id":"p2","title":"Exam Focus 1: Elements, compounds and flavourings","n":10},{"id":"p3","title":"Exam Focus 2: Food Agency Takes on Industry over Junk Labels","n":10}],"test":[{"id":"vt","title":"Vocabulary Test – Unit 10","n":40}]},"PRE-L1":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 1","n":27}]},"PRE-L2":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 2","n":19}]},"PRE-L3":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 3","n":27}]},"PRE-L4":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 4","n":31}]},"PRE-L5":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 5","n":40}]},"PRE-L6":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 6","n":40}]},"PRE-L7":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 7","n":30}]},"PRE-L8":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 8","n":33}]},"PRE-L9":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 9","n":40}]},"PRE-L10":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 10","n":40}]},"PRE-W1":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 1","n":40}]},"PRE-W2":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 2","n":40}]},"PRE-W3":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 3","n":40}]},"PRE-W4":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 4","n":40}]},"PRE-W5":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 5","n":40}]},"PRE-W6":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 6","n":40}]},"PRE-S1":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 1","n":35}]},"PRE-S2":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 2","n":40}]},"PRE-S3":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 3","n":34}]},"PRE-S4":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 4","n":30}]},"PRE-S5":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 5","n":30}]},"PRE-S6":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 6","n":33}]},"PRE-S7":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 7","n":39}]},"PRE-S8":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 8","n":37}]},"PRE-S9":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 9","n":29}]},"PRE-S10":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 10","n":33}]},"PRE-S11":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 11","n":35}]},"PRE-S12":{"test":[{"id":"vt","title":"Vocabulary Test – Unit 12","n":31}]}};
-Object.assign(RT_LIST, {"PRE-L1": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 1: Friends Abroad", "n": 19}], "post": [{"id": "ql", "title": "Post-Listening · Unit 1: Friends Abroad", "n": 14}]}, "PRE-L2": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 2: Hobbies, Interests and Sports", "n": 16}], "post": [{"id": "ql", "title": "Post-Listening · Unit 2: Hobbies, Interests and Sports", "n": 14}]}, "PRE-L3": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 3: Academic and Personal Interests", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 3: Academic and Personal Interests", "n": 14}]}, "PRE-L4": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 4: On-Campus Services", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 4: On-Campus Services", "n": 14}]}, "PRE-L5": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 5: Studying, Exams and Revision", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 5: Studying, Exams and Revision", "n": 14}]}, "PRE-L6": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 6: Work", "n": 16}], "post": [{"id": "ql", "title": "Post-Listening · Unit 6: Work", "n": 14}]}, "PRE-L7": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 7: Shopping and Spending", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 7: Shopping and Spending", "n": 14}]}, "PRE-L8": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 8: Comparing Cultures", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 8: Comparing Cultures", "n": 14}]}, "PRE-L9": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 9: Work-Life Balance", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 9: Work-Life Balance", "n": 14}]}, "PRE-L10": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 10: Food and Cooking", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 10: Food and Cooking", "n": 14}]}});
-function rtPL(tid, part){ return (/^PRE-L\d+$/.test(tid||'') && part!=='test') ? ({pre:'Pre-Listening', post:'Post-Listening'})[part] : (RT_PART[part]||part); }
+(function(o){ Object.keys(o).forEach(k=>{ RT_LIST[k] = Object.assign({}, RT_LIST[k]||{}, o[k]); }); })( {"PRE-L1": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 1: Friends Abroad", "n": 19}], "post": [{"id": "ql", "title": "Post-Listening · Unit 1: Friends Abroad", "n": 14}]}, "PRE-L2": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 2: Hobbies, Interests and Sports", "n": 16}], "post": [{"id": "ql", "title": "Post-Listening · Unit 2: Hobbies, Interests and Sports", "n": 14}]}, "PRE-L3": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 3: Academic and Personal Interests", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 3: Academic and Personal Interests", "n": 14}]}, "PRE-L4": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 4: On-Campus Services", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 4: On-Campus Services", "n": 14}]}, "PRE-L5": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 5: Studying, Exams and Revision", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 5: Studying, Exams and Revision", "n": 14}]}, "PRE-L6": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 6: Work", "n": 16}], "post": [{"id": "ql", "title": "Post-Listening · Unit 6: Work", "n": 14}]}, "PRE-L7": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 7: Shopping and Spending", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 7: Shopping and Spending", "n": 14}]}, "PRE-L8": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 8: Comparing Cultures", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 8: Comparing Cultures", "n": 14}]}, "PRE-L9": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 9: Work-Life Balance", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 9: Work-Life Balance", "n": 14}]}, "PRE-L10": {"pre": [{"id": "pl", "title": "Pre-Listening · Unit 10: Food and Cooking", "n": 15}], "post": [{"id": "ql", "title": "Post-Listening · Unit 10: Food and Cooking", "n": 14}]}});function rtPL(tid, part){ return (/^PRE-L\d+$/.test(tid||'') && part!=='test') ? ({pre:'Pre-Listening', post:'Post-Listening'})[part] : (RT_PART[part]||part); }
 function rdOf(s){ return (sumOf(s).reading) || {}; }
 function rdDur(sec){ sec = sec||0; return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
 function rdFlags(r){
@@ -1384,18 +1383,19 @@ renderPractice = function(){
    ===================================================================== */
 const TABS2 = [
   {id:'home',     label:'🏫 Lớp học'},
+  {id:'book',     label:'📒 Sổ điểm'},
+  {id:'rw',       label:'🎁 Khen thưởng'},
   {id:'att',      label:'📅 Điểm danh'},
   {id:'assign',   label:'📌 Giao bài'},
   {id:'news',     label:'📰 Bảng tin'},
   {id:'tools',    label:'🧰 Công cụ'},
   {id:'report',   label:'📊 Báo cáo'},
-  {id:'prog',     label:'📈 Tiến độ học'},
   {id:'people',   label:'🔑 Học sinh & mã'},
   {id:'reading',  label:'🔒 Mở bài & bài làm'},
   {id:'settings', label:'⚙️ Cài đặt'}
 ];
 const SUBS = {
-  report:   [['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']],
+  report:   [['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['cam','🎯 Đề IVY Cam'],['spx','🎤 Thi Speaking'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']],
   people:   [['list','👩‍🎓 Danh sách học sinh'],['acc','🔑 Tài khoản & mã']],
   settings: [['cls','⚙️ Lớp này'],['all','🏫 Tất cả các lớp']]
 };
@@ -1424,9 +1424,13 @@ render = function(){
   if(T.tab==='news') return renderNews();
   if(T.tab==='tools') return renderTools();
   if(T.tab==='prog') return renderProg();
+  if(T.tab==='book') return renderBook();
+  if(T.tab==='rw') return renderRw();
   if(T.tab==='reading') return renderReading();
   if(T.tab==='report'){
     if(sub==='grades') return renderGrades();
+    if(sub==='cam') return renderCam();
+    if(sub==='spx') return renderSpx();
     if(sub==='stats') return renderStats();
     if(sub==='card') return renderCard();
     T.pr = T.pr || {mode:'sum', n:7, sk:'', uid:'', day:''}; T.pr.mode = sub; T.pr.noModes = true; return renderPractice();
@@ -1820,7 +1824,7 @@ function renderHome(){
   if($('hAtt')) $('hAtt').onclick = ()=> attDialog(sess);
   if($('hSched')) $('hSched').onclick = ()=> goTab('att');
   P.querySelectorAll('[data-goto]').forEach(b=> b.onclick = ()=>{ const [t,s] = b.dataset.goto.split(':'); goTab(t, s); });
-  P.querySelectorAll('[data-stu]').forEach(a=> a.onclick = ()=>{ T.pg = {who:a.dataset.stu, sk:null, sec:null, tid:null}; goTab('prog'); });
+  P.querySelectorAll('[data-stu]').forEach(a=> a.onclick = ()=>{ T.bk = Object.assign(T.bk||{mode:'tong', day:todayStr()}, {mode:'tong', who:a.dataset.stu, g:null, tid:null}); goTab('book'); });
 }
 
 /* =====================================================================
@@ -1980,6 +1984,491 @@ function renderCard(){
   .rc-sign{display:flex;justify-content:space-around;margin-top:28px;height:90px;font-weight:700}
   @media print{ body.printing-rc *{visibility:hidden} body.printing-rc #rcBox, body.printing-rc #rcBox *{visibility:visible} body.printing-rc #rcBox{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:none} }
   @media(max-width:760px){ .att-row{grid-template-columns:36px 1fr;}.att-l,.att-s,.att-b{grid-column:2} }`; document.head.appendChild(st); })();
+
+const CAMT_LIST = [{"k": "12-1", "i": 1, "c": 12, "t": 1, "ti": "Cork / Collecting as a hobby / What's the purpose of gaining knowledge?"}, {"k": "11-1", "i": 2, "c": 11, "t": 1, "ti": "Crop-growing skyscrapers / The Falkirk Wheel – A unique engineering achievement / Reducing the Effects of Climate Change"}, {"k": "14-4", "i": 3, "c": 14, "t": 4, "ti": "The secret of staying young / Why zoos are good / Marine debris research"}, {"k": "15-4", "i": 4, "c": 15, "t": 4, "ti": "The return of the huarango / Silbo Gomero – the whistle 'language' of the Canary Islands / Environmental practices of big businesses"}, {"k": "11-3", "i": 5, "c": 11, "t": 3, "ti": "The Story of Silk / Great Migrations / Preface to 'How the other half thinks: Adventures in mathematical reasoning'"}, {"k": "16-3", "i": 6, "c": 16, "t": 3, "ti": "Roman shipbuilding and navigation / Climate change reveals ancient artefacts in Norway's glaciers / Plant 'thermometer' triggers springtime growth"}, {"k": "18-2", "i": 7, "c": 18, "t": 2, "ti": "Stonehenge / Living with artificial intelligence / An ideal city"}, {"k": "18-1", "i": 8, "c": 18, "t": 1, "ti": "Urban farming / Forest management in Pennsylvania, USA / Conquering Earth's space junk problem"}, {"k": "13-3", "i": 9, "c": 13, "t": 3, "ti": "The coconut palm / How baby talk gives infant brains a boost / Whatever happened to the Harappan Civilisation?"}, {"k": "16-2", "i": 10, "c": 16, "t": 2, "ti": "The White Horse of Uffington / I contain multitudes / How to make wise decisions"}, {"k": "16-1", "i": 11, "c": 16, "t": 1, "ti": "Why we need to protect polar bears / The Step Pyramid of Djoser / The future of work"}, {"k": "14-2", "i": 12, "c": 14, "t": 2, "ti": "Alexander Henderson (1831-1913) / Back to the future of skyscraper design / Why companies should welcome disorder"}];
+/* ===== Báo cáo · Đề IVY Cam: điểm từng em, từng đề, từng phần ===== */
+const CM_COLS = [
+  ['v','📝 Test từ vựng'],
+  ['r|1','R P1'],['r|2','R P2'],['r|3','R P3'],['r|full','📖 Reading full'],
+  ['l|1','L P1'],['l|2','L P2'],['l|3','L P3'],['l|4','L P4'],['l|full','🎧 Listening full']
+];
+function cmOf(s){ return (s && s.summary && s.summary.cam) || {}; }
+// lấy kết quả tốt nhất của 1 ô (test từ vựng: gộp mọi lượt v*)
+function cmGet(C, k, col){
+  if(col==='v'){
+    let best = null, n = 0, l = 0;
+    Object.entries(C).forEach(([id,o])=>{ const [kk,,p] = id.split('|'); if(kk!==k || !/^v/.test(p) || !o.b) return; n += o.n||0; l = Math.max(l, o.l||0); if(!best || o.b[0]/o.b[1] > best.b[0]/best.b[1]) best = o; });
+    return best ? Object.assign({}, best, {n, l}) : null;
+  }
+  const [sk, p] = col.split('|'); return C[`${k}|${sk}|${p}`] || null;
+}
+function cmCell(o, attrs){
+  if(!o || !o.b) return `<td class="pgc e" ${attrs||''}>–</td>`;
+  const [c,t,bd] = o.b, p = Math.round(c/t*100);
+  const tip = `Tốt nhất ${c}/${t}${bd!=null?' · band '+bd:''} · ${o.n} lượt${o.f?` · lần đầu ${o.f[0]}/${o.f[1]}`:''}${o.l?' · gần nhất '+fmtDate(o.l):''}`;
+  return `<td class="pgc ${pgCls(p)}" title="${esc(tip)}" ${attrs||''}><b>${bd!=null ? bd : c+'/'+t}</b>${bd!=null?`<div style="font-size:11px">${c}/${t}</div>`:''}</td>`;
+}
+// tóm tắt 1 kỹ năng của 1 đề: full test nếu có, không thì số phần đã làm
+function cmSum(C, k, sk){
+  const full = C[`${k}|${sk}|full`];
+  if(full && full.b) return cmCell(full);
+  const parts = sk==='r' ? [1,2,3] : [1,2,3,4], done = parts.map(p=>C[`${k}|${sk}|${p}`]).filter(o=>o && o.b);
+  if(!done.length) return `<td class="pgc e">–</td>`;
+  const c = done.reduce((a,o)=>a+o.b[0],0), t = done.reduce((a,o)=>a+o.b[1],0);
+  return `<td class="pgc ${pgCls(Math.round(c/t*100))}" title="Chưa làm full test · ${done.length}/${parts.length} phần · ${c}/${t} câu đúng"><b>${done.length}/${parts.length} phần</b><div style="font-size:11px">${Math.round(c/t*100)}%</div></td>`;
+}
+function cmBandAvg(ppl, sk){
+  const v = []; ppl.forEach(p=>{ const C = cmOf(p.s); let b = null; Object.entries(C).forEach(([id,o])=>{ const x = id.split('|'); if(x[1]===sk && x[2]==='full' && o.b && o.b[2]!=null) b = Math.max(b||0, o.b[2]); }); if(b!=null) v.push(b); });
+  return v.length ? {avg:(Math.round(v.reduce((a,b)=>a+b,0)/v.length*2)/2), n:v.length} : null;
+}
+function renderCam(){
+  const g = T.cm = T.cm || {who:'class', k:null};
+  const P = $('panel'), ppl = people();
+  const stu = g.who==='class' ? null : ppl.find(p=>p.uid===g.who);
+  if(g.who!=='class' && !stu){ g.who = 'class'; return renderCam(); }
+  const tName = k => { const t = CAMT_LIST.find(x=>x.k===k); return t ? `Đề ${t.i} · Cam ${t.c} Test ${t.t}` : k; };
+  const head = `<div class="card pghead">
+      <div class="pgwho"><span class="muted">Xem:</span>
+        <select id="cmWho"><option value="class">👥 Cả lớp (${ppl.length} em)</option>${ppl.map(p=>`<option value="${esc(p.uid)}" ${p.uid===g.who?'selected':''}>${esc(p.name||'')}</option>`).join('')}</select>
+        <select id="cmK"><option value="">📚 Tất cả ${CAMT_LIST.length} đề</option>${CAMT_LIST.map(t=>`<option value="${t.k}" ${t.k===g.k?'selected':''}>${esc(tName(t.k))}</option>`).join('')}</select></div>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">Mỗi ô là <b>kết quả tốt nhất</b> của em đó. Full test hiện <b>band ước tính</b> (số câu đúng ở dòng dưới); làm lẻ từng phần thì hiện số câu đúng. Rê chuột (hoặc chạm) vào ô để xem số lượt, điểm lần đầu và ngày làm gần nhất. Bấm tên em hoặc tên đề để xem chi tiết.</p>
+    </div>`;
+  let body = '';
+  if(!stu && !g.k){
+    const bR = cmBandAvg(ppl,'r'), bL = cmBandAvg(ppl,'l');
+    const active = ppl.filter(p=>Object.keys(cmOf(p.s)).length).length;
+    body = `<div class="kpis"><div><b>${active}/${ppl.length}</b><span>em đã làm đề Cam</span></div>
+        <div><b>${bR ? bR.avg : '–'}</b><span>band Reading TB (cao nhất mỗi em${bR?`, ${bR.n} em`:''})</span></div>
+        <div><b>${bL ? bL.avg : '–'}</b><span>band Listening TB (cao nhất mỗi em${bL?`, ${bL.n} em`:''})</span></div></div>
+      <div class="card"><h3 style="margin-top:0">🎯 Kết quả đề IVY Cam của cả lớp</h3>
+      <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname" rowspan="2">Học sinh</th>${CAMT_LIST.map(t=>`<th colspan="2"><a data-cm='${JSON.stringify({k:t.k})}' style="color:#fff;cursor:pointer">Đề ${t.i}</a><div style="font-weight:400;font-size:11px">Cam ${t.c}-${t.t}</div></th>`).join('')}</tr>
+        <tr>${CAMT_LIST.map(()=>`<th>📖 R</th><th>🎧 L</th>`).join('')}</tr></thead><tbody>
+      ${ppl.map(p=>{ const C = cmOf(p.s); return `<tr><td class="gname"><a data-cm='${JSON.stringify({who:p.uid})}'>${esc(p.name||'')}</a></td>${CAMT_LIST.map(t=>cmSum(C,t.k,'r')+cmSum(C,t.k,'l')).join('')}</tr>`; }).join('')}
+      </tbody></table></div></div>`;
+  } else if(!stu){
+    body = `<div class="card"><h3 style="margin-top:0">${esc(tName(g.k))}</h3><p class="muted" style="margin-top:-6px">${esc((CAMT_LIST.find(t=>t.k===g.k)||{}).ti||'')}</p>
+      <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname">Học sinh</th>${CM_COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
+      ${ppl.map(p=>{ const C = cmOf(p.s); return `<tr><td class="gname"><a data-cm='${JSON.stringify({who:p.uid})}'>${esc(p.name||'')}</a></td>${CM_COLS.map(c=>cmCell(cmGet(C,g.k,c[0]))).join('')}</tr>`; }).join('')}
+      </tbody></table></div></div>`;
+  } else {
+    const C = cmOf(stu.s), list = g.k ? CAMT_LIST.filter(t=>t.k===g.k) : CAMT_LIST;
+    body = `<div class="card"><h3 style="margin-top:0">👤 ${esc(stu.name||'')} · đề IVY Cam</h3>
+      <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname">Đề</th>${CM_COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
+      ${list.map(t=>`<tr><td class="gname"><a data-cm='${JSON.stringify({who:'class', k:t.k})}'>${esc(tName(t.k))}</a></td>${CM_COLS.map(c=>cmCell(cmGet(C,t.k,c[0]))).join('')}</tr>`).join('')}
+      </tbody></table></div></div>`;
+  }
+  P.innerHTML = head + body;
+  $('cmWho').onchange = ()=>{ g.who = $('cmWho').value; render(); };
+  $('cmK').onchange = ()=>{ g.k = $('cmK').value || null; render(); };
+  P.querySelectorAll('[data-cm]').forEach(a=> a.onclick = ()=>{ Object.assign(g, JSON.parse(a.dataset.cm)); render(); window.scrollTo(0,0); });
+}
+
+/* =====================================================================
+   SỔ ĐIỂM DÙNG CHUNG (trang học sinh + trang giáo viên)
+   Tính % hoàn thành và điểm (thang 10) từ bản tóm tắt progressSummary():
+   bài tập → unit → kỹ năng → tổng. Mỗi trang gán SCX.units / SCX.tasks.
+   ===================================================================== */
+var SCX = window.SCX || {units: ()=>[], tasks: ()=>[]};
+const SC = (function(){
+  const SK = [
+    {g:'L', label:'Listening',        icon:'🎧', col:'#257de0', items:['learn','game','practice','review','pre','post','test']},
+    {g:'R', label:'Reading',          icon:'📖', col:'#f47230', items:['learn','game','practice','review','pre','post','test']},
+    {g:'S', label:'Speaking',         icon:'🗣️', col:'#d08c00', items:['learn','game','practice','review','shadow','test']},
+    {g:'W', label:'Writing Task 1',   icon:'✍️', col:'#d9548a', items:['learn','game','practice','review','test']},
+    {g:'P', label:'Part 1 theo chủ đề', icon:'🎯', col:'#00a383', items:['learn','game','practice','review']},
+    {g:'C', label:'Từ vựng đề Cam',   icon:'📘', col:'#1f6fb2', items:['learn','game','practice','review','test']}
+  ];
+  const IT = {learn:'Learn', game:'Game', practice:'Practice', review:'Review', pre:'Pre-', post:'Post-', test:'Vocab Test', shadow:'Shadowing'};
+  const itLabel = (g, k)=> k==='pre' ? (g==='L'?'Pre-Listening':'Pre-Reading') : k==='post' ? (g==='L'?'Post-Listening':'Post-Reading') : IT[k];
+  const avg = a=>{ const v = a.filter(x=>x!=null && !isNaN(x)); return v.length ? v.reduce((p,q)=>p+q,0)/v.length : null; };
+  const r1 = v=> v==null ? null : Math.round(v*10)/10;
+  const skOf = id=>{ if(/^CAM-/.test(id||'')) return 'C'; const m = /^PRE-([LRPSW])\d+$/.exec(id||''); return m ? m[1] : null; };
+  const actOf = (g, k)=> g==='C' && k!=='test' ? 'vocab' : k==='pre' ? (g==='L'?'prelisten':'preread') : k==='post' ? (g==='L'?'postlisten':'postread') : k==='test' ? 'test' : k==='shadow' ? 'shadow' : (g==='P' ? 'cam' : 'vocab');
+  const tpOf = (s, tid)=> ((s&&s.topics)||[]).find(t=>t.id===tid) || null;
+  const rdOf = s=> (s && s.reading) || {};
+
+  // một bài tập (ô nhỏ nhất)
+  function item(s, tid, k){
+    const g = skOf(tid), tp = tpOf(s, tid), o = {k, label: itLabel(g, k), done:0, score:null, n:0, sub:[], has:true};
+    const tl = ((s&&s.tlog)||{})[tid], x = tl && tl.x ? tl.x[actOf(g,k)] : null;
+    o.min = x ? x.m||0 : 0;
+    if(k==='learn' || k==='review'){ o.done = tp ? Math.round((tp.sec||{})[k]||0) : 0; return o; }
+    if(k==='game'){ o.done = tp ? Math.round((tp.sec||{}).game||0) : 0; o.score = tp && tp.acc && tp.acc.gm!=null ? tp.acc.gm/10 : null;
+      o.n = tp ? Object.values(tp.games||{}).reduce((a,y)=>a+(y.n||0),0) : 0; return o; }
+    if(k==='practice'){ o.done = tp ? Math.round((tp.sec||{}).practice||0) : 0;
+      o.score = tp && tp.acc ? avg([tp.acc.pr, tp.acc.us, tp.acc.dc, tp.acc.st].map(v=>v==null?null:v/10)) : null; return o; }
+    if(k==='shadow'){ const v = tp && tp.acts && tp.acts.shadow!=null ? tp.acts.shadow : 0; o.done = v; o.has = /^PRE-S/.test(tid); return o; }
+    const R = rdOf(s);
+    if(k==='test'){
+      const e = Object.values(R).find(y=>y.tid===tid && y.part==='test');
+      o.has = SCX.tasks(tid,'test').length>0 || /^PRE-[LRSW]\d+$/.test(tid) || /^CAM-/.test(tid);
+      if(e){ o.done = 100; o.score = e.test && e.ten!=null ? +e.ten : (e.tot ? e.sc/e.tot*10 : null); o.n = e.tries||1;
+        o.sub = [{t:e.title||'Vocab Test', sc:e.sc, tot:e.tot, ten:o.score, best:e.best, tries:e.tries||1, at:e.at, viol:e.viol||0}]; }
+      return o;
+    }
+    const L = SCX.tasks(tid, k); o.has = L.length>0; if(!o.has) return o;
+    const got = L.map(p=>{ const e = R[`${tid}|${k}|${p.id}`]; return {t:p.title||p.id, e}; });
+    o.done = Math.round(got.filter(y=>y.e).length / L.length * 100);
+    o.score = avg(got.map(y=> y.e && y.e.tot ? y.e.sc/y.e.tot*10 : null));
+    o.n = got.reduce((a,y)=>a+(y.e ? y.e.tries||1 : 0),0);
+    o.sub = got.map(y=> y.e ? {t:y.t, sc:y.e.sc, tot:y.e.tot, ten:y.e.tot ? y.e.sc/y.e.tot*10 : null, best:y.e.best, tries:y.e.tries||1, at:y.e.at, viol:y.e.viol||0} : {t:y.t});
+    return o;
+  }
+  function unit(s, tid){
+    const g = skOf(tid), sk = SK.find(x=>x.g===g); if(!sk) return null;
+    const items = sk.items.map(k=>item(s, tid, k)).filter(i=>i.has);
+    const tl = ((s&&s.tlog)||{})[tid];
+    return {tid, g, items, done: Math.round(avg(items.map(i=>i.done))||0), score: r1(avg(items.map(i=>i.score))), min: tl ? tl.m||0 : 0, att: tl ? tl.a||0 : 0};
+  }
+  function skill(s, g){
+    const U = SCX.units().filter(u=>u.g===g).map(u=>Object.assign(unit(s, u.id), {name:u.name, unit:u.unit}));
+    return {g, units:U, done: Math.round(avg(U.map(u=>u.done))||0), score: r1(avg(U.map(u=>u.score))), min: U.reduce((a,u)=>a+u.min,0)};
+  }
+  function all(s){
+    const S = SK.map(k=>skill(s, k.g)), main = S.filter(x=>'LRSW'.includes(x.g));
+    return {skills:S, done: Math.round(avg(main.map(x=>x.done))||0), score: r1(avg(main.map(x=>x.score)))};
+  }
+  // Cam: số phần đã làm + band full test cao nhất
+  function cam(s){
+    const C = (s && s.cam) || {}; let parts = 0, bR = null, bL = null, c = 0, t = 0;
+    Object.entries(C).forEach(([id,o])=>{ const [, sk, p] = id.split('|'); if(!o.b) return;
+      if(p==='full'){ if(o.b[2]!=null){ if(sk==='r') bR = Math.max(bR||0, o.b[2]); else bL = Math.max(bL||0, o.b[2]); } }
+      else if(!/^v/.test(p)) parts++;
+      if(!/^v/.test(p)){ c += o.b[0]; t += o.b[1]; } });
+    return {parts, bR, bL, score: t ? r1(c/t*10) : null};
+  }
+  // một ngày: phút theo kỹ năng, giờ nghe thật, lượt, % đúng, bài đã làm
+  function day(s, d){
+    const D = ((s&&s.days)||{})[d] || {}; let m = 0, a = 0, c = 0, t = 0;
+    Object.entries(D).forEach(([k,v])=>{ if(k.includes(':')) return; m += v.m||0; a += v.a||0; c += v.c||0; t += v.t||0; });
+    const listen = ((D.listening||{}).m||0) + ((D.part1||{}).m||0);
+    const done = [];
+    Object.values(rdOf(s)).forEach(e=>{ if(e.at && dayStr(e.at)===d) done.push({t:e.title, sc: e.test && e.ten!=null ? e.ten : (e.tot ? r1(e.sc/e.tot*10) : null), at:e.at}); });
+    Object.entries((s&&s.cam)||{}).forEach(([id,o])=>{ if(o.l && dayStr(o.l)===d){ const [k, sk, p] = id.split('|'); done.push({t:`Cam ${k} ${sk==='r'?'Reading':'Listening'} ${p==='full'?'full test':/^v/.test(p)?'vocab test':'part '+p}`, sc: o.b ? r1(o.b[0]/o.b[1]*10) : null, at:o.l}); } });
+    const units = Object.entries((s&&s.tlog)||{}).filter(([,o])=> o.d && o.d[d]).map(([tid,o])=>({tid, m:o.d[d][0]||0, a:o.d[d][1]||0}));
+    return {m, a, acc: t ? Math.round(c/t*100) : null, listen, done: done.sort((x,y)=>x.at-y.at), units};
+  }
+  function dayStr(ms){ const x = new Date(ms); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+
+  // ô hiển thị: điểm (thang 10) to, % hoàn thành nhỏ
+  function cls(p){ return p>=80 ? 'g' : p>=50 ? 'b' : p>=20 ? 'y' : p>0 ? 'r' : 'e'; }
+  function cell(o, attrs, tip){
+    if(!o) return `<td class="sc-c e" ${attrs||''}>–</td>`;
+    const has = o.done>0 || o.score!=null, p = o.score!=null ? o.score*10 : o.done;
+    if(!has) return `<td class="sc-c e" ${attrs||''} title="${tip||'Chưa làm'}">–</td>`;
+    return `<td class="sc-c ${cls(p)}" ${attrs||''} title="${tip||''}">${o.score!=null ? `<b>${(Math.round(o.score*10)/10).toFixed(1).replace('.0','')}</b><small>HT ${o.done}%</small>` : `<b>${o.done}%</b><small>hoàn thành</small>`}</td>`;
+  }
+  const CSS = `.sc-wrap{overflow:auto;max-width:100%;border:1px solid #eadfd0;border-radius:12px}
+  .sc-t{border-collapse:separate;border-spacing:0;font-size:13.5px;width:max-content;min-width:100%}
+  .sc-t th{background:#1f2a44;color:#fff;font-size:12px;padding:8px 6px;position:sticky;top:0;z-index:2;white-space:nowrap}
+  .sc-t td{border-bottom:1px solid #f0e9de;padding:5px 6px;text-align:center;background:#fff;white-space:nowrap}
+  .sc-t .sc-n{position:sticky;left:0;z-index:1;text-align:left;min-width:150px;border-right:1px solid #eadfd0;font-weight:600}
+  .sc-t th.sc-n{z-index:3}
+  .sc-t a{cursor:pointer;color:#BB0000;text-decoration:underline dotted}
+  .sc-t th a{color:#fff}
+  .sc-c b{display:block;font-size:15px;line-height:1.15}.sc-c small{display:block;font-size:10.5px;opacity:.8}
+  .sc-c.g{background:#e3f6e8;color:#11642c}.sc-c.b{background:#e6f0fd;color:#1a4f8f}.sc-c.y{background:#fff6d6;color:#7a5a00}.sc-c.r{background:#fde8e6;color:#9b1c13}.sc-c.e{color:#b7b0a4}
+  .sc-c[data-go],.sc-c[data-sgo]{cursor:pointer}.sc-c[data-go]:hover,.sc-c[data-sgo]:hover{outline:2px solid #BB0000;outline-offset:-2px}
+  .sc-legend{font-size:12.5px;color:#6b6457;margin:6px 0 10px}.sc-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin:0 3px 0 8px}
+  .sc-crumb{font-size:14px;margin:4px 0 10px}.sc-crumb a{cursor:pointer;color:#BB0000;font-weight:600}.sc-crumb .sep{margin:0 6px;color:#aaa}
+  .sc-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 14px}
+  .sc-kpi>div{background:#fff;border:1px solid #eadfd0;border-radius:12px;padding:10px 12px}.sc-kpi b{display:block;font-size:22px}.sc-kpi span{font-size:12.5px;color:#6b6457}`;
+  function css(){ if(document.getElementById('scCss')) return; const st = document.createElement('style'); st.id = 'scCss'; st.textContent = CSS; document.head.appendChild(st); }
+  const legend = ()=> `<div class="sc-legend">Số to = <b>điểm (thang 10)</b>, số nhỏ = <b>% hoàn thành</b>. Phần chỉ có tiến độ (Learn, Review) hiện %.<i style="background:#e3f6e8"></i>≥8<i style="background:#e6f0fd"></i>5–8<i style="background:#fff6d6"></i>2–5<i style="background:#fde8e6"></i>&lt;2</div>`;
+  const tipOf = o=> o.sub && o.sub.length ? o.sub.map(x=> x.sc!=null ? `${x.t}: ${x.sc}/${x.tot} (${(Math.round(x.ten*10)/10)}/10) · ${x.tries} lượt${x.at?' · '+new Date(x.at).toLocaleDateString('vi-VN'):''}${x.viol?' · rời trang '+x.viol+' lần':''}` : `${x.t}: chưa làm`).join('\n') : `${o.label}: hoàn thành ${o.done}%${o.score!=null?' · điểm '+(Math.round(o.score*10)/10)+'/10':''}${o.n?' · '+o.n+' lượt':''}`;
+
+  // Sổ điểm của 1 em: tổng → kỹ năng → unit → bài tập (dùng cho cả học sinh và cô)
+  function studentView(s, nav, unitName){
+    css(); nav = nav || {};
+    const A = all(s);
+    if(!nav.g){
+      const cm = cam(s);
+      return `<div class="sc-kpi"><div><b>${A.done}%</b><span>hoàn thành chung (4 kỹ năng)</span></div><div><b>${A.score!=null?A.score:'–'}</b><span>điểm trung bình /10</span></div>
+          <div><b>${cm.parts}</b><span>phần đề Cam đã làm</span></div><div><b>${cm.bR!=null?cm.bR:'–'} / ${cm.bL!=null?cm.bL:'–'}</b><span>band Cam cao nhất (R / L)</span></div></div>${legend()}
+        <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Kỹ năng</th><th>Tổng</th><th>Learn</th><th>Game</th><th>Practice</th><th>Review</th><th>Pre-</th><th>Post-</th><th>Shadowing</th><th>Vocab Test</th><th>Thời gian</th></tr></thead><tbody>
+        ${A.skills.map(k=>{ const sk = SK.find(x=>x.g===k.g), U = k.units;
+          const col = key=>{ const v = U.map(u=>u.items.find(i=>i.k===key)).filter(Boolean); if(!v.length) return `<td class="sc-c e">·</td>`;
+            return cell({done: Math.round(avg(v.map(i=>i.done))||0), score: r1(avg(v.map(i=>i.score)))}, `data-sgo='${JSON.stringify({g:k.g})}'`); };
+          return `<tr><td class="sc-n"><a data-sgo='${JSON.stringify({g:k.g})}'>${sk.icon} ${sk.label}</a></td>${cell(k, `data-sgo='${JSON.stringify({g:k.g})}'`)}${['learn','game','practice','review','pre','post','shadow','test'].map(col).join('')}<td>${Math.round(k.min)} phút</td></tr>`; }).join('')}
+        </tbody></table></div>`;
+    }
+    const K = A.skills.find(x=>x.g===nav.g), sk = SK.find(x=>x.g===nav.g);
+    const keys = sk.items.filter(k=> K.units.some(u=>u.items.some(i=>i.k===k)));
+    if(!nav.tid){
+      return `${legend()}<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Unit</th><th>Cả unit</th>${keys.map(k=>`<th>${itLabel(nav.g,k)}</th>`).join('')}<th>Thời gian</th><th>Lượt</th></tr></thead><tbody>
+        ${K.units.map(u=>`<tr><td class="sc-n"><a data-sgo='${JSON.stringify({g:nav.g, tid:u.tid})}'>${unitName ? unitName(u.tid) : u.name}</a></td>${cell(u, `data-sgo='${JSON.stringify({g:nav.g, tid:u.tid})}'`)}
+          ${keys.map(k=>{ const i = u.items.find(x=>x.k===k); return i ? cell(i, `data-sgo='${JSON.stringify({g:nav.g, tid:u.tid})}'`, tipOf(i)) : '<td class="sc-c e">·</td>'; }).join('')}<td>${Math.round(u.min)} phút</td><td>${u.att||'–'}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    }
+    const u = K.units.find(x=>x.tid===nav.tid);
+    const rows = [];
+    u.items.forEach(i=>{
+      if(i.sub && i.sub.length) i.sub.forEach(x=> rows.push(`<tr><td class="sc-n">${i.label}<div style="font-weight:400;font-size:12px;color:#6b6457">${x.t||''}</div></td>${x.sc!=null ? cell({done:100, score:x.ten}) : cell(null)}<td>${x.sc!=null?x.sc+'/'+x.tot:'–'}</td><td>${x.best!=null?x.best+'/'+x.tot:'–'}</td><td>${x.tries||'–'}</td><td>${x.at?new Date(x.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–'}</td><td>${x.viol?'⚠️ '+x.viol:''}</td></tr>`));
+      else rows.push(`<tr><td class="sc-n">${i.label}</td>${cell(i)}<td colspan="2">${i.score!=null ? 'đúng '+Math.round(i.score*10)+'%' : 'hoàn thành '+i.done+'%'}</td><td>${i.n||'–'}</td><td>${Math.round(i.min)} phút</td><td></td></tr>`);
+    });
+    return `${legend()}<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Bài tập</th><th>Điểm</th><th>Lần đầu</th><th>Cao nhất</th><th>Lượt</th><th>Ngày làm / thời gian</th><th>Ghi chú</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+      <p class="sc-legend">Pre/Post/Vocab Test: điểm tính theo <b>lần làm đầu tiên</b> (lần gửi cô). Learn/Game/Practice/Review: % hoàn thành và % đúng của các lượt đã làm.</p>`;
+  }
+  function crumbs(nav, rootLabel, unitName){
+    const c = [`<a data-sgo='{}'>${rootLabel}</a>`];
+    if(nav.g){ const sk = SK.find(x=>x.g===nav.g); c.push(`<a data-sgo='${JSON.stringify({g:nav.g})}'>${sk.icon} ${sk.label}</a>`); }
+    if(nav.tid) c.push(`<span>${unitName ? unitName(nav.tid) : nav.tid}</span>`);
+    return `<div class="sc-crumb">${c.join('<span class="sep">›</span>')}</div>`;
+  }
+  return {SK, itLabel, item, unit, skill, all, cam, day, dayStr, cell, cls, css, legend, studentView, crumbs, avg, r1, skOf};
+})();
+
+const CAMV_UNITS = [{"id": "CAM-12-1-R1", "name": "Cam 12-1 · Passage 1 · Cork", "n": 1}, {"id": "CAM-12-1-R2", "name": "Cam 12-1 · Passage 2 · Collecting as a hobby", "n": 1}, {"id": "CAM-12-1-R3", "name": "Cam 12-1 · Passage 3 · What's the purpose of gaining knowledge?", "n": 1}, {"id": "CAM-12-1-L1", "name": "Cam 12-1 · Part 1 · Family excursions", "n": 1}, {"id": "CAM-12-1-L2", "name": "Cam 12-1 · Part 2 · Talk to new kitchen assistants", "n": 1}, {"id": "CAM-12-1-L3", "name": "Cam 12-1 · Part 3 · Paper on public libraries", "n": 1}, {"id": "CAM-12-1-L4", "name": "Cam 12-1 · Part 4 · Four business values", "n": 1}, {"id": "CAM-11-1-R1", "name": "Cam 11-1 · Passage 1 · Crop-growing skyscrapers", "n": 2}, {"id": "CAM-11-1-R2", "name": "Cam 11-1 · Passage 2 · The Falkirk Wheel – A unique engineering achievement", "n": 2}, {"id": "CAM-11-1-R3", "name": "Cam 11-1 · Passage 3 · Reducing the Effects of Climate Change", "n": 2}, {"id": "CAM-11-1-L1", "name": "Cam 11-1 · Part 1 · Hiring a room for an event", "n": 2}, {"id": "CAM-11-1-L2", "name": "Cam 11-1 · Part 2 · Visiting a working heritage farm", "n": 2}, {"id": "CAM-11-1-L3", "name": "Cam 11-1 · Part 3 · Study on gender in physics", "n": 2}, {"id": "CAM-11-1-L4", "name": "Cam 11-1 · Part 4 · Ocean biodiversity", "n": 2}, {"id": "CAM-14-4-R1", "name": "Cam 14-4 · Passage 1 · The secret of staying young", "n": 3}, {"id": "CAM-14-4-R2", "name": "Cam 14-4 · Passage 2 · Why zoos are good", "n": 3}, {"id": "CAM-14-4-R3", "name": "Cam 14-4 · Passage 3 · Marine debris research", "n": 3}, {"id": "CAM-14-4-L1", "name": "Cam 14-4 · Part 1 · Booking a hotel room for an event", "n": 3}, {"id": "CAM-14-4-L2", "name": "Cam 14-4 · Part 2 · Hotel excursions and entertainment", "n": 3}, {"id": "CAM-14-4-L3", "name": "Cam 14-4 · Part 3 · A course on children’s literature", "n": 3}, {"id": "CAM-14-4-L4", "name": "Cam 14-4 · Part 4 · Marine archaeology", "n": 3}, {"id": "CAM-15-4-R1", "name": "Cam 15-4 · Passage 1 · The return of the huarango", "n": 4}, {"id": "CAM-15-4-R2", "name": "Cam 15-4 · Passage 2 · Silbo Gomero – the whistle 'language' of the Canary Islands", "n": 4}, {"id": "CAM-15-4-R3", "name": "Cam 15-4 · Passage 3 · Environmental practices of big businesses", "n": 4}, {"id": "CAM-15-4-L1", "name": "Cam 15-4 · Part 1 · Customer satisfaction survey", "n": 4}, {"id": "CAM-15-4-L2", "name": "Cam 15-4 · Part 2 · A park and its facilities", "n": 4}, {"id": "CAM-15-4-L3", "name": "Cam 15-4 · Part 3 · Planning a presentation on refrigeration", "n": 4}, {"id": "CAM-15-4-L4", "name": "Cam 15-4 · Part 4 · How the Industrial Revolution changed life in Britain", "n": 4}, {"id": "CAM-11-3-R1", "name": "Cam 11-3 · Passage 1 · The Story of Silk", "n": 5}, {"id": "CAM-11-3-R2", "name": "Cam 11-3 · Passage 2 · Great Migrations", "n": 5}, {"id": "CAM-11-3-R3", "name": "Cam 11-3 · Passage 3 · Preface to 'How the other half thinks: Adventures in mathematical reasoning'", "n": 5}, {"id": "CAM-11-3-L1", "name": "Cam 11-3 · Part 1 · Events at a gallery and local area", "n": 5}, {"id": "CAM-11-3-L2", "name": "Cam 11-3 · Part 2 · How a town has changed", "n": 5}, {"id": "CAM-11-3-L3", "name": "Cam 11-3 · Part 3 · Planning a joint project with a drawing", "n": 5}, {"id": "CAM-11-3-L4", "name": "Cam 11-3 · Part 4 · Researching people’s attitudes and behaviour", "n": 5}, {"id": "CAM-16-3-R1", "name": "Cam 16-3 · Passage 1 · Roman shipbuilding and navigation", "n": 6}, {"id": "CAM-16-3-R2", "name": "Cam 16-3 · Passage 2 · Climate change reveals ancient artefacts in Norway's glaciers", "n": 6}, {"id": "CAM-16-3-R3", "name": "Cam 16-3 · Passage 3 · Plant 'thermometer' triggers springtime growth", "n": 6}, {"id": "CAM-16-3-L1", "name": "Cam 16-3 · Part 1 · Junior cycle camp", "n": 6}, {"id": "CAM-16-3-L2", "name": "Cam 16-3 · Part 2 · Working in the agriculture sector", "n": 6}, {"id": "CAM-16-3-L3", "name": "Cam 16-3 · Part 3 · Artificial sweeteners", "n": 6}, {"id": "CAM-16-3-L4", "name": "Cam 16-3 · Part 4 · The history of hand knitting", "n": 6}, {"id": "CAM-18-2-R1", "name": "Cam 18-2 · Passage 1 · Stonehenge", "n": 7}, {"id": "CAM-18-2-R2", "name": "Cam 18-2 · Passage 2 · Living with artificial intelligence", "n": 7}, {"id": "CAM-18-2-R3", "name": "Cam 18-2 · Passage 3 · An ideal city", "n": 7}, {"id": "CAM-18-2-L1", "name": "Cam 18-2 · Part 1 · Working at Milo’s Restaurants", "n": 7}, {"id": "CAM-18-2-L2", "name": "Cam 18-2 · Part 2 · Plans for a new housing development", "n": 7}, {"id": "CAM-18-2-L3", "name": "Cam 18-2 · Part 3 · The effects of a volcanic eruption", "n": 7}, {"id": "CAM-18-2-L4", "name": "Cam 18-2 · Part 4 · The history of pockets", "n": 7}, {"id": "CAM-18-1-R1", "name": "Cam 18-1 · Passage 1 · Urban farming", "n": 8}, {"id": "CAM-18-1-R2", "name": "Cam 18-1 · Passage 2 · Forest management in Pennsylvania, USA", "n": 8}, {"id": "CAM-18-1-R3", "name": "Cam 18-1 · Passage 3 · Conquering Earth's space junk problem", "n": 8}, {"id": "CAM-18-1-L1", "name": "Cam 18-1 · Part 1 · Transport survey", "n": 8}, {"id": "CAM-18-1-L2", "name": "Cam 18-1 · Part 2 · Becoming a volunteer", "n": 8}, {"id": "CAM-18-1-L3", "name": "Cam 18-1 · Part 3 · Jobs in fashion design", "n": 8}, {"id": "CAM-18-1-L4", "name": "Cam 18-1 · Part 4 · Elephant translocation", "n": 8}, {"id": "CAM-13-3-R1", "name": "Cam 13-3 · Passage 1 · The coconut palm", "n": 9}, {"id": "CAM-13-3-R2", "name": "Cam 13-3 · Passage 2 · How baby talk gives infant brains a boost", "n": 9}, {"id": "CAM-13-3-R3", "name": "Cam 13-3 · Passage 3 · Whatever happened to the Harappan Civilisation?", "n": 9}, {"id": "CAM-13-3-L1", "name": "Cam 13-3 · Part 1 · Moving to a new city", "n": 9}, {"id": "CAM-13-3-L2", "name": "Cam 13-3 · Part 2 · Advantages of different physical activities", "n": 9}, {"id": "CAM-13-3-L3", "name": "Cam 13-3 · Part 3 · A project on natural dyes", "n": 9}, {"id": "CAM-13-3-L4", "name": "Cam 13-3 · Part 4 · The sleepy lizard", "n": 9}, {"id": "CAM-16-2-R1", "name": "Cam 16-2 · Passage 1 · The White Horse of Uffington", "n": 10}, {"id": "CAM-16-2-R2", "name": "Cam 16-2 · Passage 2 · I contain multitudes", "n": 10}, {"id": "CAM-16-2-R3", "name": "Cam 16-2 · Passage 3 · How to make wise decisions", "n": 10}, {"id": "CAM-16-2-L1", "name": "Cam 16-2 · Part 1 · Copying photos to digital format", "n": 10}, {"id": "CAM-16-2-L2", "name": "Cam 16-2 · Part 2 · Information about a school", "n": 10}, {"id": "CAM-16-2-L3", "name": "Cam 16-2 · Part 3 · An assignment on sleep and dreams", "n": 10}, {"id": "CAM-16-2-L4", "name": "Cam 16-2 · Part 4 · Health benefits of dance", "n": 10}, {"id": "CAM-16-1-R1", "name": "Cam 16-1 · Passage 1 · Why we need to protect polar bears", "n": 11}, {"id": "CAM-16-1-R2", "name": "Cam 16-1 · Passage 2 · The Step Pyramid of Djoser", "n": 11}, {"id": "CAM-16-1-R3", "name": "Cam 16-1 · Passage 3 · The future of work", "n": 11}, {"id": "CAM-16-1-L1", "name": "Cam 16-1 · Part 1 · Children’s engineering workshops", "n": 11}, {"id": "CAM-16-1-L2", "name": "Cam 16-1 · Part 2 · A tour of a company site", "n": 11}, {"id": "CAM-16-1-L3", "name": "Cam 16-1 · Part 3 · An art project", "n": 11}, {"id": "CAM-16-1-L4", "name": "Cam 16-1 · Part 4 · Stoicism", "n": 11}, {"id": "CAM-14-2-R1", "name": "Cam 14-2 · Passage 1 · Alexander Henderson (1831-1913)", "n": 12}, {"id": "CAM-14-2-R2", "name": "Cam 14-2 · Passage 2 · Back to the future of skyscraper design", "n": 12}, {"id": "CAM-14-2-R3", "name": "Cam 14-2 · Passage 3 · Why companies should welcome disorder", "n": 12}, {"id": "CAM-14-2-L1", "name": "Cam 14-2 · Part 1 · Total Health Clinic", "n": 12}, {"id": "CAM-14-2-L2", "name": "Cam 14-2 · Part 2 · A visit to a castle", "n": 12}, {"id": "CAM-14-2-L3", "name": "Cam 14-2 · Part 3 · Research on an extinction", "n": 12}, {"id": "CAM-14-2-L4", "name": "Cam 14-2 · Part 4 · The history of weather forecasting", "n": 12}];
+/* =====================================================================
+   GIÁO VIÊN: 📒 Sổ điểm (chi tiết → tổng quát, theo em / lớp / ngày) ·
+   🎁 Khen thưởng (xu, quà, lời nhắn) · cập nhật trực tiếp
+   ===================================================================== */
+SCX.units = ()=> CATALOG.filter(c=>/^PRE-[LRSWP]\d+$/.test(c.id)).map(c=>({id:c.id, g:grSkillOf(c.id), name: c.label.replace(/^Pre-IELTS [^·]+· /,'').replace(/^Unit (\d+) /,'Unit $1 · '), unit:+c.id.replace(/\D/g,'')})).concat((typeof CAMV_UNITS!=='undefined' ? CAMV_UNITS : []).map(u=>({id:u.id, g:'C', name:u.name, unit:u.n})));
+SCX.tasks = (tid, part)=> ((RT_LIST[tid]||{})[part]||[]).map(p=>({id:p.id, title:p.title}));
+const bkUnitName = tid=>{ const u = SCX.units().find(x=>x.id===tid); return u ? u.name : tid; };
+(function(){ const L = PG_SK.find(x=>x.g==='L'); if(L) L.time = 'Thời gian'; const P = PG_SK.find(x=>x.g==='P'); if(P) P.time = 'Thời gian';
+  if(!PR_SK.some(x=>x.id==='cam')) PR_SK.push({id:'cam', label:'Từ vựng đề Cam', col:'#1f6fb2', g:null});
+  if(!PR_SK.some(x=>x.id==='lvocab')) PR_SK.splice(1, 0, {id:'lvocab', label:'Từ vựng (unit Listening)', col:'#8cbcf0', g:null}); })();
+
+/* ---------- cập nhật trực tiếp ---------- */
+{
+  const _lc = loadClass;
+  loadClass = async function(code){ await _lc(code); liveAttach(code); rwAttach(code); };
+}
+function liveAttach(code){
+  if(T.liveUnsub){ try{ T.liveUnsub(); }catch(e){} T.liveUnsub = null; }
+  if(!code) return;
+  T.liveUnsub = T.db.collection('students').where('classCode','==',code).onSnapshot(qs=>{
+    if(!T.cls || T.cls.code!==code) return;
+    T.students = qs.docs.map(d=>({uid:d.id, ...d.data()})); T.liveAt = Date.now();
+    clearTimeout(T.liveT); T.liveT = setTimeout(liveRedraw, 700);
+  }, ()=>{ T.liveAt = 0; liveBadge(); });
+}
+function liveBadge(){ const el = $('clsInfo'); if(!el || !T.cls) return; el.innerHTML = `${T.students.length} học sinh · ${T.assignments.length} bài giao · ${T.liveAt ? `<span title="Điểm tự cập nhật khi học sinh làm bài" style="color:#11823b;font-weight:700">● trực tiếp ${new Date(T.liveAt).toLocaleTimeString('vi-VN')}</span>` : '<span style="color:#b26b00">○ chưa kết nối trực tiếp, bấm Tải lại</span>'}`; }
+function liveRedraw(){
+  liveBadge();
+  const a = document.activeElement, busy = (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || document.getElementById('bkModal') || document.querySelector('.modal-bg,.modal.show');
+  if(busy || !['home','book','rw','report','prog'].includes(T.tab)) return;
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+}
+
+/* ---------- 📒 SỔ ĐIỂM ---------- */
+function bkSum(p){ return (p && p.s && p.s.summary) || {}; }
+function renderBook(){
+  SC.css();
+  const g = T.bk = T.bk || {mode:'tong', who:'class', g:null, tid:null, day:todayStr()};
+  const P = $('panel'), ppl = people();
+  const stu = g.who==='class' ? null : ppl.find(p=>p.uid===g.who);
+  if(g.who!=='class' && !stu){ g.who = 'class'; return renderBook(); }
+  const head = `<div class="card pghead">
+    <div class="pgwho" style="flex-wrap:wrap;gap:8px"><span class="muted">Xem:</span>
+      <button class="gchip${g.mode==='tong'?' on':''}" data-bm="tong">📒 Điểm & hoàn thành</button><button class="gchip${g.mode==='ngay'?' on':''}" data-bm="ngay">📅 Theo ngày</button>
+      <select id="bkWho"><option value="class">👥 Cả lớp (${ppl.length} em)</option>${ppl.map(p=>`<option value="${esc(p.uid)}" ${p.uid===g.who?'selected':''}>${esc(p.name||'')}</option>`).join('')}</select>
+      ${g.mode==='ngay' ? `<input type="date" id="bkDay" value="${g.day}" max="${todayStr()}">` : ''}</div>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Bấm vào ô, tên kỹ năng, tên unit hay tên em để xem sâu hơn. Rê chuột (hoặc chạm) vào ô để xem điểm từng lần làm. Trang <b>tự cập nhật</b> khi học sinh làm bài xong (khoảng 5–15 giây).</p></div>`;
+  let body = '';
+  if(g.mode==='ngay') body = bkDayView(ppl, stu, g);
+  else if(stu) body = `<div class="card">${SC.crumbs(g, '👤 '+esc(stu.name||''), bkUnitName)}${SC.studentView(bkSum(stu), g, bkUnitName)}</div>`;
+  else body = `<div class="card">${SC.crumbs(g, '👥 Cả lớp', bkUnitName)}${bkClassView(ppl, g)}</div>`;
+  P.innerHTML = head + body;
+  P.querySelectorAll('[data-bm]').forEach(b=> b.onclick = ()=>{ g.mode = b.dataset.bm; render(); });
+  $('bkWho').onchange = ()=>{ g.who = $('bkWho').value; render(); };
+  if($('bkDay')) $('bkDay').onchange = ()=>{ g.day = $('bkDay').value || todayStr(); render(); };
+  P.querySelectorAll('[data-sgo]').forEach(a=> a.onclick = ev=>{ ev.stopPropagation(); const o = JSON.parse(a.dataset.sgo); g.g = o.g||null; g.tid = o.tid||null; render(); window.scrollTo(0,0); });
+  P.querySelectorAll('[data-go]').forEach(a=> a.onclick = ev=>{ ev.stopPropagation(); Object.assign(g, JSON.parse(a.dataset.go)); render(); window.scrollTo(0,0); });
+}
+function bkClassView(ppl, g){
+  const nm = p=> `<td class="sc-n"><a data-go='${JSON.stringify({who:p.uid})}'>${esc(p.name||'')}</a></td>`;
+  if(!g.g){
+    const rows = ppl.map(p=>{ const s = bkSum(p), A = SC.all(s), cm = SC.cam(s), rw = rwBal(p);
+      return `<tr>${nm(p)}${SC.cell(A, `data-go='${JSON.stringify({who:p.uid})}'`)}${A.skills.map(k=>SC.cell(k, `data-sgo='${JSON.stringify({g:k.g})}'`)).join('')}
+        <td>${cm.parts||'–'}${cm.bR!=null||cm.bL!=null?`<div style="font-size:11px">band ${cm.bR??'–'} / ${cm.bL??'–'}</div>`:''}</td><td><b>${rw.bal}</b></td><td>${p.s ? esc(fmtDate(lastMs(p.s))) : '<span class="muted">chưa đăng nhập</span>'}</td></tr>`; }).join('');
+    const avgRow = SC.SK.map(k=>{ const v = ppl.map(p=>SC.skill(bkSum(p), k.g)); return SC.cell({done: Math.round(SC.avg(v.map(x=>x.done))||0), score: SC.r1(SC.avg(v.map(x=>x.score)))}, `data-sgo='${JSON.stringify({g:k.g})}'`); }).join('');
+    return `${SC.legend()}<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th><th>Chung</th>${SC.SK.map(k=>`<th><a data-sgo='${JSON.stringify({g:k.g})}'>${k.icon} ${k.label}</a></th>`).join('')}<th>📘 Cam<div style="font-weight:400;font-size:11px">phần · band R/L</div></th><th>🪙 Xu</th><th>Học gần nhất</th></tr></thead>
+      <tbody>${rows}<tr><td class="sc-n">📊 Trung bình lớp</td><td></td>${avgRow}<td colspan="3"></td></tr></tbody></table></div>`;
+  }
+  const sk = SC.SK.find(x=>x.g===g.g), U = SCX.units().filter(u=>u.g===g.g);
+  if(!g.tid){
+    return `${SC.legend()}<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th><th>Cả kỹ năng</th>${U.map(u=>`<th><a data-sgo='${JSON.stringify({g:g.g, tid:u.id})}' title="${esc(u.name)}">${g.g==='P' ? esc(u.name.slice(0,14)) : g.g==='C' ? esc(u.id.replace('CAM-','').replace(/-([RL])(\d)$/,' $1$2')) : 'U'+u.unit}</a></th>`).join('')}</tr></thead><tbody>
+      ${ppl.map(p=>{ const s = bkSum(p), K = SC.skill(s, g.g); return `<tr>${nm(p)}${SC.cell(K, `data-go='${JSON.stringify({who:p.uid})}'`)}${K.units.map(u=>SC.cell(u, `data-sgo='${JSON.stringify({g:g.g, tid:u.tid})}'`)).join('')}</tr>`; }).join('')}
+      </tbody></table></div>`;
+  }
+  const keys = sk.items.filter(k=> SC.unit({}, g.tid).items.some(i=>i.k===k));
+  return `${SC.legend()}<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th><th>Cả unit</th>${keys.map(k=>`<th>${SC.itLabel(g.g,k)}</th>`).join('')}<th>Thời gian</th><th>Lượt</th></tr></thead><tbody>
+    ${ppl.map(p=>{ const u = SC.unit(bkSum(p), g.tid), go = `data-go='${JSON.stringify({who:p.uid})}'`;
+      return `<tr>${nm(p)}${SC.cell(u, go)}${keys.map(k=>{ const i = u.items.find(x=>x.k===k); return i ? SC.cell(i, go, esc(bkTip(i))) : '<td class="sc-c e">·</td>'; }).join('')}<td>${Math.round(u.min)} phút</td><td>${u.att||'–'}</td></tr>`; }).join('')}
+    </tbody></table></div>`;
+}
+function bkTip(o){ return o.sub && o.sub.length ? o.sub.map(x=> x.sc!=null ? `${x.t}: ${x.sc}/${x.tot} · ${x.tries} lượt${x.at?' · '+new Date(x.at).toLocaleDateString('vi-VN'):''}` : `${x.t}: chưa làm`).join('\n') : `${o.label}: hoàn thành ${o.done}%${o.score!=null?' · điểm '+SC.r1(o.score)+'/10':''}`; }
+function bkDayView(ppl, stu, g){
+  const days = []; for(let i=6;i>=0;i--) days.push(addDays(g.day, -i));
+  const list = stu ? [stu] : ppl;
+  const main = `<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th><th>Thời gian học</th><th>🎧 Giờ nghe</th><th>Lượt làm</th><th>% đúng</th><th style="text-align:left">Bài đã làm ngày ${dmy(g.day)}</th></tr></thead><tbody>
+    ${list.map(p=>{ const x = SC.day(bkSum(p), g.day);
+      return `<tr><td class="sc-n"><a data-go='${JSON.stringify({who:p.uid})}'>${esc(p.name||'')}</a></td><td>${x.m ? Math.round(x.m)+' phút' : '<span class="muted">chưa học</span>'}</td><td>${x.listen ? Math.round(x.listen)+' phút' : '–'}</td><td>${x.a||'–'}</td>
+        ${x.acc!=null ? `<td class="sc-c ${SC.cls(x.acc)}"><b>${x.acc}%</b></td>` : '<td class="sc-c e">–</td>'}
+        <td style="text-align:left;white-space:normal;min-width:260px;font-size:12.5px">${x.done.map(y=>`${esc(y.t)}${y.sc!=null?` <b>${y.sc}/10</b>`:''}`).join(' · ') || x.units.map(u=>esc(bkUnitName(u.tid))+` (${Math.round(u.m)}′)`).join(' · ') || '<span class="muted">–</span>'}</td></tr>`; }).join('')}
+    </tbody></table></div>`;
+  const week = `<h3 style="margin:16px 0 6px">Thời gian học 7 ngày (phút) · <span class="muted" style="font-weight:400;font-size:13px">trong ngoặc là giờ nghe</span></h3>
+    <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th>${days.map(d=>`<th>${VN_DOW_S[dowOf(d)]} ${d.slice(8)}/${d.slice(5,7)}</th>`).join('')}<th>Tổng</th></tr></thead><tbody>
+    ${list.map(p=>{ let tot = 0; const cells = days.map(d=>{ const x = SC.day(bkSum(p), d); tot += x.m; const m = Math.round(x.m);
+        return `<td class="sc-c ${m>=20?'g':m>=10?'b':m>0?'y':'e'}" data-go='${JSON.stringify({day:d})}' style="cursor:pointer"><b>${m||'–'}</b>${x.listen?`<small>(${Math.round(x.listen)})</small>`:''}</td>`; }).join('');
+      return `<tr><td class="sc-n">${esc(p.name||'')}</td>${cells}<td><b>${Math.round(tot)}</b></td></tr>`; }).join('')}</tbody></table></div>
+    <p class="sc-legend">Xanh lá: học từ 20 phút/ngày. Bấm vào ô để xem ngày đó. Giờ nghe chỉ tính lúc học sinh thật sự nghe (audio đang phát, Dictation, đề Listening); số liệu trước ngày cập nhật này còn tính chung.</p>`;
+  return `<div class="card">${main}${week}</div>`;
+}
+
+/* ---------- 🎁 KHEN THƯỞNG ---------- */
+function rwBal(p){
+  const s = p && p.s || {}, r = (s.summary||{}).rw || {}, t = (T.rwT||{})[p && p.uid] || {}, D = t.rwDone || {};
+  const earned = r.earned||0, bonus = (t.tbonus||[]).reduce((a,b)=>a+(+b.xu||0),0);
+  const req = r.req || [], spent = req.filter(q=> !(D[q.id] && D[q.id].st==='no')).reduce((a,q)=>a+(+q.xu||0),0);
+  return {earned, bonus, spent, bal: earned + bonus - spent, req, D, stMax: r.stMax||0};
+}
+const RW_DEF_GIFTS = [{id:'g1', icon:'🍬', name:'Kẹo / bánh nhỏ', xu:50},{id:'g2', icon:'✏️', name:'Bút / tẩy xinh', xu:100},{id:'g3', icon:'📒', name:'Sổ tay IVY', xu:200},{id:'g4', icon:'⏰', name:'Nộp bài muộn 1 lần', xu:150},{id:'g5', icon:'🎟️', name:'Miễn 1 bài tập về nhà', xu:300},{id:'g6', icon:'🏅', name:'Giấy khen của cô', xu:500}];
+const RW_TXT = {
+  khen: ['Cô khen em đã rất chăm chỉ tuần này! Tiếp tục phát huy nhé 👏','Bài làm của em tiến bộ rõ rệt, cô rất vui! 🌟','Em làm bài rất cẩn thận, giỏi lắm! 💪'],
+  nhac: ['Em ơi, mấy hôm nay em chưa vào học. Dành 20 phút hôm nay ôn từ vựng nhé, cô chờ kết quả của em!','Em nhớ làm bài cô giao trước buổi học tới nhé ⏰','Bài test vừa rồi em chưa tốt lắm, em làm lại phần sai và xem lời chữa nhé. Cô tin em làm được!']
+};
+async function rwWrite(uid, data){ await T.db.collection('classes').doc(T.cls.code).collection('rw').doc(uid).set(data, {merge:true}); }
+function rwAttach(code){
+  if(T.rwUnsub){ try{ T.rwUnsub(); }catch(e){} T.rwUnsub = null; }
+  T.rwT = {}; if(!code) return;
+  const col = T.db.collection('classes').doc(code).collection('rw');
+  const take = qs=>{ if(!T.cls || T.cls.code!==code) return; T.rwT = {}; qs.docs.forEach(d=>{ T.rwT[d.id] = d.data()||{}; }); clearTimeout(T.liveT); T.liveT = setTimeout(liveRedraw, 500); };
+  try{ T.rwUnsub = col.onSnapshot(take, ()=>{}); }catch(e){ col.get().then(take).catch(()=>{}); }
+}
+function rwDialog(p, kind){
+  const old = document.getElementById('bkModal'); if(old) old.remove();
+  const m = document.createElement('div'); m.id = 'bkModal';
+  m.style.cssText = 'position:fixed;inset:0;background:#0007;z-index:9999;display:flex;align-items:center;justify-content:center;padding:10px';
+  const title = kind==='khen' ? '👏 Khen' : kind==='nhac' ? '⏰ Nhắc nhở' : '🪙 Thưởng / trừ xu';
+  const who = Array.isArray(p) ? `${p.length} em` : esc(p.name||'');
+  m.innerHTML = `<div class="card" style="width:min(560px,100%);margin:0"><h3 style="margin-top:0">${title} · ${who}</h3>
+    ${kind!=='xu' ? `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">${RW_TXT[kind].map(t=>`<button class="gchip" data-t="${esc(t)}" style="text-align:left;white-space:normal">${esc(t)}</button>`).join('')}</div>` : ''}
+    <textarea id="rwTxt" rows="3" style="width:100%;box-sizing:border-box" placeholder="${kind==='xu' ? 'Lý do (vd: phát biểu tốt, làm bài đầy đủ…)' : 'Lời nhắn của cô…'}"></textarea>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><span>${kind==='nhac' ? 'Kèm xu:' : 'Thưởng xu:'}</span><input id="rwXu" type="number" value="${kind==='khen'?10:kind==='xu'?20:0}" style="width:80px"><span class="muted" style="font-size:12px">(số âm để trừ xu)</span>
+      <span style="flex:1"></span><button class="btn ghost" id="rwNo">Huỷ</button><button class="btn" id="rwOk">Gửi</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll('[data-t]').forEach(b=> b.onclick = ()=>{ $('rwTxt').value = b.dataset.t; });
+  m.onclick = ev=>{ if(ev.target===m) m.remove(); }; $('rwNo').onclick = ()=> m.remove();
+  $('rwOk').onclick = async ()=>{
+    const text = $('rwTxt').value.trim(), xu = Math.round(+$('rwXu').value||0), at = Date.now();
+    if(!text && !xu) return;
+    $('rwOk').disabled = true;
+    try{
+      for(const q of (Array.isArray(p) ? p : [p])){
+        const id = 'm'+at.toString(36)+Math.random().toString(36).slice(2,5), d = {};
+        if(text) d.tmsg = firebase.firestore.FieldValue.arrayUnion({id, kind: kind==='xu' ? 'khen' : kind, text, at, xu: xu||0});
+        if(xu) d.tbonus = firebase.firestore.FieldValue.arrayUnion({id, xu, why: text || (kind==='nhac' ? 'Cô nhắc' : 'Cô thưởng'), at});
+        await rwWrite(q.uid, d);
+      }
+      m.remove(); toastT('Đã gửi cho ' + who);
+    }catch(e){ $('rwOk').disabled = false; alert('Chưa gửi được: ' + (e.message||e)); }
+  };
+}
+function toastT(t){ const d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f2a44;color:#fff;padding:10px 16px;border-radius:10px;z-index:10000'; document.body.appendChild(d); setTimeout(()=>d.remove(), 2500); }
+function renderRw(){
+  SC.css();
+  const P = $('panel'), ppl = people(), gifts = (T.cls.rwGifts && T.cls.rwGifts.length) ? T.cls.rwGifts : null;
+  const today = todayStr(), daysAgo = p=>{ const ms = p.s ? lastMs(p.s) : 0; return ms ? Math.floor((Date.now()-ms)/86400000) : null; };
+  const rows = ppl.map(p=>({p, r: rwBal(p), today: SC.day(bkSum(p), today).m, ago: daysAgo(p)})).sort((a,b)=> b.r.bal - a.r.bal);
+  const pend = []; rows.forEach(x=> x.r.req.forEach(q=>{ if(!x.r.D[q.id]) pend.push({p:x.p, q}); }));
+  const lazy = rows.filter(x=> x.ago===null || x.ago>=3);
+  const low = rows.filter(x=>{ const R = (bkSum(x.p).reading)||{}; const recent = Object.values(R).filter(e=> e.at && Date.now()-e.at < 7*86400000 && e.tot); return recent.some(e=> (e.test && e.ten!=null ? e.ten : e.sc/e.tot*10) < 5); });
+  P.innerHTML = `
+    ${pend.length ? `<div class="card" style="border:2px solid #BB0000"><h3 style="margin-top:0">🎁 ${pend.length} yêu cầu đổi quà chờ cô duyệt</h3>
+      <div class="sc-wrap"><table class="sc-t"><tbody>${pend.map(x=>`<tr><td class="sc-n">${esc(x.p.name||'')}</td><td>${esc(x.q.name)}</td><td>${x.q.xu} xu</td><td>${new Date(x.q.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td>
+        <td><button class="btn" data-ok="${esc(x.p.uid)}|${esc(x.q.id)}">✅ Duyệt</button> <button class="btn ghost" data-no="${esc(x.p.uid)}|${esc(x.q.id)}">✖ Không duyệt (trả xu)</button></td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    <div class="card"><h3 style="margin-top:0">🪙 Bảng xu của lớp</h3>
+      <p class="muted" style="font-size:13px;margin-top:-4px">Học sinh tự kiếm xu khi hoàn thành bài (xem cách tính trong mục <b>Kết quả của em → Xu & quà</b> trên trang học sinh). Cô thưởng thêm hoặc trừ xu, gửi lời khen, lời nhắc ở đây; học sinh nhận được ngay trên web.</p>
+      <div style="margin:6px 0 10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="rwAllKhen">👏 Khen cả lớp</button><button class="btn ghost" id="rwAllNhac" ${lazy.length?'':'disabled'}>⏰ Nhắc ${lazy.length} em chưa học từ 3 ngày</button></div>
+      <div class="sc-wrap"><table class="sc-t"><thead><tr><th>#</th><th class="sc-n">Học sinh</th><th>Xu hiện có</th><th>Tự kiếm</th><th>Cô thưởng</th><th>Đã đổi</th><th>Chuỗi dài nhất</th><th>Hôm nay</th><th>Học gần nhất</th><th></th></tr></thead><tbody>
+      ${rows.map((x,i)=>`<tr><td>${i<3 && x.r.bal>0?['🥇','🥈','🥉'][i]:i+1}</td><td class="sc-n">${esc(x.p.name||'')}</td><td><b style="font-size:16px">${x.r.bal}</b></td><td>${x.r.earned}</td><td>${x.r.bonus||'–'}</td><td>${x.r.spent||'–'}</td><td>${x.r.stMax?'🔥 '+x.r.stMax:'–'}</td>
+        <td class="sc-c ${x.today>=20?'g':x.today>0?'y':'e'}">${x.today?Math.round(x.today)+' phút':'–'}</td><td>${x.ago===null?'<span class="pill n">chưa học</span>':x.ago>=3?`<span class="pill r">${x.ago} ngày trước</span>`:x.ago>=1?`${x.ago} ngày trước`:'hôm nay'}</td>
+        <td style="white-space:nowrap"><button class="gchip" data-k="khen|${esc(x.p.uid)}">👏 Khen</button><button class="gchip" data-k="nhac|${esc(x.p.uid)}">⏰ Nhắc</button><button class="gchip" data-k="xu|${esc(x.p.uid)}">🪙 Xu</button></td></tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="card"><h3 style="margin-top:0">⏰ Cần nhắc nhở</h3>
+      ${lazy.length || low.length ? `<ul style="margin:0;padding-left:18px;line-height:1.8">${lazy.map(x=>`<li><b>${esc(x.p.name||'')}</b>: ${x.ago===null?'chưa học lần nào':`${x.ago} ngày chưa học`} <button class="gchip" data-k="nhac|${esc(x.p.uid)}">Nhắc</button></li>`).join('')}
+        ${low.map(x=>`<li><b>${esc(x.p.name||'')}</b>: có bài dưới 5/10 trong 7 ngày qua <button class="gchip" data-k="nhac|${esc(x.p.uid)}">Nhắc xem lời chữa</button></li>`).join('')}</ul>` : '<p class="muted">Cả lớp đang học đều. 🎉</p>'}</div>
+    <div class="card"><h3 style="margin-top:0">🎁 Danh mục quà ${gifts ? '' : '<span class="muted" style="font-weight:400;font-size:13px">(gợi ý sẵn, bấm Lưu để đăng cho học sinh)</span>'}</h3>
+      <div id="rwGifts">${(gifts||RW_DEF_GIFTS).map(gf=>rwGiftRow(gf)).join('')}</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="rwAdd">＋ Thêm quà</button><button class="btn" id="rwSave">💾 Lưu danh mục quà</button></div></div>`;
+  const find = uid=> ppl.find(p=>p.uid===uid);
+  P.querySelectorAll('[data-k]').forEach(b=> b.onclick = ()=>{ const [k, uid] = b.dataset.k.split('|'); rwDialog(find(uid), k); });
+  $('rwAllKhen').onclick = ()=> rwDialog(ppl, 'khen');
+  $('rwAllNhac').onclick = ()=> lazy.length && rwDialog(lazy.map(x=>x.p), 'nhac');
+  const decide = async (val, st)=>{ const [uid, id] = val.split('|'); try{ await rwWrite(uid, {rwDone: {[id]: {st, at: Date.now()}}}); (T.rwT[uid] = T.rwT[uid]||{}).rwDone = Object.assign((T.rwT[uid]||{}).rwDone||{}, {[id]:{st}}); render(); toastT(st==='ok' ? 'Đã duyệt' : 'Đã trả xu cho học sinh'); }catch(e){ alert('Chưa lưu được: '+(e.message||e)); } };
+  P.querySelectorAll('[data-ok]').forEach(b=> b.onclick = ()=> decide(b.dataset.ok, 'ok'));
+  P.querySelectorAll('[data-no]').forEach(b=> b.onclick = ()=> decide(b.dataset.no, 'no'));
+  $('rwAdd').onclick = ()=>{ $('rwGifts').insertAdjacentHTML('beforeend', rwGiftRow({id:'g'+Date.now().toString(36), icon:'🎁', name:'', xu:100})); bindDel(); };
+  const bindDel = ()=> P.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=> b.closest('.rw-gr').remove());
+  bindDel();
+  $('rwSave').onclick = async ()=>{
+    const L = [...P.querySelectorAll('.rw-gr')].map(r=>({id:r.dataset.id, icon:r.querySelector('.gi').value.trim()||'🎁', name:r.querySelector('.gn').value.trim(), xu: Math.max(1, Math.round(+r.querySelector('.gx').value||0))})).filter(x=>x.name);
+    try{ await saveCls({rwGifts: L}); toastT('Đã lưu ' + L.length + ' món quà'); render(); }catch(e){ alert('Chưa lưu được: '+(e.message||e)); }
+  };
+}
+function rwGiftRow(g){ return `<div class="rw-gr" data-id="${esc(g.id)}" style="display:flex;gap:6px;margin-bottom:6px;align-items:center"><input class="gi" value="${esc(g.icon||'🎁')}" style="width:46px;text-align:center"><input class="gn" value="${esc(g.name)}" placeholder="Tên quà" style="flex:1"><input class="gx" type="number" value="${+g.xu||0}" style="width:80px"> xu <button class="gchip" data-del>✖</button></div>`; }
+
+/* ===== GIÁO VIÊN: 🎤 Thi Speaking cuối khóa (xem video, dấu hiệu gian lận, chấm theo band descriptors) ===== */
+const SPX_DESC = {
+  FC:{9:'Nói trôi chảy, hiếm khi ngập ngừng; phát triển ý mạch lạc, đầy đủ.',8:'Trôi chảy, chỉ thỉnh thoảng lặp/tự sửa; phát triển ý mạch lạc, phù hợp.',7:'Nói dài không mấy khó khăn; đôi khi ngập ngừng để tìm từ; dùng từ nối linh hoạt.',6:'Sẵn sàng nói dài nhưng đôi khi mất mạch do lặp, tự sửa, ngập ngừng; từ nối chưa luôn phù hợp.',5:'Thường duy trì được lời nói nhưng hay lặp, tự sửa, nói chậm; lạm dụng một số từ nối.',4:'Không trả lời được liên tục, ngừng nhiều; câu nối đơn giản, lặp.',3:'Ngừng lâu, ít khả năng nối câu.'},
+  LR:{9:'Dùng từ chính xác, linh hoạt ở mọi chủ đề.',8:'Vốn từ rộng, dùng từ ít phổ biến và thành ngữ khéo léo.',7:'Dùng từ linh hoạt, có từ ít phổ biến, collocation; diễn đạt lại hiệu quả.',6:'Vốn từ đủ để bàn chủ đề dài, nghĩa rõ dù đôi khi dùng chưa đúng; diễn đạt lại được.',5:'Nói được về chủ đề quen thuộc và lạ nhưng vốn từ hạn chế; cố gắng diễn đạt lại.',4:'Nói được chủ đề quen thuộc, chủ đề lạ chỉ truyền đạt nghĩa cơ bản; hay dùng sai từ.',3:'Vốn từ đơn giản, chủ yếu về thông tin cá nhân.'},
+  GRA:{9:'Cấu trúc đa dạng, chính xác hoàn toàn.',8:'Cấu trúc đa dạng, linh hoạt; phần lớn câu không lỗi.',7:'Dùng nhiều câu phức linh hoạt; nhiều câu không lỗi dù còn vài lỗi.',6:'Kết hợp câu đơn và câu phức nhưng linh hoạt hạn chế; lỗi khi dùng câu phức nhưng ít gây khó hiểu.',5:'Câu đơn khá chính xác; câu phức hạn chế và hay có lỗi.',4:'Chủ yếu câu đơn; câu phức hiếm; lỗi thường xuyên.',3:'Cố dùng câu cơ bản nhưng thành công hạn chế.'},
+  P:{9:'Phát âm chính xác, tinh tế; dễ hiểu hoàn toàn.',8:'Dùng đa dạng đặc điểm phát âm; dễ hiểu suốt bài, giọng mẹ đẻ ít ảnh hưởng.',7:'Có đặc điểm của band 6 và một phần của band 8.',6:'Dùng nhiều đặc điểm phát âm với mức kiểm soát khác nhau; nhìn chung dễ hiểu dù đôi chỗ phát âm sai.',5:'Có đặc điểm của band 4 và một phần của band 6.',4:'Dùng hạn chế đặc điểm phát âm; hay phát âm sai, người nghe phải cố gắng.',3:'Có đặc điểm của band 2 và một phần của band 4.'}
+};
+function renderSpx(){
+  SC.css();
+  const P = $('panel'), ppl = people();
+  const rows = []; ppl.forEach(p=> ((bkSum(p).spx)||[]).forEach(r=> rows.push({p, r})));
+  rows.sort((a,b)=> b.r.at - a.r.at);
+  const G = uid=> (((T.rwT||{})[uid]||{}).spxGrade)||{};
+  const notYet = ppl.filter(p=> !((bkSum(p).spx)||[]).length);
+  P.innerHTML = `<div class="card"><h3 style="margin-top:0">🎤 Thi Speaking cuối khóa</h3>
+    <p class="muted" style="font-size:13px;margin-top:-4px">Học sinh vào <b>Pre-IELTS → Speaking → 🎓 Thi cuối khóa</b>. Câu hỏi Part 1–2–3 ngẫu nhiên, quay video và nộp link Google Drive. Máy ghi dấu hiệu gian lận và ước tính band từ bản ghi lời nói; cô xem video và chấm chính thức.</p>
+    ${notYet.length ? `<p style="font-size:13.5px">Chưa thi: ${notYet.map(p=>esc(p.name||'')).join(', ')}</p>` : ''}
+    ${rows.length ? `<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th><th>Ngày thi</th><th>Máy ước tính</th><th>Dấu hiệu</th><th>Video</th><th>Cô chấm</th><th></th></tr></thead><tbody>
+      ${rows.map(({p,r})=>{ const g = G(p.uid)[r.at];
+        return `<tr><td class="sc-n">${esc(p.name||'')}</td><td>${new Date(r.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td>
+          <td>${r.est ? `<b>${r.est.ov}</b><div style="font-size:11px">FC ${r.est.FC} · LR ${r.est.LR} · GRA ${r.est.GRA} · P ${r.est.P??'–'}</div>` : '–'}</td>
+          <td class="sc-c ${r.flags.length>2?'r':r.flags.length?'y':'g'}">${r.flags.length ? '⚠️ '+r.flags.length : '✅'}</td>
+          <td>${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">▶ Xem</a>` : '<span class="pill r">chưa nộp</span>'}</td>
+          <td>${g ? `<b>${g.ov}</b>` : '–'}</td><td><button class="gchip" data-spx="${esc(p.uid)}|${r.at}">${g ? '✏️ Sửa' : '📝 Chấm'}</button></td></tr>`; }).join('')}
+      </tbody></table></div>` : '<p class="muted">Chưa có học sinh nào thi.</p>'}</div>`;
+  P.querySelectorAll('[data-spx]').forEach(b=> b.onclick = ()=>{ const [uid, at] = b.dataset.spx.split('|'); const x = rows.find(y=> y.p.uid===uid && String(y.r.at)===at); if(x) spxGradeDlg(x.p, x.r, G(uid)[x.r.at]); });
+}
+function spxGradeDlg(p, r, g){
+  const old = document.getElementById('bkModal'); if(old) old.remove();
+  const m = document.createElement('div'); m.id = 'bkModal';
+  m.style.cssText = 'position:fixed;inset:0;background:#0007;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto';
+  const sel = (k, v)=> `<select data-k="${k}">${[9,8.5,8,7.5,7,6.5,6,5.5,5,4.5,4,3.5,3,2.5,2].map(x=>`<option ${+v===x?'selected':''}>${x}</option>`).join('')}</select>`;
+  const def = g || (r.est ? {FC:r.est.FC, LR:r.est.LR, GRA:r.est.GRA, P:r.est.P||r.est.ov} : {FC:5, LR:5, GRA:5, P:5});
+  const L = {FC:'Fluency & Coherence', LR:'Lexical Resource', GRA:'Grammatical Range & Accuracy', P:'Pronunciation'};
+  m.innerHTML = `<div class="card" style="width:min(900px,100%);margin:0"><h3 style="margin-top:0">📝 Chấm Speaking · ${esc(p.name||'')} · ${new Date(r.at).toLocaleString('vi-VN')}</h3>
+    ${r.link ? `<p><a class="btn" href="${esc(r.link)}" target="_blank" rel="noopener">▶ Mở video bài thi (Google Drive)</a></p>` : '<p class="pill r">Học sinh chưa nộp link video</p>'}
+    ${r.flags.length ? `<div style="background:#fff4e5;border:1px solid #f1c27d;border-radius:10px;padding:8px 12px;margin:8px 0"><b>⚠️ Dấu hiệu cần xem lại</b><ul style="margin:4px 0">${r.flags.map(f=>`<li>${esc(f.msg)}${f.at?` <small>(phút ${Math.floor(f.at/60000)}:${String(Math.floor(f.at/1000)%60).padStart(2,'0')} trong video)</small>`:''}</li>`).join('')}</ul></div>` : '<p>✅ Máy không ghi nhận dấu hiệu gian lận.</p>'}
+    <details open><summary><b>Câu hỏi và lời học sinh nói (máy ghi lại)</b></summary>${r.items.map((i,k)=>`<div style="background:#faf7f2;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:14px"><b>${i.p===2?'Part 2':'Part '+i.p+' · câu '+(k+1)}:</b> ${esc(i.q)}<br><i>${esc(i.tx||'(máy không nghe thấy)')}</i><div class="muted" style="font-size:12px">${i.w} từ · ${i.dur}s${i.delay!=null?` · bắt đầu nói sau ${i.delay}s`:''}</div></div>`).join('')}</details>
+    <h3>Chấm theo IELTS Speaking Band Descriptors</h3>
+    ${['FC','LR','GRA','P'].map(k=>`<div style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><div style="width:230px"><b>${L[k]}</b><br>${sel(k, def[k])}${r.est?` <span class="muted" style="font-size:12px">máy: ${r.est[k]??'–'}</span>`:''}</div><div class="muted" style="font-size:13px" data-desc="${k}"></div></div>`).join('')}
+    <div>Band tổng: <b id="spxOvT" style="font-size:22px;color:#BB0000"></b></div>
+    <textarea id="spxCmt" rows="3" style="width:100%;box-sizing:border-box;margin-top:8px" placeholder="Nhận xét của cô (gửi cho học sinh)">${esc((g&&g.cmt)||'')}</textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn ghost" id="spxNo">Đóng</button><button class="btn" id="spxOk">💾 Lưu và gửi điểm cho học sinh</button></div></div>`;
+  document.body.appendChild(m);
+  const upd = ()=>{ const v = {}; m.querySelectorAll('select[data-k]').forEach(s=> v[s.dataset.k] = +s.value);
+    m.querySelectorAll('[data-desc]').forEach(d=>{ const b = Math.floor(v[d.dataset.desc]); d.textContent = 'Band ' + b + ': ' + (SPX_DESC[d.dataset.desc][Math.max(3,Math.min(9,b))]||''); });
+    const avg = (v.FC+v.LR+v.GRA+v.P)/4; v.ov = Math.floor(avg*2 + 0.5)/2; $('spxOvT').textContent = v.ov; return v; };
+  m.querySelectorAll('select').forEach(s=> s.onchange = upd); upd();
+  m.onclick = ev=>{ if(ev.target===m) m.remove(); }; $('spxNo').onclick = ()=> m.remove();
+  $('spxOk').onclick = async ()=>{
+    const v = upd(), cmt = $('spxCmt').value.trim(), at = Date.now();
+    try{
+      await rwWrite(p.uid, {spxGrade: {[r.at]: Object.assign(v, {cmt, by:at})}, tmsg: firebase.firestore.FieldValue.arrayUnion({id:'s'+at.toString(36), kind:'khen', text:`Cô đã chấm bài thi Speaking của em: band ${v.ov} (FC ${v.FC} · LR ${v.LR} · GRA ${v.GRA} · P ${v.P}).${cmt?' '+cmt:''}`, at, xu:0})});
+      (T.rwT[p.uid] = T.rwT[p.uid]||{}).spxGrade = Object.assign((T.rwT[p.uid]||{}).spxGrade||{}, {[r.at]: v});
+      m.remove(); toastT('Đã lưu điểm và gửi cho ' + (p.name||'học sinh')); render();
+    }catch(e){ alert('Chưa lưu được: ' + (e.message||e)); }
+  };
+}
 
 </script>
 </body>
