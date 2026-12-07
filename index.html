@@ -6820,8 +6820,11 @@ function sentItem(){
     tries++;
     const nt = sentNorm(txt);
     const rows = (it.check||[]).map(c=>({label:c.label, ok: !giveUp && (c.any||[]).some(a=> sentHas(nt, a))}));
+    const badNums = giveUp ? [] : (typeof wgNumCheck==='function' ? wgNumCheck(txt, it) : []);
     const pass = rows.filter(r=>r.ok).length;
-    const pct = Math.round(pass/Math.max(1,rows.length)*100);
+    const cPct = Math.max(0, Math.round(pass/Math.max(1,rows.length)*100) - badNums.length*10);
+    const G = (!giveUp && typeof wgGrade==='function') ? wgGrade(txt, it) : null;
+    const pct = G ? Math.round(cPct*0.5 + G.gScore*0.2 + G.vScore*0.15 + G.pScore*0.15) : cPct;
     if(firstPct===null){
       firstPct = pct; S.scores.push(pct); sentSave(S);
       (it.words||[]).forEach(wd=>{ const w = vocabOf(S.tid).find(x=>x.word===wd); if(w) learnCredit(w, pct>=80, 'use'); });
@@ -6829,8 +6832,11 @@ function sentItem(){
     }
     res.innerHTML = `
       <div class="ar-answer">
-        ${giveUp ? '' : `<div class="d-score">${pct===100?'🎉':pct>=60?'👍':'💪'} Đạt ${pass}/${rows.length} yêu cầu (${pct}%)</div>
-        <ul class="st-check">${rows.map(r=>`<li class="${r.ok?'ok':'no'}">${r.ok?'✅':'⬜'} ${escHtml(r.label)}</li>`).join('')}</ul>`}
+        ${giveUp ? '' : `<div class="d-score">${pct>=90?'🎉':pct>=60?'👍':'💪'} Điểm câu này: ${pct}%</div>
+        ${G ? `<div class="wg-grid"><div class="wg-card"><b>Nội dung</b><span class="wg-sc">${cPct}%</span></div><div class="wg-card"><b>Ngữ pháp</b><span class="wg-sc">${G.gScore}%</span></div><div class="wg-card"><b>Từ vựng</b><span class="wg-sc">${G.vScore}%</span></div><div class="wg-card"><b>Mẫu câu</b><span class="wg-sc">${G.pScore}%</span></div></div>` : ''}
+        <div class="wg-sec">🎯 Nội dung · đủ ${pass}/${rows.length} ý</div>
+        <ul class="st-check">${rows.map(r=>`<li class="${r.ok?'ok':'no'}">${r.ok?'✅':'⬜'} ${escHtml(r.label)}</li>`).join('')}</ul>
+        ${G ? wgHtml(G, badNums) : ''}`}
         <div class="st-models"><b>Câu mẫu</b>${(it.models||[]).map(m=>`<div class="st-model">${escHtml(m)} ${sayBtn(m,'')}</div>`).join('')}</div>
         <p class="st-note">Câu của em không cần giống hệt câu mẫu, chỉ cần đủ ý và đúng số liệu.</p>
       </div>
@@ -46335,6 +46341,300 @@ const CAM_VOCAB = [{"id":"CAM-12-1-R1","key":"12-1","n":1,"sk":"R","part":1,"nam
   @media(max-width:640px){.fun-head{grid-template-columns:1fr}.fun-cam video{max-width:160px;margin:auto}.fun-opts{grid-template-columns:1fr}}`;
   document.head.appendChild(st);
 })();
+
+/* ===================================================================
+   WRITING TASK 1 · Biểu đồ minh họa cho từng câu luyện viết
+   + Chấm thêm Ngữ pháp · Từ vựng · Mẫu câu (không cần AI, chạy trên máy)
+   =================================================================== */
+const WC_COLORS = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+const WC_K = v => v>=1e6 ? (v/1e6).toLocaleString('en-GB',{maximumFractionDigits:1})+'m' : v>=1000 ? Math.round(v/1000).toLocaleString('en-GB')+'k' : String(v);
+
+/* ---------- dữ liệu vẽ lại từ số liệu của từng bài ---------- */
+const WC_LANG = (ch, gr, it, ar) => ({type:'line', title:'First languages in Australia, 1986–2011', ylab:'number of people', fmt:'k',
+  x:['1986','1991','1996','2001','2006','2011'],
+  series:[{n:'Chinese',v:ch},{n:'Arabic',v:ar},{n:'Italian',v:it},{n:'Greek',v:gr}], approx:true});
+const WC_TEACOFFEE = {type:'bar', title:'Tea and coffee imports (tonnes)', fmt:'k', cats:['UK','Germany','Canada','US'],
+  series:[{n:'Tea',v:[80000,41000,20000,21000]},{n:'Coffee',v:[30000,50000,39000,40000]}]};
+const WC_SPORT_F = bb => ({type:'bar', title:'Females aged 16–25: watching vs playing sport, 2010 (%)', fmt:'%',
+  cats:['Tennis','Basketball','Gymnastics','Golf','Horse riding & racing','Badminton'],
+  series:[{n:'Watching',v:[60,bb,20,10,5,4]},{n:'Participating',v:[30,50,8,30,2,12]}]});
+const WC_LANGPROF = {type:'bar', title:'Students proficient in a foreign language (%)', fmt:'%',
+  cats:['China','Romania','Thailand','India','Russia','Vietnam'],
+  series:[{n:'Females',v:[32,65,27,68,43,56]},{n:'Males',v:[17,42,32,56,35,39]}], approx:true};
+const WC_NEWS = {type:'pie', title:'Ways of accessing news (%)', pies:[
+  {t:'Canada', s:[['TV',40],['Online',36],['Print',14],['Radio',7],['Not specified',3]]},
+  {t:'Australia', s:[['Online',52],['TV',37],['Print',7],['Radio',2],['Not specified',2]]}]};
+const WC_WATER = {type:'pie', title:'Water use by sector in Sydney (%)', pies:[
+  {t:'1997', s:[['Food industry',48],['Household',19],['Manufacturing',15],['Service industry',13],['Building industry',5]]},
+  {t:'2007', s:[['Food industry',41],['Service industry',25],['Household',21],['Manufacturing',11],['Building industry',2]]}]};
+const WC_SCOTLAND = {type:'line', title:'Tourists to Scotland visiting four attractions (%)', fmt:'%',
+  x:['1980','1985','1990','1995','2000','2005','2010'],
+  series:[{n:'Castle',v:[23,30,40,45,35,34,33]},{n:'Festival',v:[30,28,26,24,22,20,18]},{n:'Aquarium',v:[20,35,28,20,15,12,9]},{n:'Zoo',v:[10,12,9,15,11,15,20]}], approx:true};
+const WC_FOOD = {type:'table', title:'Food eaten per person per week (grams)', head:['Food','1992','2002','2012'],
+  rows:[['Vegetables','2,140','2,190','2,220'],['Meat','1,148','1,211','1,132'],['Wheat','837','920','977'],['Bean','532','546','590'],['Cheese','113','125','125']]};
+
+const WC_CHARTS = {
+  'Mục 3 – Ngôn ngữ thứ nhất ở Úc (line graph)': WC_LANG([100000,150000,205000,250000,300000,350000],[225000,215000,205000,195000,185000,175000],[150000,140000,130000,120000,105000,105000],[50000,70000,90000,110000,130000,150000]),
+  'Mục 1 – Ví dụ: Tiếng mẹ đẻ ở Úc (line graph)': WC_LANG([110000,155000,205000,250000,300000,350000],[225000,215000,205000,197000,188000,180000],[150000,138000,126000,115000,103000,103000],[50000,70000,90000,110000,130000,150000]),
+  'Ex 2.1 – Tiếng mẹ đẻ ở Úc (line graph)': WC_LANG([110000,155000,205000,250000,300000,350000],[225000,215000,205000,197000,188000,180000],[150000,138000,126000,115000,103000,103000],[50000,70000,90000,110000,130000,150000]),
+  'Ex 1.2.1 – Người dùng tiếng mẹ đẻ ở Úc (line graph)': WC_LANG([110000,155000,205000,250000,300000,350000],[228000,218000,208000,198000,189000,180000],[150000,139000,128000,117000,107000,107000],[50000,70000,90000,110000,130000,150000]),
+  'Ex 4.2 – Graph 1: Nhập khẩu trà & cà phê': WC_TEACOFFEE,
+  'Ex 1.2 – Graph 1: Nhập khẩu trà & cà phê của 4 nước': WC_TEACOFFEE,
+  'Ex 4.2 – Graph 2: Xuất khẩu kiwi của New Zealand (table)': {type:'table', title:'Value of kiwi fruit exports from New Zealand (NZ$)', head:['Country','2010','2011','2012'],
+    rows:[['Japan','271.1 million','287.4 million','325.3 million'],['China','74.9 million','84.8 million','94.0 million'],['Mexico','6 million','2.4 million','3.3 million'],['Russia','–','–','≈ 2.4 million'],['Saudi Arabia','290,000','407,000','82,000']],
+    note:'Ô “–”: bài không cho số liệu.'},
+  'Mục 5.1 – Ví dụ: Nam & nữ chơi thể thao': {type:'bar', title:'Young males and females playing sports, 2000', fmt:'k', cats:['Football','Basketball','Swimming','Tennis'],
+    series:[{n:'Males',v:[4500,3000,2500,1500]},{n:'Females',v:[1000,1500,3500,2000]}], demo:true},
+  'Mục 5.1 – Ví dụ: Điện sản xuất từ ba nguồn': {type:'bar', title:'Electricity produced from three sources, 2010 (TWh)', fmt:'', cats:['Coal','Gas','Renewables'],
+    series:[{n:'Electricity',v:[50,30,20]}], demo:true},
+  'Mục 5.1 – Ví dụ: Nam & nữ chơi bóng đá': {type:'bar', title:'Men and women participating in soccer (%)', fmt:'%', cats:['Men','Women'],
+    series:[{n:'Participants',v:[40,15]}], demo:true},
+  'Ex 5 – Graph 1: Thiết bị xem TV của người 18–25 ở Canada (pie charts)': {type:'pie', title:'Devices used to watch TV, ages 18–25, Canada (%)', pies:[
+    {t:'2009', s:[['Conventional TV',34],['Laptop',20],['Desktop computer',18],['Mobile phone',15],['Flat-screen TV',8],['Tablet',5]]},
+    {t:'2019', s:[['Flat-screen TV',27],['Mobile phone',26],['Tablet',19],['Laptop',12],['Desktop computer',12],['Conventional TV',4]]}], approx:true},
+  'Ex 5 – Graph 2: Học sinh giỏi ngoại ngữ (bar charts)': WC_LANGPROF,
+  'Mục 1.2 – Học sinh thành thạo ngoại ngữ ở các nước (bar charts)': WC_LANGPROF,
+  'Ex 5 – Graph 3: Chi tiêu ở một nước châu Âu (line graph)': {type:'line', title:'Spending in a European country (%)', fmt:'%', x:['1960','1970','1980','1990','2000'],
+    series:[{n:'Food',v:[32,28,24,18,13]},{n:'Leisure',v:[20,18,16,14,12]},{n:'Clothing',v:[9,11,13,14,15]},{n:'Transport',v:[10,9,7,6,5]},{n:'Energy',v:[5,4,3,2,1]}], approx:true},
+  'Graph 1 – Nữ 16-25 chơi/xem thể thao (bar chart)': WC_SPORT_F(56),
+  'Mục 2 & Practice – Nữ 16-25 tuổi chơi và xem thể thao năm 2010 (bar chart)': WC_SPORT_F(55),
+  'Graph 2 – Chi tiêu hàng tiêu dùng Pháp & Anh (bar chart)': {type:'bar', title:'Spending on consumer goods, 2010 (pounds)', fmt:'k', cats:['Cars','Computers','Books','Perfume','Cameras'],
+    series:[{n:'France',v:[400000,380000,300000,200000,150000]},{n:'UK',v:[455000,350000,410000,140000,360000]}]},
+  'Graph 3 – Cách tiếp cận tin tức Canada & Úc (pie charts)': WC_NEWS,
+  'Mục 1.1, Ex 1.2 & Mục 3 – Cách tiếp cận tin tức ở Canada và Úc (pie charts)': WC_NEWS,
+  'Ex 1.1 – Chi tiêu hộ gia đình ở Nhật Bản và Malaysia 2010 (pie charts)': {type:'pie', title:'Average household spending, 2010 (%)', pies:[
+    {t:'Japan', s:[['Other goods & services',29],['Food',24],['Housing',21],['Transport',20],['Health care',6]]},
+    {t:'Malaysia', s:[['Housing',34],['Food',27],['Other goods & services',26],['Transport',10],['Health care',3]]}]},
+  'Ex 1 – Graph 1: Du khách đến các điểm tham quan ở Scotland (line graph)': WC_SCOTLAND,
+  'Ex 1 – Graph 2: Sản lượng cà phê của 4 nước (bar chart)': {type:'bar', title:'Coffee production (million tonnes)', fmt:'', cats:['1990','1995','2000','2005','2010'],
+    series:[{n:'Brazil',v:[0.7,1.0,1.5,1.7,1.9]},{n:'Colombia',v:[0.6,0.5,0.45,0.4,0.3]},{n:'Indonesia',v:[0.2,0.2,0.3,0.35,0.4]},{n:'Vietnam',v:[0.1,0.15,0.2,0.25,0.3]}], approx:true},
+  'Ex 1 – Graph 3: Lượng nước dùng theo ngành ở Sydney (pie charts)': WC_WATER,
+  'Ex 3.2 – Lượng nước dùng theo ngành ở Sydney (pie charts)': WC_WATER,
+  'Ex 1 – Graph 4: Tiêu thụ thực phẩm mỗi tuần ở một nước châu Âu (table)': WC_FOOD,
+  'Mục 1–2 – Sản xuất giấy, bột gỗ & gỗ xẻ ở Anh (line graph)': {type:'line', title:'Production of paper, wood pulp and sawn-wood in the UK (million tonnes)', fmt:'', x:['1980','1990','2000'],
+    series:[{n:'Paper & packaging',v:[230,250,350]},{n:'Sawn-wood',v:[200,150,130]},{n:'Wood pulp',v:[170,150,160]}]},
+  'Mục 1.1 – Ví dụ 2: Phương tiện đến trường đại học (pie charts)': {type:'pie', title:'Transport used to travel to a university (%)', pies:[
+    {t:'2004', s:[['Car',51],['Bus',33],['Bicycle',9],['Walking',4],['Train',3]]},
+    {t:'2009', s:[['Bus',46],['Car',28],['Bicycle',16],['Walking',6],['Train',4]]}]},
+  'Ex 1.2.2 & 2.2 – Sinh viên đăng ký các ngành ở trường cao đẳng (table)': {type:'table', title:'Students enrolled in each subject', head:['Subject','2005','2010','2015'],
+    rows:[['Engineering','720','870','972'],['IT','712','845','940'],['Health','928','870','708'],['Art','900','910','905'],['Fashion','804','789','770'],['Law','652','620','730']]},
+  'Ex 2.1 Graph 1 & Ex 2.3 – Năng lượng tái tạo ở 4 nước (bar chart)': {type:'bar', title:'Renewable energy as a share of total energy supply (%)', fmt:'%', cats:['1997','2000','2010'],
+    series:[{n:'Iceland',v:[45,59,69]},{n:'Turkey',v:[37,40,32]},{n:'Australia',v:[8.5,7,4.5]},{n:'Sweden',v:[5.5,7,8.5]}], approx:true},
+  'Ex 2.1 – Graph 2: Doanh số âm nhạc theo hình thức (line graph)': {type:'line', title:'Share of total music sales by method (%)', fmt:'%', x:['2011','2012','2013','2014','2015','2016','2017','2018'],
+    series:[{n:'CDs',v:[55,52,48,44,40,35,30,25]},{n:'Downloads',v:[35,38,41,43,40,37,33,30]},{n:'Streams',v:[5,8,11,15,20,27,35,42]}], approx:true},
+  'Ex 3 – Xuất khẩu của Úc sang 4 nước (line graph)': {type:'line', title:'Australian exports to four countries (% of total)', fmt:'%', x:['1990','1995','2000','2005','2010','2012'],
+    series:[{n:'China',v:[2,3,5,11,25,28]},{n:'Japan',v:[26,24,20,19,18,17]},{n:'US',v:[11,8,11,8,5,7]},{n:'India',v:[1,1,1,4,7,5]}], approx:true},
+  'Mục 1 – Ví dụ: Doanh số online các ngành bán lẻ ở New Zealand 2003 & 2013 (pie)': {type:'pie', title:'Online sales by retail sector, New Zealand (%)', pies:[
+    {t:'2003', s:[['Travel',36],['Clothes',24],['Film / music',21],['Books',19]]},
+    {t:'2013', s:[['Film / music',33],['Travel',29],['Books',22],['Clothes',16]]}]},
+  'Ex 1 – Chi phí của hiệu sách cũ ở Scotland, tháng 1 & tháng 12/2018 (table)': {type:'table', title:'Expenses of a used bookstore in Scotland, 2018 ($)', head:['Expense','January','December'],
+    rows:[['Rent','3,222','4,909'],['Utilities','455','265'],['Marketing','263','355'],['Wages & benefits','260','226'],['Professional fees','51','132'],['Equipment','53','43'],['Maintenance','10','42'],['Other','444','599'],['Total','4,758','6,571']]},
+  'Ex 2 – Lý do sinh viên chọn học tại một trường đại học ở Anh 1987 & 2007 (pie)': {type:'pie', title:'Main reasons for choosing a UK university (%)', pies:[
+    {t:'1987', s:[['Suitable degree courses',35],['Quality of resources',21],['Sports & social activities',19],['Quality of teaching',15],['Close to parental home',10]]},
+    {t:'2007', s:[['Suitable degree courses',37],['Close to parental home',22],['Quality of resources',17],['Quality of teaching',8],['Sports & social activities',6],['(không có số liệu)',10]]}]}
+};
+function wcSpecFor(it){
+  const g = it.graph||'';
+  if(/Scotland & thực phẩm/.test(g)) return /Scotland|du khách|castle|lâu đài/i.test(it.task||'') ? WC_SCOTLAND : WC_FOOD;
+  return WC_CHARTS[g] || null;
+}
+
+/* ---------- vẽ ---------- */
+function wcFmt(v, f){ if(f==='%') return v+'%'; if(f==='k') return WC_K(v); return String(v); }
+function wcNice(max){ const p = Math.pow(10, Math.floor(Math.log10(max||1))); const m = max/p; const s = m<=1?1:m<=2?2:m<=5?5:10; return s*p; }
+function wcTicks(max){ const top = wcNice(max*1.08); const step = wcNice(top/5)/ (wcNice(top/5)*5>top*1.5 ? 2 : 1); const t=[]; for(let v=0; v<=top+1e-9; v+=step) t.push(+v.toFixed(6)); return {top:t[t.length-1], t}; }
+function wcLegend(names){ return `<div class="wc-legend">${names.map((n,i)=>`<span><i style="background:${WC_COLORS[i%8]}"></i>${escHtml(n)}</span>`).join('')}</div>`; }
+function wcLine(s){
+  const W=620,H=290,L=58,R=128,T=16,B=34, all=s.series.flatMap(x=>x.v), {top,t}=wcTicks(Math.max(...all));
+  const X = i => L + i*(W-L-R)/Math.max(1,s.x.length-1), Y = v => T + (H-T-B)*(1 - v/top);
+  let g = t.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="wc-grid"/><text x="${L-6}" y="${Y(v)+4}" class="wc-ax" text-anchor="end">${wcFmt(v,s.fmt)}</text>`).join('');
+  g += s.x.map((x,i)=>`<text x="${X(i)}" y="${H-12}" class="wc-ax" text-anchor="middle">${escHtml(x)}</text>`).join('');
+  const ends = s.series.map((se,k)=>({k, y:Y(se.v[se.v.length-1])})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<14) ends[i].y = ends[i-1].y+14;
+  s.series.forEach((se,k)=>{
+    const c = WC_COLORS[k%8];
+    g += `<polyline fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" points="${se.v.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+    g += se.v.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="${c}" stroke="#fff" stroke-width="2"><title>${escHtml(se.n)} · ${escHtml(s.x[i])}: ${wcFmt(v,s.fmt)}</title></circle>`).join('');
+    const ey = ends.find(e=>e.k===k).y;
+    g += `<text x="${W-R+8}" y="${ey+4}" class="wc-lab">${escHtml(se.n.length>16 ? se.n.replace(/ & .*/,' &…') : se.n)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" class="wc-svg" role="img" aria-label="${escHtml(s.title)}">${g}</svg>${s.series.length>1?wcLegend(s.series.map(x=>x.n)):''}`;
+}
+function wcBar(s){
+  const W=600,H=290,L=58,R=12,T=18,B=44, all=s.series.flatMap(x=>x.v), {top,t}=wcTicks(Math.max(...all));
+  const Y = v => T + (H-T-B)*(1 - v/top), gw = (W-L-R)/s.cats.length, n = s.series.length;
+  const bw = Math.min(34, (gw*0.78 - (n-1)*2)/n);
+  let g = t.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="wc-grid"/><text x="${L-6}" y="${Y(v)+4}" class="wc-ax" text-anchor="end">${wcFmt(v,s.fmt)}</text>`).join('');
+  s.cats.forEach((c,ci)=>{
+    const x0 = L + ci*gw + (gw - (n*bw + (n-1)*2))/2;
+    s.series.forEach((se,k)=>{
+      const v = se.v[ci], x = x0 + k*(bw+2), y = Y(v), h = Y(0)-y, r = Math.min(4, h/2, bw/2);
+      g += `<path d="M${x},${Y(0)} V${y+r} Q${x},${y} ${x+r},${y} H${x+bw-r} Q${x+bw},${y} ${x+bw},${y+r} V${Y(0)} Z" fill="${WC_COLORS[k%8]}"><title>${escHtml(se.n)} · ${escHtml(c)}: ${wcFmt(v,s.fmt)}</title></path>`;
+      if(n*s.cats.length<=12) g += `<text x="${x+bw/2}" y="${y-4}" class="wc-val" text-anchor="middle">${wcFmt(v,s.fmt)}</text>`;
+    });
+    const lab = c.length>12 ? c.replace(/ & /,' &\n').split('\n') : [c];
+    g += lab.map((l,li)=>`<text x="${L+ci*gw+gw/2}" y="${H-26+li*13}" class="wc-ax" text-anchor="middle">${escHtml(l)}</text>`).join('');
+  });
+  g += `<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" class="wc-base"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="wc-svg" role="img" aria-label="${escHtml(s.title)}">${g}</svg>${n>1?wcLegend(s.series.map(x=>x.n)):''}`;
+}
+function wcPie(s){
+  const names = []; s.pies.forEach(p=>p.s.forEach(([n])=>{ if(!names.includes(n)) names.push(n); }));
+  const col = n => n.startsWith('(') ? '#c9ced6' : WC_COLORS[names.filter(x=>!x.startsWith('(')).indexOf(n)%8];
+  const one = p => {
+    const tot = p.s.reduce((a,b)=>a+b[1],0); let a0 = -Math.PI/2, g = '';
+    const cx=110, cy=110, r=96;
+    p.s.forEach(([n,v])=>{
+      const a1 = a0 + v/tot*2*Math.PI, big = a1-a0>Math.PI?1:0;
+      g += `<path d="M${cx},${cy} L${cx+r*Math.cos(a0)},${cy+r*Math.sin(a0)} A${r},${r} 0 ${big} 1 ${cx+r*Math.cos(a1)},${cy+r*Math.sin(a1)} Z" fill="${col(n)}" stroke="#fff" stroke-width="2"><title>${escHtml(n)}: ${v}%</title></path>`;
+      if(v>=6){ const am=(a0+a1)/2; g += `<text x="${cx+r*0.64*Math.cos(am)}" y="${cy+r*0.64*Math.sin(am)+4}" class="wc-pv" text-anchor="middle">${v}%</text>`; }
+      a0 = a1;
+    });
+    return `<figure class="wc-pie"><svg viewBox="0 0 220 220" class="wc-svg" role="img" aria-label="${escHtml(p.t)}">${g}</svg><figcaption>${escHtml(p.t)}</figcaption>
+      <ul class="wc-plist">${p.s.map(([n,v])=>`<li><i style="background:${col(n)}"></i>${escHtml(n)} <b>${v}%</b></li>`).join('')}</ul></figure>`;
+  };
+  return `<div class="wc-pies">${s.pies.map(one).join('')}</div>`;
+}
+function wcTable(s){
+  return `<table class="wc-tbl"><thead><tr>${s.head.map(h=>`<th>${escHtml(h)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${escHtml(c)}</td>`:`<th>${escHtml(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function wChartHtml(it){
+  const s = wcSpecFor(it); if(!s) return '';
+  const body = s.type==='line' ? wcLine(s) : s.type==='bar' ? wcBar(s) : s.type==='pie' ? wcPie(s) : wcTable(s);
+  const note = s.demo ? 'Biểu đồ minh họa: bài chỉ luyện câu mở bài nên số liệu là giả định.'
+    : s.approx ? 'Vẽ lại từ số liệu của bài; các điểm không có trong đề là ước lượng.' : (s.note||'');
+  return `<details class="wc-box" open><summary>📊 Biểu đồ <span>${escHtml(s.title)}</span></summary>${body}${note?`<p class="wc-note">${escHtml(note)}</p>`:''}</details>`;
+}
+(function(){
+  const css = `.wc-box{background:#fff;border:1.5px solid #E4E8EE;border-radius:14px;padding:10px 14px;margin:8px 0;}
+  .wc-box summary{cursor:pointer;font-weight:700;font-size:13px;color:#7a8696;letter-spacing:.04em;text-transform:uppercase;}
+  .wc-box summary span{display:block;text-transform:none;letter-spacing:0;color:#22304A;font-size:15px;margin-top:2px;}
+  .wc-svg{width:100%;height:auto;display:block;margin-top:6px;font-family:inherit;}
+  .wc-grid{stroke:#EEF1F5;stroke-width:1}.wc-base{stroke:#9aa5b4;stroke-width:1}
+  .wc-ax{font-size:11px;fill:#6b7787}.wc-val{font-size:10.5px;fill:#33404f;font-weight:600}
+  .wc-lab{font-size:12px;fill:#22304A;font-weight:600}.wc-pv{font-size:12px;fill:#fff;font-weight:700;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
+  .wc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#33404f;margin-top:4px}
+  .wc-legend i,.wc-plist i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .wc-pies{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.wc-pie{margin:0;flex:1 1 220px;max-width:300px}
+  .wc-pie .wc-svg{max-width:200px;margin:0 auto}.wc-pie figcaption{text-align:center;font-weight:700;color:#22304A;margin:2px 0 4px}
+  .wc-plist{list-style:none;padding:0;margin:0;font-size:13px;color:#33404f}.wc-plist li{margin:2px 0}.wc-plist b{float:right}
+  .wc-tbl{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}.wc-tbl th,.wc-tbl td{border:1px solid #E4E8EE;padding:5px 8px;text-align:right}
+  .wc-tbl thead th{background:#F6F8FB;color:#33404f}.wc-tbl tbody th{text-align:left;font-weight:600;color:#22304A}
+  .wc-note{font-size:12px;color:#8a94a3;margin:6px 0 0;font-style:italic}
+  .wg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:8px 0}
+  .wg-card{background:#F6F8FB;border-radius:12px;padding:8px 10px}.wg-card b{display:block;font-size:12px;color:#7a8696;text-transform:uppercase;letter-spacing:.05em}
+  .wg-card .wg-sc{font-size:22px;font-weight:800;color:#22304A}.wg-sec{margin:8px 0 2px;font-weight:700;color:#22304A}
+  .wg-list{margin:2px 0 6px;padding-left:20px;font-size:14px}.wg-list li{margin:2px 0}.wg-list .bad{color:#b4401f}.wg-list .good{color:#2c7a3f}
+  .wg-fix{font-family:inherit;background:#FFF3E8;border-radius:6px;padding:0 4px}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+})();
+
+/* ---------- gắn biểu đồ vào các bài luyện câu ---------- */
+(function(){
+  if(typeof sentItem==='function'){
+    const _si = sentItem;
+    sentItem = function(){
+      _si.apply(this, arguments);
+      const S = SENT; if(!S || S.i >= S.items.length) return;
+      const task = document.querySelector('#sentBox .st-task');
+      if(task) task.insertAdjacentHTML('afterend', wChartHtml(S.items[S.i]));
+    };
+  }
+  if(typeof sxData==='function'){
+    const _sd = sxData;
+    sxData = function(it){ return _sd(it) + wChartHtml(it); };
+  }
+})();
+
+/* ---------- chấm Ngữ pháp · Từ vựng · Mẫu câu ---------- */
+const WG_MISSPELL = {dramaticly:'dramatically',dramaticaly:'dramatically',significently:'significantly',signifcantly:'significantly',gradualy:'gradually',steadyly:'steadily',
+  steadly:'steadily',sharpely:'sharply',slighty:'slightly',slightely:'slightly',approximatly:'approximately',aproximately:'approximately',wheras:'whereas',
+  percentange:'percentage',precentage:'percentage',propotion:'proportion',porportion:'proportion',decreace:'decrease',increace:'increase',fluctate:'fluctuate',
+  fluctated:'fluctuated',flucuated:'fluctuated',illustates:'illustrates',ilustrates:'illustrates',comparision:'comparison',goverment:'government',
+  rised:'rose',falled:'fell',growed:'grew',sumary:'summary',overal:'overall',untill:'until',lenght:'length',hight:'height',
+  higest:'highest',lowerst:'lowest',betweeen:'between',popuation:'population',consumtion:'consumption',expenditur:'expenditure'};
+const WG_ACAD = ['rose','increased','grew','climbed','soared','surged','rocketed','fell','declined','decreased','dropped','dipped','plummeted','plunged',
+  'peaked','fluctuated','remained stable','remained unchanged','levelled off','leveled off','stabilised','stabilized','doubled','tripled','halved',
+  'accounted for','made up','constituted','comprised','witnessed','saw','experienced','reached','hit a peak','hit a low',
+  'sharply','dramatically','significantly','considerably','substantially','markedly','slightly','marginally','gradually','steadily','moderately','rapidly',
+  'a sharp','a dramatic','a significant','a slight','a gradual','a steady','an upward trend','a downward trend','upward trend','downward trend',
+  'proportion','percentage','share','figure','figures','majority','minority','respectively','approximately','roughly','just over','just under','nearly','almost',
+  'while','whereas','in contrast','by contrast','compared with','compared to','followed by','the opposite was true','similarly','overall','it is clear that',
+  'twice as','three times','times as','one fifth','one third','a quarter','half of','two thirds','the highest','the lowest','the largest','the smallest',
+  'illustrates','depicts','compares','presents','gives information about','provides information about','the number of','the amount of','how many','how much'];
+const WG_INFORMAL = [['went up','rose / increased'],['go up','rise / increase'],['goes up','rises / increases'],['going up','rising'],['went down','fell / declined'],
+  ['go down','fall / decline'],['goes down','falls / declines'],['going down','falling'],['a lot of','a large number of / a significant amount of'],['lots of','many / a large number of'],
+  ['big','large / significant'],['very high','considerably high / substantial'],['got','reached / became'],['kind of','type of'],['stuff','items / goods'],
+  ['huge','substantial / considerable'],['bad','low'],['about the same','similar'],['and so on','etc. (tránh dùng trong Writing)'],['things','items / categories']];
+function wgEsc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function wgGrade(txt, it){
+  const raw = txt.trim(), low = sentNorm(raw), words = low.match(/[a-z][a-z'-]*/g) || [];
+  const gram = [], vgood = [], vbad = [], pat = [];
+  /* --- ngữ pháp --- */
+  if(!/^[A-Z0-9“"(]/.test(raw)) gram.push(['Viết hoa chữ cái đầu câu.', raw.slice(0,1)]);
+  if(!/[.!?]["”)]?$/.test(raw)) gram.push(['Kết thúc câu bằng dấu chấm.', '']);
+  if(/\s[,.;:]/.test(raw)) gram.push(['Không để dấu cách trước dấu phẩy / dấu chấm.', '']);
+  if(/\s{2,}/.test(raw)) gram.push(['Thừa dấu cách giữa các từ.', '']);
+  words.forEach(w=>{ if(WG_MISSPELL[w]) gram.push([`Sai chính tả / sai dạng từ: “${w}” → “${WG_MISSPELL[w]}”.`, w]); });
+  const yrs = (raw.match(/\b(1[89]\d\d|20[01]\d)\b/g)||[]);
+  const isIntro = it.type==='intro';
+  if(yrs.length && !isIntro){
+    const pres = low.match(/\b(rises|rise|increases|increase|grows|grow|falls|fall|decreases|decrease|declines|decline|drops|drop|remains|remain|reaches|reach|peaks|peak|fluctuates|fluctuate|accounts for|makes up|is|are|has|have)\b/g)||[];
+    const real = pres.filter(p=> !new RegExp('\\b(a|an|the|its|their|this|that)\\s+([a-z]+\\s+){0,3}'+wgEsc(p)+'\\b').test(low)
+      && !new RegExp('\\b(to|will|would|can|could|did|does|do|not)\\s+'+wgEsc(p)+'\\b').test(low)
+      && !(/^(is|are|has|have)$/.test(p) && /\bit is clear\b|\bit is evident\b|\bthere (is|are)\b/.test(low) && pres.length===1));
+    if(real.length) gram.push([`Số liệu ở năm quá khứ (${yrs[0]}) → dùng thì quá khứ: “${real[0]}” → ${({rise:'rose',rises:'rose',increase:'increased',increases:'increased',grow:'grew',grows:'grew',fall:'fell',falls:'fell',decrease:'decreased',decreases:'decreased',decline:'declined',declines:'declined',drop:'dropped',drops:'dropped',remain:'remained',remains:'remained',reach:'reached',reaches:'reached',peak:'peaked',peaks:'peaked',fluctuate:'fluctuated',fluctuates:'fluctuated','accounts for':'accounted for','makes up':'made up',is:'was',are:'were',has:'had',have:'had'})[real[0]]||'quá khứ'}.`, real[0]]);
+  }
+  if(/\bbetween\s+(?:(?! and )[^,.]){1,30}?\s+to\s+/.test(low) && !/\bfrom\b/.test(low.split('between')[0].slice(-10))) gram.push(['Cấu trúc đúng: “between X and Y” hoặc “from X to Y” (không dùng “between … to”).','between']);
+  if(/\bfrom\s+[a-z$]*\s?\d[\d.,%]*\s*(million|thousand|tonnes|%)?\s+and\s+\d/.test(low)) gram.push(['Dùng “from X to Y”, không dùng “from X and Y”.','from']);
+  if(/\b(increas\w*|ros\w*|rise\w*|gr[eo]w\w*|climb\w*) up\b/.test(low)) gram.push(['Bỏ “up”: rose / increased đã mang nghĩa tăng.','up']);
+  if(/\b(decreas\w*|fell|fall\w*|declin\w*|drop\w*) down\b/.test(low)) gram.push(['Bỏ “down”: fell / decreased đã mang nghĩa giảm.','down']);
+  if(/\braised?\b|\braises\b/.test(low) && !/\braised? (the|its|their|prices?|taxes|money)\b/.test(low)) gram.push(['“raise” cần tân ngữ; khi số liệu tự tăng dùng “rise / rose”.','raise']);
+  const m1 = low.match(/\bthe number of\b[^.]{0,45}?\b(are|were|have)\b/); if(m1) gram.push([`“The number of …” đi với động từ số ít: ${m1[1]==='were'?'were → was':m1[1]==='are'?'are → is':'have → has'}.`, m1[1]]);
+  const m2 = low.match(/\bthe figures? for\b[^.]{0,30}?\b(was|were)\b/); if(m2){ const pl = /\bfigures\b/.test(m2[0]); if((pl && m2[1]==='was')||(!pl && m2[1]==='were')) gram.push([pl?'“The figures …” đi với “were”.':'“The figure …” đi với “was”.', m2[1]]); }
+  const m3 = low.match(/\ba (increase|upward|overall|eight|e[a-z]+|a[a-z]+|i[a-z]+|o[a-z]+)\b/); if(m3 && !/^(one|use|uni|eu)/.test(m3[1])) gram.push([`Trước nguyên âm dùng “an”: a ${m3[1]} → an ${m3[1]}.`, 'a '+m3[1]]);
+  if(/\b(a|an|the) (sharply|slightly|gradually|steadily|significantly|dramatically|considerably|rapidly)\b/.test(low)) gram.push(['Sau “a / an / the” cần tính từ: a sharply rise → a sharp rise.','']);
+  if(/\b(rose|fell|increased|decreased|grew|declined|dropped|climbed) (sharp|slight|gradual|steady|significant|dramatic|considerable|rapid)\b/.test(low)) gram.push(['Sau động từ cần trạng từ: rose sharp → rose sharply.','']);
+  if(/^overall\s+[^,]/.test(low)) gram.push(['Sau “Overall” cần dấu phẩy: “Overall, …”.','Overall']);
+  if(/\b(\w+) \1\b/.test(low) && !/\bthat that\b/.test(low)) gram.push([`Lặp từ liền nhau: “${low.match(/\b(\w+) \1\b/)[0]}”.`, '']);
+  if(/\bpercent of\b/.test(low) && !/\b\d+\s?percent\b/.test(low)) gram.push(['“percent” đi sau số (20 percent); khi không có số dùng “percentage”.','percent']);
+  if(/\bmore (higher|lower|bigger|larger|smaller)\b/.test(low)) gram.push(['Không dùng “more” với so sánh hơn đã có -er (more higher → higher).','more']);
+  /* --- từ vựng --- */
+  const used = [...new Set(WG_ACAD.filter(a=> sentHas(low, a)))];
+  used.forEach(u=> vgood.push(u));
+  WG_INFORMAL.forEach(([w,s])=>{ if(new RegExp('\\b'+wgEsc(w)+'\\b').test(low)) vbad.push(`“${w}” hơi đời thường → dùng “${s}”.`); });
+  const cw = words.filter(w=>w.length>3 && !/^(that|with|from|than|were|was|this|they|their|which|while|those|these|over|between|figure|figures|number|percentage|people)$/.test(w));
+  const cnt = {}; cw.forEach(w=> cnt[w]=(cnt[w]||0)+1);
+  Object.entries(cnt).filter(([,n])=>n>=3).forEach(([w])=> vbad.push(`Lặp từ “${w}” nhiều lần → thử dùng từ đồng nghĩa hoặc đại từ (it / those / the figure).`));
+  /* --- mẫu câu --- */
+  const hints = (it.hint||[]).map(h=>h.replace(/\s*…\s*/g,' ').trim()).filter(Boolean);
+  hints.forEach(h=> pat.push([h, sentHas(low, h)]));
+  const pOk = pat.filter(p=>p[1]).length;
+  const modelHit = (it.models||[]).some(m=>{ const mw = sentNorm(m).match(/[a-z]+/g)||[]; const set = new Set(words); return mw.filter(w=>set.has(w)).length/Math.max(1,mw.length) >= .7; });
+  /* --- điểm --- */
+  const gScore = Math.max(0, 100 - gram.length*20);
+  const vScore = Math.max(0, Math.min(100, 40 + used.length*15) - vbad.length*15);
+  const pScore = hints.length ? Math.max(Math.round(pOk/hints.length*100), modelHit ? 80 : 0) : 100;
+  return {gram, vgood:used, vbad, pat, gScore, vScore, pScore};
+}
+function wgNumCheck(txt, it){
+  const pool = new Set(((it.data||[]).join(' ')+' '+(it.models||[]).join(' ')+' '+(it.task||'')).replace(/(\d),(\d{3})/g,'$1$2').match(/\d+(\.\d+)?/g)||[]);
+  const mine = (txt.replace(/(\d),(\d{3})/g,'$1$2').match(/\d+(\.\d+)?/g)||[]);
+  return mine.filter(n=> !pool.has(n) && !pool.has(String(+n)));
+}
+function wgHtml(G, bad){
+  const card = (t,v)=>`<div class="wg-card"><b>${t}</b><span class="wg-sc">${v}%</span></div>`;
+  return `<div class="wg-sec">📝 Ngữ pháp · ${G.gScore}%</div>
+    <ul class="wg-list">${G.gram.length ? G.gram.map(g=>`<li class="bad">${escHtml(g[0])}</li>`).join('') : '<li class="good">Không thấy lỗi ngữ pháp, chính tả hay dấu câu thường gặp. 👍</li>'}
+    ${bad.length ? `<li class="bad">Số liệu ${bad.map(escHtml).join(', ')} không có trong biểu đồ – em kiểm tra lại nhé.</li>` : ''}</ul>
+    <div class="wg-sec">📚 Từ vựng · ${G.vScore}%</div>
+    <ul class="wg-list">${G.vgood.length ? `<li class="good">Từ học thuật em đã dùng: ${G.vgood.map(v=>`<b>${escHtml(v)}</b>`).join(', ')}.</li>` : '<li class="bad">Chưa thấy từ vựng mô tả biểu đồ (rose, fell, sharply, the proportion of, while …).</li>'}
+    ${G.vbad.map(v=>`<li class="bad">${escHtml(v)}</li>`).join('')}
+    ${G.vgood.length<3 ? '<li>Gợi ý: thêm một trạng từ mức độ (sharply / slightly / steadily) hoặc từ nối (while / whereas / followed by) để câu “học thuật” hơn.</li>' : ''}</ul>
+    <div class="wg-sec">🧩 Mẫu câu · ${G.pScore}%</div>
+    <ul class="wg-list">${G.pat.map(([h,ok])=>`<li class="${ok?'good':'bad'}">${ok?'✅':'⬜'} ${escHtml(h)}</li>`).join('')}
+    ${G.pScore<100 ? '<li>Em có thể dùng cấu trúc tương đương, nhưng thử áp dụng mẫu câu gợi ý để luyện cấu trúc mới.</li>' : ''}</ul>`;
+}
 
 </script>
 </body>
