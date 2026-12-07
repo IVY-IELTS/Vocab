@@ -44353,7 +44353,7 @@ CAM_PACK['14-3'] = {
     const P = hasPack(k);
     const pi = part==null ? 'full' : part;
     return `<div class="cx-btns">
-      ${P ? `<button class="cx-b" data-act="input" data-k="${k}" data-p="${pi}">📖 Ý chính & cấu trúc</button>${part==null ? `` : `<button class="cx-b" data-act="words" data-tid="CAM-${k}-${sk==='reading'?'R':'L'}${part}">🃏 Học từ vựng</button>`}<button class="cx-b main" data-act="exam" data-k="${k}" data-p="${pi}">✍️ Đề IVY ${part==null?'40 câu':(sk==='reading'?'13–14 câu':'10 câu')}</button>`
+      ${P ? `${sk==='reading' ? `<button class="cx-b" data-act="input" data-k="${k}" data-p="${pi}">📖 Ý chính & cấu trúc</button>${part==null ? `` : `<button class="cx-b" data-act="words" data-tid="CAM-${k}-R${part}">🃏 Học từ vựng</button>`}` : ''}<button class="cx-b main" data-act="exam" data-k="${k}" data-p="${pi}">✍️ Đề luyện IVY ${part==null?'40 câu':(sk==='reading'?'13–14 câu':'10 câu')}</button>`
           : `<span class="cx-soon">Bài chuẩn bị: sắp có</span>`}
       <a class="cx-b ghost" href="${ext}" target="_blank" rel="noopener">🔗 Đề gốc</a></div>`;
   }
@@ -44366,7 +44366,7 @@ CAM_PACK['14-3'] = {
       <label class="cx-only"><input type="checkbox" id="cxOnly" ${UI.only?'checked':''}> Chỉ hiện đề đã có bài IVY</label>
       ${UI.view==='part' ? `<div class="cx-lv">${[['all','Tất cả'],['d','Dễ'],['m','Trung bình'],['h','Khó']].map(([v,l])=>`<button class="${UI.lv===v?'on':''}" data-lv="${v}">${l}</button>`).join('')}</div>` : ''}
     </div>
-    <div class="cx-help">Cách học: <b>📖 Ý chính & cấu trúc</b> của đề → <b>🃏 Học từ vựng</b> (Learn · Game · Practice · Review · Vocabulary Test, như level Pre) → <b>✍️ Đề IVY</b> (bài IVY soạn cùng chủ đề, cùng dạng câu hỏi, giao diện như thi trên máy) → <b>🔗 Đề gốc</b> để ${R?'đọc':'nghe'} và làm bài Cambridge thật trên ielts-hub.com. Có thể tìm đề gốc trên <a href="${R?link.ypR:link.ypL}" target="_blank" rel="noopener">YouPass</a> (lọc Nguồn: C10–C20).</div>`;
+    <div class="cx-help">Cách học: ${R ? `<b>📖 Ý chính & cấu trúc</b> của đề → <b>🃏 Học từ vựng</b> (Learn · Game · Practice · Review · Vocabulary Test, như level Pre) → ` : ''}<b>✍️ Đề luyện IVY</b> (bài ${R?'đọc':'nghe'} do IVY tự viết theo dạng câu hỏi Cambridge, giao diện như thi trên máy – <b>không phải nội dung đề gốc</b>, chỉ để luyện kỹ năng) → <b>🔗 Đề gốc</b> để ${R?'đọc':'nghe'} và làm bài Cambridge thật trên ielts-hub.com. Có thể tìm đề gốc trên <a href="${R?link.ypR:link.ypL}" target="_blank" rel="noopener">YouPass</a> (lọc Nguồn: C10–C20).</div>`;
     if(UI.view==='part'){
       const rows = (R ? CAM_R : CAM_L).slice().sort((a,b)=> a.o-b.o).filter(x=> lvOk(x.lv) && okK(key(x.c, x.t)));
       let st = '';
@@ -44675,7 +44675,7 @@ CAM_PACK['14-3'] = {
     const full = p==null, exam = full; // full test = chế độ thi (nghe 1 lần); từng part = luyện tập
     const A = {}, flag = {};
     let cur = secs[0], review = false, submitted = false, left = L ? null : (full ? 60 : 20)*60, timerId = null, reviewLeft = null, pl = null;
-    tickMode = 'exam'; const body = overlay(`✍️ Đề IVY · ${nameOf(k, sk, p)} <small>(${full ? 'Full test · 40 câu' : 'Luyện từng ' + (L?'part':'passage')})</small>`, sk);
+    tickMode = 'exam'; const body = overlay(`✍️ Đề luyện IVY · ${nameOf(k, sk, p)} <small>(${full ? 'Full test · 40 câu' : 'Luyện từng ' + (L?'part':'passage')})</small>`, sk);
     body.classList.add('cx-exam');
     closeGuard = ()=> submitted || !Object.keys(A).length || window.confirm('Em chưa nộp bài. Thoát sẽ mất bài đang làm. Thoát?');
     onClose = ()=>{ clearInterval(timerId); if(pl) pl.stop(); };
@@ -44691,7 +44691,9 @@ CAM_PACK['14-3'] = {
 
     // audio
     let segs = [], segSec = [];
-    if(L){
+    const EXT = secs.some(i=> L ? !all[i].script : !all[i].paras);
+    const extUrl = i=>{ const [c,t] = k.split('-'); return L ? link.lPart(c,t,i+1) : link.rPart(c,t,i+1); };
+    if(L && !EXT){
       secs.forEach(i=>{ const s = partSegs(all[i], i+1, exam); s.forEach(()=> segSec.push(i)); segs = segs.concat(s); });
       pl = player(segs);
       pl.onSeg = (j)=>{ if(segSec[j]!==cur && exam){ cur = segSec[j]; draw(); } const st = document.getElementById('cxAst'); if(st) st.textContent = `Đang phát: Part ${segSec[j]+1}${segs[j].cap ? ' · '+segs[j].cap : ''}`; };
@@ -44699,6 +44701,7 @@ CAM_PACK['14-3'] = {
     }
     function drawAudio(){
       const box = document.getElementById('cxAudio'); if(!box || !L) return;
+      if(EXT){ box.innerHTML = `<div class="cx-aud"><a class="cx-b main" href="${extUrl(cur)}" target="_blank" rel="noopener">🎧 Mở file nghe gốc Part ${cur+1}</a> <small>Nghe bản đầy đủ của đề gốc, rồi trả lời câu hỏi IVY bên dưới.</small></div>`; return; }
       if(!voices().ok){ box.innerHTML = '<div class="cx-warn">Máy này chưa có giọng đọc tiếng Anh. Em mở web bằng Chrome hoặc Edge (máy tính) / Safari (iPhone) để nghe.</div>'; return; }
       if(review){ box.innerHTML = ''; return; }
       if(exam){
@@ -44716,8 +44719,8 @@ CAM_PACK['14-3'] = {
     function draw(){
       const S = all[cur]; COACH_S = S; all_ = all;
       const qs = S.groups.map((g,gi)=> groupHtml(g, gi, A, review, Qmap, S.ex)).join('');
-      const left = L ? `<div class="cx-lpane"><div id="cxAudio"></div><h2>${E(S.title)}</h2>${qs}${review ? `<details class="cx-tr" open><summary>Lời bài nghe (IVY soạn)</summary>${S.script.filter(l=>l[0]!=='P').map(l=>`<p><b>${({W:'Woman',M:'Man',N:'Narrator'})[l[0]]}:</b> ${E(l[1])}</p>`).join('')}</details>` : ''}</div>`
-        : `<div class="cx-split"><div class="cx-pass"><div class="cx-pl">${full ? 'READING PASSAGE '+(cur+1) : 'READING PASSAGE'}</div><h2>${E(S.title)}</h2>${S.paras.map(x=>`<p>${x[0]?`<b class="cx-pa">${x[0]}</b> `:''}${E(x[1])}</p>`).join('')}</div><div class="cx-qs">${qs}</div></div>`;
+      const left = L ? `<div class="cx-lpane"><div id="cxAudio"></div><h2>${E(S.title)}</h2>${qs}${review && S.script ? `<details class="cx-tr" open><summary>Lời bài nghe (IVY soạn)</summary>${S.script.filter(l=>l[0]!=='P').map(l=>`<p><b>${({W:'Woman',M:'Man',N:'Narrator'})[l[0]]}:</b> ${E(l[1])}</p>`).join('')}</details>` : ''}</div>`
+        : `<div class="cx-split"><div class="cx-pass"><div class="cx-pl">${full ? 'READING PASSAGE '+(cur+1) : 'READING PASSAGE'}</div><h2>${E(S.title)}</h2>${S.paras ? S.paras.map(x=>`<p>${x[0]?`<b class="cx-pa">${x[0]}</b> `:''}${E(x[1])}</p>`).join('') : `<p><a class="cx-b main" href="${extUrl(cur)}" target="_blank" rel="noopener">📖 Mở bài đọc gốc</a></p><p class="cx-note">Đọc bài đầy đủ ở tab mới, rồi trả lời câu hỏi IVY ở bên cạnh.</p>`}</div><div class="cx-qs">${qs}</div></div>`;
       body.innerHTML = left + `<div class="cx-foot">${secs.map(i=>{ const qn = Qs.filter(q=>q.sec===i); const done = qn.filter(q=>answered(q.n)).length;
           return `<div class="cx-fs${i===cur?' on':''}"><button class="cx-fsl" data-sec="${i}">${L?'Part':'Passage'} ${i+1} <small>${done}/${qn.length}</small></button>${i===cur ? qn.map(q=>`<button class="cx-fn${answered(q.n)?' ans':''}${flag[q.n]?' flag':''}${review ? (q.ok(A[q.n])?' r-ok':' r-bad') : ''}" data-n="${q.n}">${q.n}</button>`).join('') : ''}</div>`; }).join('')}
         <div class="cx-fr">${review ? '' : `<button class="cx-b" id="cxFlag" title="Đánh dấu câu đang làm để xem lại">🚩 Đánh dấu</button><button class="cx-b main" id="cxSub">Nộp bài</button>`}</div></div>`;
