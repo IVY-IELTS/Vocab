@@ -44874,13 +44874,14 @@ CAM_PACK['14-3'] = {
     shadow:     {label:'Shadowing',        icon:'🎙️'},
     part1:      {label:'Part 1 theo chủ đề', icon:'🎯'},
     final:      {label:'Thi cuối khóa',    icon:'🎓'},
+    wt1:        {label:'Luyện đề Task 1',  icon:'✍️'},
     cam:        {label:'Luyện thêm Cam',   icon:'📘'}
   };
   const SKILL_SECS = {
     listening: ['vocab','prelisten','postlisten','part1','test','cam'],
     reading:   ['vocab','preread','postread','test','cam'],
     speaking:  ['vocab','shadow','test','final'],
-    writing:   ['vocab','test']
+    writing:   ['vocab','test','wt1']
   };
   const SKILL_NAME = {listening:'Listening', reading:'Reading', speaking:'Speaking', writing:'Writing Task 1'};
   NAV_SKILLS.pre = [{id:'listening', label:'Listening', icon:'🎧'}, {id:'reading', label:'Reading', icon:'📖'}, {id:'speaking', label:'Speaking', icon:'🗣️'}, {id:'writing', label:'Writing Task 1', icon:'📊'}];
@@ -44901,6 +44902,7 @@ CAM_PACK['14-3'] = {
     if(sec==='shadow') return units(sk).filter(t=>typeof shAvail==='function' && shAvail(t.id)).length + ' unit';
     if(sec==='part1') return camTopics().length + ' chủ đề';
     if(sec==='final') return 'Part 1·2·3';
+    if(sec==='wt1') return (typeof WT1_BANK!=='undefined' ? WT1_BANK.length : 0)+' đề';
     if(sec==='cam') return typeof camCount==='function' ? camCount(sk) : 'sắp có';
     return 'sắp có';
   }
@@ -44999,6 +45001,7 @@ CAM_PACK['14-3'] = {
       });
       return;
     }
+    if(sec==='wt1'){ grid.classList.remove('rt-hub-grid'); if(typeof wt1RenderInto==='function') wt1RenderInto(grid); return; }
     if(sec==='final'){ grid.classList.remove('rt-hub-grid'); if(typeof spxRenderInto==='function') spxRenderInto(grid); return; }
     if(sec==='part1'){
       grid.classList.remove('rt-hub-grid');
@@ -45414,11 +45417,11 @@ const SC = (function(){
       if(RT.uid===u.uid) return;
       RT.uid = u.uid;
       RT.unsub = CLOUD.db.collection('classes').doc(currentStudent.cls).collection('rw').doc(u.uid).onSnapshot(d=>{
-        const x = d.data() || {}; RT.t = {tmsg: x.tmsg||[], tbonus: x.tbonus||[], rwDone: x.rwDone||{}, spxGrade: x.spxGrade||{}};
+        const x = d.data() || {}; RT.t = {tmsg: x.tmsg||[], tbonus: x.tbonus||[], rwDone: x.rwDone||{}, spxGrade: x.spxGrade||{}, wt1Grade: x.wt1Grade||{}}; try{ window.dispatchEvent(new Event('wt1-upd')); }catch(e){}
         notifyNew(); drawBanner(); if(MODAL) drawModal();
       }, ()=>{});
       if(RT.clsUnsub) RT.clsUnsub();
-      RT.clsUnsub = CLOUD.db.collection('classes').doc(currentStudent.cls).onSnapshot(d=>{ RT.gifts = ((d.data()||{}).rwGifts) || []; drawBanner(); if(MODAL) drawModal(); }, ()=>{});
+      RT.clsUnsub = CLOUD.db.collection('classes').doc(currentStudent.cls).onSnapshot(d=>{ RT.cls = d.data()||{}; RT.gifts = (RT.cls.rwGifts) || []; try{ window.dispatchEvent(new Event('wt1-upd')); }catch(e){} drawBanner(); if(MODAL) drawModal(); }, ()=>{});
     }catch(e){}
   }
   setInterval(attach, 3000);
@@ -45461,7 +45464,7 @@ const SC = (function(){
   function bonus(){ return (RT.t.tbonus||[]).reduce((a,b)=>a+(+b.xu||0),0); }
   function spent(){ const D = RT.t.rwDone||{}; return rwSt().req.filter(r=> !(D[r.id] && D[r.id].st==='no')).reduce((a,r)=>a+(+r.xu||0),0); }
   function balance(e){ return (e||earn()).earned + bonus() - spent(); }
-  window.rwEarn = earn; window.rwT = ()=> RT.t;
+  window.rwEarn = earn; window.rwT = ()=> RT.t; window.rwCls = ()=> RT.cls || {};
   if(typeof progressSummary==='function'){
     const _ps = progressSummary;
     progressSummary = function(){ const s = _ps.apply(this, arguments);
@@ -46635,6 +46638,1023 @@ function wgHtml(G, bad){
     <ul class="wg-list">${G.pat.map(([h,ok])=>`<li class="${ok?'good':'bad'}">${ok?'✅':'⬜'} ${escHtml(h)}</li>`).join('')}
     ${G.pScore<100 ? '<li>Em có thể dùng cấu trúc tương đương, nhưng thử áp dụng mẫu câu gợi ý để luyện cấu trúc mới.</li>' : ''}</ul>`;
 }
+
+/* ===================================================================
+   KHO ĐỀ LUYỆN WRITING TASK 1 · LEVEL PRE
+   Đề lấy từ thư mục đề của cô (Line / Bar / Pie / Table).
+   Dàn ý theo format "Hướng dẫn viết bài": Idea overview → Cách phân body → Cách viết từng câu.
+   Bài mẫu viết theo template sách Writing Task 1 (Unit 3–6).
+   =================================================================== */
+const WT1_BANK = [
+/* ------------------------------ LINE ------------------------------ */
+{ id:'L-lang', group:'Line', type:'line', tpl:'dynamic',
+  name:'Tiếng mẹ đẻ ở Úc (1986–2011)',
+  task:'The graph shows information about the number of people in Australia who use Chinese, Arabic, Italian and Greek as their first language.',
+  chart:{type:'line', title:'First languages in Australia, 1986–2011', fmt:'k', x:['1986','1991','1996','2001','2006','2011'],
+    series:[{n:'Chinese',v:[110000,155000,205000,250000,300000,350000]},{n:'Greek',v:[225000,215000,205000,197000,188000,180000]},{n:'Italian',v:[150000,138000,126000,115000,103000,103000]},{n:'Arabic',v:[50000,70000,90000,110000,130000,150000]}], approx:true},
+  outline:{
+    ov:['Hai ngôn ngữ châu Á tăng, hai ngôn ngữ châu Âu giảm: Chinese và Arabic tăng đều, còn Greek và Italian giảm dần.','Chinese nổi bật: từ vị trí thấp vươn lên cao nhất vào cuối giai đoạn.'],
+    ovWhy:'Bốn đường chia rõ thành 2 nhóm đi ngược chiều, và đường Chinese cắt qua tất cả để lên đỉnh – đây là hai điều người đọc thấy ngay. Overview không cần số liệu.',
+    split:'Chia theo xu hướng (Unit 5 – Method 1): Body 1 tả hai đường giảm (Greek, Italian) vì đây là hai ngôn ngữ dẫn đầu năm 1986; Body 2 tả hai đường tăng (Chinese, Arabic).',
+    b1:{t:'Body 1: Greek và Italian (giảm)', s:[
+      'Câu 1: Nêu điểm xuất phát năm 1986: Greek khoảng 225,000 – con số dẫn đầu (the leading figure), Italian khoảng 150,000.',
+      'Câu 2: Tả xu hướng giảm của Greek đến 2011 (khoảng 180,000) – dùng “after which this figure saw a gradual decline”.',
+      'Câu 3: So sánh Italian (Similar changes … / Meanwhile): giảm xuống khoảng 103,000 năm 2006 rồi giữ nguyên (remained unchanged) đến 2011.']},
+    b2:{t:'Body 2: Chinese và Arabic (tăng)', s:[
+      'Câu 1: Mở đoạn bằng “Regarding the other languages,” – Chinese bắt đầu khoảng 110,000 năm 1986.',
+      'Câu 2: Chinese tăng mạnh liên tục lên 350,000 năm 2011, vượt qua Greek khoảng năm 1996 và trở thành cao nhất.',
+      'Câu 3: “Similarly,” Arabic tăng đều từ 50,000 lên 150,000, tức gấp ba lần (tripled).']}
+  },
+  sample:`The line graph illustrates how many people living in Australia spoke Chinese, Arabic, Italian and Greek as their first language between 1986 and 2011.
+
+Overall, it is clear that while the numbers of Chinese and Arabic speakers witnessed an upward trend, the opposite was true for Italian and Greek. In addition, Chinese had the highest figure at the end of the period.
+
+In 1986, there were about 225,000 Greek speakers, the leading figure among the four mentioned languages, after which this figure saw a gradual decline to around 180,000 in 2011. Similar changes, but to a greater extent, were seen in the figure for Italian, which dropped from 150,000 to about 103,000 in 2006 before remaining unchanged until the final year.
+
+Regarding the other languages, there were only about 110,000 Chinese speakers in 1986. After rising steadily, this figure overtook that of Greek in 1996 and ended at 350,000 in the last year. Similarly, the number of people speaking Arabic grew significantly from 50,000 to 150,000, tripling over the 25-year period.`
+},
+{ id:'L-paper', group:'Line', type:'line', tpl:'dynamic',
+  name:'Sản xuất giấy, bột gỗ, gỗ xẻ ở Anh (1980–2000)',
+  task:'The line graph below shows the production of paper, wood pulp and sawn-wood in the UK from 1980 to 2000.',
+  chart:{type:'line', title:'Production of the forest industry in the UK (million tonnes)', fmt:'', x:['1980','1990','2000'],
+    series:[{n:'Paper & packaging',v:[230,250,350]},{n:'Sawn-wood',v:[200,150,130]},{n:'Wood pulp',v:[170,150,160]}], approx:true},
+  outline:{
+    ov:['Giấy & bao bì tăng, trong khi gỗ xẻ và bột gỗ nhìn chung giảm.','Giấy & bao bì luôn cao nhất trong suốt giai đoạn.'],
+    ovWhy:'Một đường đi lên tách hẳn phía trên, hai đường còn lại đi xuống sát nhau – xu hướng trái ngược và đường cao nhất là hai đặc điểm nổi bật.',
+    split:'Chia theo xu hướng: Body 1 tả paper & packaging (tăng, cao nhất); Body 2 gộp wood pulp và sawn-wood (cùng giảm, mức gần nhau).',
+    b1:{t:'Body 1: Paper & packaging', s:[
+      'Câu 1: Năm 1980 khoảng 230 triệu tấn – con số dẫn đầu trong ba sản phẩm.',
+      'Câu 2: Tăng nhẹ lên 250 triệu tấn năm 1990 (rose slightly).',
+      'Câu 3: Sau đó tăng mạnh thêm 100 triệu tấn, đạt đỉnh 350 triệu tấn năm 2000 (reaching a peak of).']},
+    b2:{t:'Body 2: Wood pulp và sawn-wood', s:[
+      'Câu 1: “Turning to the other products,” năm 1980: wood pulp khoảng 170 và sawn-wood khoảng 200 triệu tấn (respectively).',
+      'Câu 2: Wood pulp giảm xuống 150 năm 1990 rồi tăng lại khoảng 160 năm 2000 (which was followed by an increase).',
+      'Câu 3: “Meanwhile,” sawn-wood giảm dần và kết thúc ở 130 triệu tấn – thấp nhất năm cuối.']}
+  },
+  sample:`The line graph gives information about how much paper and packaging, wood pulp and sawn-wood was produced in the UK from 1980 to 2000.
+
+Overall, it is clear that while the production of paper and packaging witnessed an upward trend, the opposite was true for wood pulp and sawn-wood. In addition, the figure for paper and packaging was highest throughout the given period.
+
+The production of paper and packaging started at around 230 million tonnes in 1980, the leading figure among the three mentioned products. This figure rose slightly to 250 million tonnes in 1990, after which it saw a sharp increase of 100 million tonnes, reaching a peak of 350 million tonnes in 2000.
+
+Turning to the other products, there were about 170 million tonnes and 200 million tonnes of wood pulp and sawn-wood produced respectively in 1980. Ten years later, the amount of wood pulp decreased to 150 million tonnes, which was followed by an increase to about 160 million tonnes in 2000. Meanwhile, the figure for sawn-wood declined gradually and ended at 130 million tonnes in the final year.`
+},
+{ id:'L-scot', group:'Line', type:'line', tpl:'dynamic',
+  name:'Du khách tham quan 4 điểm ở Scotland (1980–2010)',
+  task:'The graph shows the percentage of tourists to Scotland who visited four different types of attractions from 1980 to 2010.',
+  chart:{type:'line', title:'Percentage of tourists to Scotland who visited different attractions', fmt:'%', x:['1980','1985','1990','1995','2000','2005','2010'],
+    series:[{n:'Castle',v:[23,30,40,45,35,34,33]},{n:'Festival',v:[30,28,26,24,22,20,18]},{n:'Aquarium',v:[20,35,28,20,15,12,9]},{n:'Zoo',v:[10,12,9,15,11,15,20]}], approx:true},
+  outline:{
+    ov:['Castle và Zoo tăng trong cả giai đoạn, còn Aquarium và Festival giảm.','Castle là điểm tham quan được yêu thích nhất trong phần lớn giai đoạn.'],
+    ovWhy:'So sánh năm đầu và năm cuối cho thấy 2 nhóm ngược chiều; đường Castle nằm trên cùng gần như suốt thời gian.',
+    split:'Chia theo xu hướng: Body 1 tả Castle và Zoo (tăng); Body 2 tả Aquarium và Festival (giảm).',
+    b1:{t:'Body 1: Castle và Zoo (tăng)', s:[
+      'Câu 1: Castle bắt đầu khoảng 23% năm 1980, tăng mạnh lên đỉnh 45% năm 1995.',
+      'Câu 2: Sau đó giảm xuống khoảng 35% năm 2000 rồi giữ khoảng 33% đến 2010 – vẫn cao nhất.',
+      'Câu 3: “Meanwhile,” Zoo dao động (fluctuated) từ 9% đến 15% đến năm 2005, rồi tăng lên 20% năm 2010.']},
+    b2:{t:'Body 2: Aquarium và Festival (giảm)', s:[
+      'Câu 1: “Regarding the other attractions,” Festival bắt đầu cao nhất với 30% năm 1980, sau đó giảm đều xuống 18%.',
+      'Câu 2: Aquarium tăng vọt lên 35% năm 1985 (đỉnh), trước khi giảm liên tục.',
+      'Câu 3: Kết thúc ở khoảng 9% năm 2010 – thấp nhất trong 4 điểm.']}
+  },
+  sample:`The line graph illustrates the proportion of visitors to Scotland who went to four types of attractions between 1980 and 2010.
+
+Overall, it is clear that while the percentage of tourists visiting the castle and the zoo witnessed an upward trend, the opposite was true for the aquarium and the festival. In addition, the castle was the most popular attraction for most of the period.
+
+The proportion of tourists visiting the castle started at around 23% in 1980, after which it rose sharply to a peak of 45% in 1995. This figure then dropped to about 35% in 2000 and remained at roughly 33% until 2010, still the highest figure. Meanwhile, the percentage of zoo visitors fluctuated between 9% and 15% until 2005, before increasing to 20% in the final year.
+
+Regarding the other attractions, the festival was the most popular choice in 1980, with 30%, but this figure fell steadily to 18% in 2010. In contrast, the aquarium saw a dramatic rise to 35% in 1985. After that, it declined continuously and ended the period at only about 9%, the lowest of the four.`
+},
+/* ------------------------------ BAR ------------------------------ */
+{ id:'B-coffee', group:'Bar', type:'bar', tpl:'dynamic',
+  name:'Sản lượng cà phê 4 nước (1990–2010)',
+  task:'The graph gives information about coffee production in 4 different countries from 1990 to 2010.',
+  chart:{type:'bar', title:'Coffee production (million tonnes)', fmt:'', cats:['1990','1995','2000','2010'],
+    series:[{n:'Brazil',v:[0.7,1.0,1.5,1.9]},{n:'Colombia',v:[0.6,0.5,0.4,0.3]},{n:'Indonesia',v:[0.2,0.2,0.3,0.4]},{n:'Vietnam',v:[0.1,0.1,0.2,0.3]}]},
+  outline:{
+    ov:['Brazil, Indonesia và Vietnam tăng, chỉ Colombia giảm.','Brazil luôn có sản lượng cao nhất.'],
+    ovWhy:'Cột Brazil cao vượt trội và tăng đều; Colombia là nước duy nhất có cột thấp dần.',
+    split:'Chia theo Method 2 (Unit 5): Body 1 tả hai nước có xu hướng đối lập và cao nhất năm đầu (Brazil, Colombia); Body 2 tả hai nước còn lại (Indonesia, Vietnam).',
+    b1:{t:'Body 1: Brazil và Colombia', s:[
+      'Câu 1: Brazil bắt đầu 0.7 triệu tấn năm 1990 – con số dẫn đầu, sau đó tăng mạnh lên 1.9 triệu tấn năm 2010.',
+      'Câu 2: “Conversely,” Colombia bắt đầu 0.6 triệu tấn rồi giảm dần.',
+      'Câu 3: Colombia kết thúc ở 0.3 triệu tấn năm 2010 – chỉ bằng một nửa ban đầu (halved).']},
+    b2:{t:'Body 2: Indonesia và Vietnam', s:[
+      'Câu 1: “Regarding the other countries,” Indonesia 0.2 triệu tấn năm 1990, giữ nguyên đến 1995.',
+      'Câu 2: Sau đó tăng lên 0.4 triệu tấn năm 2010 (doubled).',
+      'Câu 3: “Similarly,” Vietnam giữ 0.1 đến 1995 rồi tăng lên 0.3 triệu tấn, bằng Colombia năm cuối.']}
+  },
+  sample:`The bar chart illustrates how much coffee was produced in Brazil, Colombia, Indonesia and Vietnam between 1990 and 2010.
+
+Overall, it is clear that while coffee production in Brazil, Indonesia and Vietnam witnessed an upward trend, the opposite was true for Colombia. In addition, the figure for Brazil was always highest over the given period.
+
+The amount of coffee produced in Brazil started at 0.7 million tonnes in 1990, the leading figure among the four mentioned countries, after which it saw a significant increase to 1.9 million tonnes in 2010. Conversely, the figure for Colombia began at 0.6 million tonnes, followed by a gradual decline to only 0.3 million tonnes in the final year.
+
+Regarding the other countries, there were 0.2 million tonnes of coffee produced in Indonesia in 1990. After remaining unchanged until 1995, this figure rose slightly and ended at 0.4 million tonnes in 2010. Similarly, coffee production in Vietnam remained at 0.1 million tonnes until 1995 before growing to 0.3 million tonnes, the same as that of Colombia in the last year.`
+},
+/* ------------------------------ PIE ------------------------------ */
+{ id:'P-transport', group:'Pie', type:'pie', tpl:'pie',
+  name:'Phương tiện đến trường đại học (2004 & 2009)',
+  task:'The charts show the main methods of transport of people travelling to one university in 2004 and 2009.',
+  chart:{type:'pie', title:'Methods of transport to one university (%)', pies:[
+    {t:'2004', s:[['Car',51],['Bus',33],['Bicycle',9],['Walking',4],['Train',3]]},
+    {t:'2009', s:[['Bus',46],['Car',28],['Bicycle',16],['Walking',6],['Train',4]]}]},
+  outline:{
+    ov:['Ô tô giảm mạnh, trong khi xe buýt, xe đạp, đi bộ và tàu đều tăng.','Ô tô phổ biến nhất năm 2004 nhưng xe buýt thay thế vị trí đó năm 2009; tàu luôn ít nhất.'],
+    ovWhy:'Miếng to nhất đổi chỗ giữa hai năm (car → bus) – đây là thay đổi dễ thấy nhất. Car là phương tiện duy nhất giảm.',
+    split:'Chia theo thời gian (Unit 6): Body 1 tả năm 2004 từ cao xuống thấp; Body 2 tả thay đổi đến 2009 (nhóm giảm trước, nhóm tăng sau).',
+    b1:{t:'Body 1: Năm 2004', s:[
+      'Câu 1: Car chiếm 51% – hơn một nửa, con số dẫn đầu; theo sau là Bus với 33% (which was followed by).',
+      'Câu 2: “At the same time,” Bicycle, Walking và Train lần lượt chỉ 9%, 4% và 3% (respectively).']},
+    b2:{t:'Body 2: Thay đổi đến 2009', s:[
+      'Câu 1: “Five years later,” Car giảm mạnh xuống 28%.',
+      'Câu 2: “In contrast,” Bus tăng lên 46%, trở thành phương tiện phổ biến nhất (becoming the most popular).',
+      'Câu 3: “Similarly,” Bicycle tăng gần gấp đôi lên 16%; Walking và Train tăng nhẹ lên 6% và 4%.']}
+  },
+  sample:`The pie charts illustrate the proportion of people who used different means of transport to travel to one university in 2004 and 2009.
+
+Overall, it is clear that while the percentage of people travelling by car witnessed a downward trend, the opposite was true for the other methods. In addition, the car was the most popular means of transport in 2004, whereas the bus took this position in 2009.
+
+In 2004, cars accounted for 51% of all journeys, the leading figure among the five mentioned methods, which was followed by buses with 33%. At the same time, the percentages of people cycling, walking and taking the train were only 9%, 4% and 3% respectively.
+
+Five years later, the figure for cars dropped significantly to 28%. In contrast, the proportion of people travelling by bus increased to 46%, becoming the most popular choice. Similarly, cycling witnessed a considerable rise to 16%, almost double its figure in 2004. Meanwhile, walking and the train rose slightly to 6% and 4%, the latter remaining the least common method.`
+},
+{ id:'P-tv', group:'Pie', type:'pie', tpl:'pie',
+  name:'Thiết bị xem TV của người 18–25 ở Canada (2009 & 2019)',
+  task:'The pie charts below show the devices people in the 18 to 25 age group use to watch television in Canada in two different years.',
+  chart:{type:'pie', title:'Devices used to watch TV, ages 18–25, Canada (%)', pies:[
+    {t:'2009', s:[['Conventional TV',34],['Laptop',20],['Desktop computer',18],['Mobile phone',15],['Flat-screen TV',8],['Tablet',5]]},
+    {t:'2019', s:[['Flat-screen TV',27],['Mobile phone',26],['Tablet',19],['Laptop',12],['Desktop computer',12],['Conventional TV',4]]}]},
+  outline:{
+    ov:['TV truyền thống, laptop và máy tính bàn giảm; TV màn hình phẳng, điện thoại và máy tính bảng tăng.','TV truyền thống phổ biến nhất năm 2009 nhưng ít nhất năm 2019; TV màn hình phẳng dẫn đầu năm 2019.'],
+    ovWhy:'Miếng lớn nhất năm 2009 lại thành miếng nhỏ nhất năm 2019 – thay đổi rất nổi bật. Các thiết bị chia rõ 2 nhóm tăng / giảm.',
+    split:'Chia theo xu hướng (Unit 5, đáp án Ex 2.1): Body 1 – nhóm giảm (Conventional TV, Laptop, Desktop); Body 2 – nhóm tăng (Flat-screen TV, Mobile phone, Tablet).',
+    b1:{t:'Body 1: Nhóm giảm', s:[
+      'Câu 1: Năm 2009, Conventional TV chiếm 34% – con số dẫn đầu; 10 năm sau giảm mạnh xuống chỉ 4%.',
+      'Câu 2: “Similarly,” Laptop giảm từ 20% xuống 12% và Desktop từ 18% xuống 12%.']},
+    b2:{t:'Body 2: Nhóm tăng', s:[
+      'Câu 1: “In contrast,” Flat-screen TV tăng từ 8% lên 27%, trở thành thiết bị phổ biến nhất.',
+      'Câu 2: Mobile phone tăng từ 15% lên 26%.',
+      'Câu 3: Tablet tăng gần gấp bốn, từ 5% lên 19%.']}
+  },
+  sample:`The pie charts compare the proportion of people aged 18 to 25 in Canada who used different devices to watch television in 2009 and 2019.
+
+Overall, it is clear that while the percentages of conventional TVs, laptops and desktop computers witnessed a downward trend, the opposite was true for flat-screen TVs, mobile phones and tablets. In addition, conventional TVs were the most popular device in 2009 but the least popular in 2019.
+
+In 2009, conventional TVs accounted for 34% of the total, the leading figure among the six mentioned devices. Ten years later, this figure fell dramatically to only 4%. Similarly, the proportion of young people using laptops dropped from 20% to 12%, while that of desktop computers decreased from 18% to 12%.
+
+In contrast, flat-screen TVs witnessed a significant rise from 8% to 27%, becoming the most common way to watch television in 2019. The figure for mobile phones also increased considerably, from 15% to 26%. Meanwhile, the percentage of people using tablets rose from just 5% to 19%, almost four times higher than in 2009.`
+},
+{ id:'P-nz', group:'Pie', type:'pie', tpl:'pie',
+  name:'Doanh số online các ngành bán lẻ ở New Zealand (2003 & 2013)',
+  task:'The pie charts below show the online shopping sales for retail sectors in New Zealand in 2003 and 2013.',
+  chart:{type:'pie', title:'Online sales for retail sectors in New Zealand (%)', pies:[
+    {t:'2003', s:[['Travel',36],['Clothes',24],['Film / music',21],['Books',19]]},
+    {t:'2013', s:[['Film / music',33],['Travel',29],['Books',22],['Clothes',16]]}]},
+  outline:{
+    ov:['Travel và Clothes giảm, còn Film/music và Books tăng.','Travel dẫn đầu năm 2003, nhưng Film/music chiếm phần lớn nhất năm 2013.'],
+    ovWhy:'Miếng lớn nhất đổi từ travel sang film/music; 4 ngành chia đều 2 nhóm tăng – giảm.',
+    split:'Chia theo thời gian (Unit 6): Body 1 tả 2003 từ cao đến thấp; Body 2 tả xu hướng đến 2013.',
+    b1:{t:'Body 1: Năm 2003', s:[
+      'Câu 1: Travel dẫn đầu với hơn một phần ba (36%); Clothes đứng thứ hai với gần một phần tư (24%).',
+      'Câu 2: “At the same time,” Film/music chiếm hơn một phần năm (21%) và Books thấp nhất với 19%.']},
+    b2:{t:'Body 2: Xu hướng đến 2013', s:[
+      'Câu 1: “Ten years later,” Travel giảm 7 điểm phần trăm xuống 29%.',
+      'Câu 2: “Similarly,” Clothes giảm 8 điểm xuống 16% – thấp nhất năm 2013.',
+      'Câu 3: “Conversely,” Books tăng nhẹ lên 22%, còn Film/music tăng mạnh nhất lên 33%, chiếm phần lớn nhất.']}
+  },
+  sample:`The pie charts illustrate the proportion of online sales for four retail sectors in New Zealand in 2003 and 2013.
+
+Overall, it is clear that while the shares of travel and clothes witnessed a downward trend, the opposite was true for film and music and books. In addition, travel was the leading sector in 2003, whereas film and music accounted for the biggest share in 2013.
+
+In 2003, travel made up 36% of online sales, the leading figure among the four mentioned sectors, which was followed by clothes with nearly a quarter (24%). At the same time, the percentages of film and music and books were 21% and 19% respectively.
+
+Ten years later, the figure for travel dropped by 7% to 29%. Similarly, the share of clothes declined to 16%, the lowest figure in 2013. Conversely, books increased slightly to 22%, while online sales of film and music witnessed the most significant rise to 33%, becoming the largest sector.`
+},
+/* ------------------------------ TABLE ------------------------------ */
+{ id:'T-college', group:'Table', type:'table', tpl:'dynamic',
+  name:'Sinh viên đăng ký các ngành ở trường cao đẳng (2005–2015)',
+  task:'The table below shows the number of students enrolled in different subjects in a college for the year 2005, 2010 and 2015.',
+  chart:{type:'table', title:'Number of students enrolled in each subject', head:['Subject','2005','2010','2015'],
+    rows:[['Engineering','720','870','972'],['IT','712','845','940'],['Art','900','910','905'],['Law','652','620','730'],['Fashion','804','789','770'],['Health','928','870','708']]},
+  outline:{
+    ov:['Engineering, IT, Law và Art tăng, trong khi Fashion và Health giảm.','Engineering tăng mạnh nhất và dẫn đầu năm 2015; Health có sự sụt giảm lớn nhất.'],
+    ovWhy:'Nhìn cột đầu và cột cuối: 4 ngành tăng, 2 ngành giảm. Hai thay đổi lớn nhất (Engineering +252, Health −220) là đặc điểm nổi bật.',
+    split:'Chia theo xu hướng (Unit 5, Ex 2.2): Body 1 – 4 ngành tăng (Engineering, IT, Law, Art); Body 2 – 2 ngành giảm (Health, Fashion).',
+    b1:{t:'Body 1: Các ngành tăng', s:[
+      'Câu 1: Engineering bắt đầu với 720 sinh viên năm 2005, tăng mạnh lên 972 năm 2015 – cao nhất năm cuối.',
+      'Câu 2: “Similarly,” IT tăng đáng kể từ 712 lên 940.',
+      'Câu 3: Law tăng vừa phải khoảng 80 sinh viên (sau khi giảm nhẹ năm 2010); Art gần như ổn định khoảng 900.']},
+    b2:{t:'Body 2: Các ngành giảm', s:[
+      'Câu 1: “Regarding the other subjects,” Health dẫn đầu năm 2005 với 928 sinh viên.',
+      'Câu 2: Health giảm mạnh xuống 708 năm 2015.',
+      'Câu 3: “Meanwhile,” Fashion giảm nhẹ từ 804 xuống 770.']}
+  },
+  sample:`The table illustrates how many students enrolled in six different subjects at a college in 2005, 2010 and 2015.
+
+Overall, it is clear that while the numbers of students taking Engineering, IT, Law and Art witnessed an upward trend, the opposite was true for Health and Fashion. In addition, Engineering saw the most significant growth and became the most popular subject in 2015.
+
+The number of Engineering students started at 720 in 2005, after which it rose sharply to 972 in 2015, the highest figure in the final year. Similar changes were seen in the figure for IT, which grew considerably from 712 to 940. Meanwhile, Law dropped slightly to 620 in 2010 before increasing to 730 in 2015, while the number of Art students remained relatively stable at around 900.
+
+Regarding the other subjects, there were 928 Health students in 2005, the leading figure among the six mentioned subjects. However, this figure fell dramatically to 708 in 2015. Similarly, the number of students studying Fashion declined gradually from 804 to 770 over the same period.`
+},
+{ id:'T-kiwi', group:'Table', type:'table', tpl:'dynamic',
+  name:'Giá trị xuất khẩu kiwi của New Zealand (2010–2012)',
+  task:'The table below gives information about the value of exports of kiwi fruit from New Zealand to five countries between 2010 and 2012.',
+  chart:{type:'table', title:'Value (NZ$) of exports of kiwi fruit from New Zealand, 2010–2012', head:['Country','2010','2011','2012'],
+    rows:[['Japan','271,100,000','287,400,000','325,300,000'],['China','74,900,000','84,800,000','94,000,000'],['Mexico','6,000,000','2,400,000','3,300,000'],['Russia','968,000','1,585,000','2,404,000'],['Saudi Arabia','290,000','106,000','82,000']]},
+  outline:{
+    ov:['Xuất khẩu sang Japan, China và Russia tăng, sang Mexico và Saudi Arabia giảm.','Japan luôn là thị trường lớn nhất, vượt xa các nước khác; Saudi Arabia nhỏ nhất.'],
+    ovWhy:'Số liệu của Japan lớn gấp nhiều lần các nước còn lại; ba nước tăng, hai nước giảm.',
+    split:'Chia theo xu hướng: Body 1 – các thị trường tăng (Japan, China, Russia); Body 2 – các thị trường giảm (Mexico, Saudi Arabia).',
+    b1:{t:'Body 1: Japan, China, Russia (tăng)', s:[
+      'Câu 1: Japan bắt đầu NZ$271.1 million năm 2010 – con số dẫn đầu, tăng đều lên NZ$325.3 million năm 2012.',
+      'Câu 2: “Similarly,” China tăng từ NZ$74.9 million lên NZ$94 million.',
+      'Câu 3: Russia nhỏ nhưng tăng mạnh, gấp khoảng 2.5 lần: từ NZ$968,000 lên NZ$2.4 million.']},
+    b2:{t:'Body 2: Mexico, Saudi Arabia (giảm)', s:[
+      'Câu 1: “In contrast,” Mexico giảm mạnh từ NZ$6 million xuống NZ$2.4 million năm 2011, rồi tăng nhẹ lên NZ$3.3 million.',
+      'Câu 2: Saudi Arabia giảm liên tục từ NZ$290,000 xuống chỉ NZ$82,000 – thấp nhất.']}
+  },
+  sample:`The table illustrates the value of kiwi fruit exported from New Zealand to five countries between 2010 and 2012.
+
+Overall, it is clear that while the value of exports to Japan, China and Russia witnessed an upward trend, the opposite was true for Mexico and Saudi Arabia. In addition, Japan was by far the biggest market throughout the given period.
+
+The value of exports to Japan started at NZ$271.1 million in 2010, the leading figure among the five mentioned countries, after which it increased steadily to NZ$325.3 million in 2012. Similar changes, but to a lesser extent, were seen in the figure for China, which grew from NZ$74.9 million to NZ$94 million. Meanwhile, exports to Russia were much smaller but rose dramatically from NZ$968,000 to around NZ$2.4 million.
+
+In contrast, the value of kiwi fruit sold to Mexico fell sharply from NZ$6 million to NZ$2.4 million in 2011, before rising slightly to NZ$3.3 million in the final year. Similarly, exports to Saudi Arabia declined continuously from NZ$290,000 to only NZ$82,000, the lowest figure in the table.`
+},
+{ id:'T-arts', group:'Table', type:'table', tpl:'dynamic',
+  name:'Lý do người lớn ở Anh đi xem nghệ thuật (20 năm)',
+  task:'The table below shows the results of a 20-year study into why adults in the UK attend arts events.',
+  chart:{type:'table', title:'Reasons for attending the arts – UK adults (%)', head:['Reason','20 years ago','10 years ago','Today'],
+    rows:[['Desire to see specific performer/artist','58','55','56'],['Accompanying children','9','15','24'],['Special occasion/celebration','27','20','9'],['Work/business','6','10','11']]},
+  outline:{
+    ov:['Lý do đi cùng con và vì công việc tăng, còn dịp đặc biệt giảm; mong muốn xem nghệ sĩ gần như không đổi.','Xem nghệ sĩ yêu thích luôn là lý do phổ biến nhất, chiếm hơn một nửa.'],
+    ovWhy:'Một hàng luôn rất cao (khoảng 55–58%), các hàng khác thay đổi theo hai hướng ngược nhau.',
+    split:'Chia theo Method 2: Body 1 – lý do cao nhất (performer, ổn định) và lý do giảm (special occasion); Body 2 – hai lý do tăng (children, work).',
+    b1:{t:'Body 1: Performer và Special occasion', s:[
+      'Câu 1: 20 năm trước, 58% người lớn đi xem để thấy nghệ sĩ yêu thích – con số dẫn đầu; con số này giữ ổn định khoảng 55–56%.',
+      'Câu 2: “Conversely,” special occasion giảm mạnh từ 27% xuống chỉ 9% ngày nay.']},
+    b2:{t:'Body 2: Children và Work', s:[
+      'Câu 1: “Regarding the other reasons,” accompanying children tăng từ 9% lên 15% rồi 24% – gần gấp ba.',
+      'Câu 2: “Similarly,” work/business tăng từ 6% lên 10% và 11%.']}
+  },
+  sample:`The table illustrates the proportion of adults in the UK who attended arts events for four different reasons over a 20-year period.
+
+Overall, it is clear that while the percentages of people going to arts events to accompany children or for work witnessed an upward trend, the opposite was true for special occasions. In addition, the desire to see a specific performer was always the most common reason.
+
+Twenty years ago, 58% of adults attended arts events to see a specific performer or artist, the leading figure among the four mentioned reasons. This figure remained relatively stable over the period, at 55% ten years ago and 56% today. Conversely, the proportion of people attending for a special occasion or celebration fell dramatically from 27% to only 9%.
+
+Regarding the other reasons, the percentage of adults accompanying children rose from 9% to 15% ten years ago and then to 24% today, almost three times the original figure. Similarly, the figure for work or business increased from 6% to 10%, before rising slightly to 11% today.`
+}
+];
+/* Template theo sách (Unit 3–6) – học sinh luôn xem được */
+const WT1_TPL = {
+  dynamic:{t:'Template biểu đồ có thời gian (Line · Bar · Table) – Unit 5', rows:[
+    ['Intro','The line/bar chart(s) / table + give(s) information about / illustrate(s) + how many … (the number of) / how much … (the amount of) / the proportion of … + between (year) and (year) / from (year) to (year).'],
+    ['Overview','Overall, it is clear that while the number/amount/percentage of … witnessed an upward/downward trend, the opposite was true for … . In addition, the figure for … was highest / lowest over the given period.'],
+    ['Body 1','The number/amount/proportion of … started at …, the leading figure among the [số] mentioned …, after which it/this figure saw … before V-ing … · Nếu ngược: Conversely, the figure for … + V-trend, followed by + N-trend. · Nếu giống: Similar changes, but to a greater/lesser extent, were seen in the figure for …, which grew/dropped from … in (year) to … in (year).'],
+    ['Body 2','Regarding the other … , there were … (data) in (year). After V-ing, this figure rose/fell by … and ended at … in the last year. · Similarly / In contrast / Meanwhile, the figure for … + V-trend …, before V-ing … (ending the period at …).']]},
+  pie:{t:'Template 2 hình tròn / bảng có 2 năm – Unit 6', rows:[
+    ['Intro','The chart(s)/table + give(s) information about / illustrate(s) + the proportion of … + in (year) and (year).'],
+    ['Overview','Overall, it is clear that while the percentage of … witnessed an upward trend, the opposite was true for … . In addition, … was highest / lowest …'],
+    ['Body 1 (năm đầu)','In (year), there were + data … (A), the leading figure among the … mentioned categories, which was followed by B with + data. At the same time, the percentages of C and D were … and … respectively.'],
+    ['Body 2 (xu hướng)','… years later, the figure for … increased/decreased to …, becoming/remaining the biggest + N. Similarly, S witnessed an increase/decrease to … Meanwhile, that of … rose/fell … In contrast, …']]},
+  vocab:{t:'Từ vựng & cấu trúc mô tả xu hướng – Unit 3, 4', rows:[
+    ['Tăng / giảm','increase = rise = grow · decrease = drop = fall = decline · fluctuate (between X and Y) · remain stable/unchanged at · level off at · peak at / reach a peak of / hit the highest (lowest) point of'],
+    ['Mức độ','slight(ly) = minimal(ly) = marginal(ly) · moderate(ly) · dramatic(ally) = significant(ly) = considerable(ly) = substantial(ly)'],
+    ['Tốc độ','slow(ly) · steady (steadily) = gradual(ly) · quick(ly) = rapid(ly) = sharp(ly) = steep(ly)'],
+    ['Giới từ','increase (from …) to + data · increase by + data · an increase of + data · remain stable at · fluctuate between … and …'],
+    ['1 câu 1 xu hướng','There was a/an + adj + N + in + N · N + witnessed/experienced/saw + a/an + adj + increase/decrease'],
+    ['2 xu hướng','S + V before V-ing · After V-ing, S + V · S + V, which was followed by + N · S + V, then, S + V'],
+    ['Pie','account for / take up / make up / comprise + X% · the highest/lowest + among the mentioned …, with + data'],
+    ['So sánh','A had x%, higher than that of B with y% · A had x%, 40% higher than that of B · A had a higher proportion of … than B, with x and y in turn']]}
+};
+
+/* Kho đề Task 1 – phần 2: các đề lấy từ ảnh cô gửi (12/2026) */
+WT1_BANK.push(
+/* ------------------------------ BAR ------------------------------ */
+{ id:'B-india', group:'Bar', type:'bar', tpl:'dynamic',
+  name:'Đóng góp các ngành vào GDP Ấn Độ (1960–2000)',
+  task:'The bar chart below shows the sector contributions to India’s gross domestic product from 1960 to 2000.',
+  chart:{type:'bar', title:'Contribution as % of India’s GDP', fmt:'%', cats:['1960','1970','1980','1990','2000'],
+    series:[{n:'Agriculture',v:[63,54,46,31,14]},{n:'Industry',v:[16,21,25,25,25]},{n:'Services',v:[17,24,28,45,63]}], approx:true},
+  outline:{
+    ov:['Agriculture giảm mạnh, trong khi Services và Industry tăng.','Agriculture đóng góp nhiều nhất năm 1960 nhưng Services thay thế vị trí này năm 2000.'],
+    ovWhy:'Hai cột cao nhất đổi chỗ cho nhau giữa năm đầu và năm cuối (63% ↔ 63%) – đây là đặc điểm nổi bật nhất.',
+    split:'Chia theo xu hướng: Body 1 – Agriculture (giảm) so với Services (tăng, đối lập); Body 2 – Industry (tăng rồi giữ nguyên).',
+    b1:{t:'Body 1: Agriculture và Services', s:[
+      'Câu 1: Agriculture chiếm 63% GDP năm 1960 – con số dẫn đầu (the leading figure among the three mentioned sectors).',
+      'Câu 2: Sau đó giảm liên tục, chỉ còn 14% năm 2000 – thấp nhất.',
+      'Câu 3: “Conversely,” Services tăng từ 17% lên 45% năm 1990 và 63% năm 2000, vượt Agriculture từ 1990.']},
+    b2:{t:'Body 2: Industry', s:[
+      'Câu 1: “Regarding the remaining sector,” Industry chỉ 16% năm 1960.',
+      'Câu 2: Tăng lên 25% năm 1980 rồi giữ nguyên (remained unchanged) đến 2000.',
+      'Câu 3: So sánh: năm 2000 Industry cao hơn Agriculture (25% so với 14%).']}
+  },
+  sample:`The bar chart illustrates the proportion of India’s GDP contributed by agriculture, industry and services between 1960 and 2000.
+
+Overall, it is clear that while the contribution of agriculture witnessed a downward trend, the opposite was true for services and industry. In addition, agriculture made up the largest share in 1960, whereas services took this position in 2000.
+
+In 1960, agriculture accounted for 63% of India’s GDP, the leading figure among the three mentioned sectors. After that, this figure decreased steadily and reached only 14% in 2000, the lowest figure in the final year. Conversely, the share of services started at just 17%, followed by a significant rise to 45% in 1990, overtaking that of agriculture. By 2000, services made up 63% of the economy.
+
+Regarding the remaining sector, industry contributed 16% of GDP in 1960. This figure rose gradually to 25% in 1980 and then remained unchanged until the end of the period. As a result, industry was more important than agriculture in 2000, with 25% and 14% respectively.`
+},
+{ id:'B-cars', group:'Bar', type:'bar', tpl:'dynamic',
+  name:'Hộ gia đình có ô tô ở một nước châu Âu (1971–2001)',
+  task:'The bar chart below shows changes in the percentage of households with cars in one European country between 1971 and 2001.',
+  chart:{type:'bar', title:'Households with cars (%)', fmt:'%', cats:['1971','1981','1991','2001'],
+    series:[{n:'No car',v:[47,42,30,28]},{n:'1 car',v:[35,31,47,43]},{n:'2 or more cars',v:[16,28,21,28]}], approx:true},
+  outline:{
+    ov:['Tỉ lệ hộ không có ô tô giảm, còn hộ có 1 xe và từ 2 xe trở lên tăng.','Hộ không có ô tô chiếm nhiều nhất năm 1971, nhưng hộ có 1 xe phổ biến nhất từ năm 1991.'],
+    ovWhy:'Cột cao nhất đổi từ “No car” sang “1 car” – thay đổi dễ thấy nhất; “No car” là nhóm duy nhất giảm.',
+    split:'Chia theo xu hướng: Body 1 – No car (giảm, cao nhất năm đầu); Body 2 – 1 car và 2+ cars (tăng, có dao động).',
+    b1:{t:'Body 1: No car', s:[
+      'Câu 1: Năm 1971, 47% hộ không có ô tô – con số dẫn đầu.',
+      'Câu 2: Giảm nhẹ xuống 42% năm 1981, rồi giảm mạnh xuống 30% năm 1991.',
+      'Câu 3: Kết thúc ở 28% năm 2001, bằng với nhóm 2+ cars.']},
+    b2:{t:'Body 2: 1 car và 2+ cars', s:[
+      'Câu 1: “Regarding households with cars,” 1 car bắt đầu 35%, giảm nhẹ còn 31% năm 1981.',
+      'Câu 2: Sau đó tăng vọt lên đỉnh 47% năm 1991, rồi giảm nhẹ xuống 43% – vẫn cao nhất.',
+      'Câu 3: “Meanwhile,” 2+ cars dao động: 16% → 28% → 21% → 28% năm 2001.']}
+  },
+  sample:`The bar chart illustrates how the proportion of households with no car, one car and two or more cars in a European country changed between 1971 and 2001.
+
+Overall, it is clear that while the percentage of households without a car witnessed a downward trend, the opposite was true for those with one car and two or more cars. In addition, households without a car were the most common type in 1971, whereas one-car households were the most common from 1991.
+
+In 1971, 47% of households did not have a car, the leading figure among the three mentioned groups. This figure fell slightly to 42% in 1981 before dropping sharply to 30% in 1991. By 2001, it had reached 28%, the same as that of households with two or more cars.
+
+Regarding households with cars, the proportion of one-car households started at 35% and decreased slightly to 31% in 1981. After that, it rose dramatically to a peak of 47% in 1991, which was followed by a small decline to 43% in the final year. Meanwhile, the figure for two or more cars fluctuated, rising from 16% to 28% in 1981, falling to 21% in 1991 and returning to 28% in 2001.`
+},
+{ id:'B-jobs', group:'Bar', type:'bar', tpl:'pie',
+  name:'Số người làm 5 loại công việc ở Úc (2001 & 2008)',
+  task:'The chart below gives the number of people employed in five types of work in a certain region in Australia in 2001 and 2008.',
+  chart:{type:'bar', title:'Number of people employed in five types of work', fmt:'k', cats:['Sales','Accounting','Computing','Nursing','Farming'],
+    series:[{n:'2001',v:[155000,61000,52000,52000,22000]},{n:'2008',v:[167000,58000,65000,58000,19000]}], approx:true},
+  outline:{
+    ov:['Sales, Computing và Nursing tăng, còn Accounting và Farming giảm nhẹ.','Sales luôn có số người làm nhiều nhất, vượt xa các ngành khác; Farming luôn thấp nhất.'],
+    ovWhy:'Cột Sales cao gấp khoảng 3 lần các ngành còn lại ở cả hai năm – đây là đặc điểm nổi bật; có 3 ngành tăng và 2 ngành giảm.',
+    split:'Chia theo thời gian (Unit 6): Body 1 – năm 2001, từ cao xuống thấp; Body 2 – thay đổi đến 2008 (nhóm tăng trước, nhóm giảm sau).',
+    b1:{t:'Body 1: Năm 2001', s:[
+      'Câu 1: Sales khoảng 155,000 người – con số dẫn đầu; theo sau là Accounting khoảng 61,000 (which was followed by).',
+      'Câu 2: “At the same time,” Computing và Nursing cùng khoảng 52,000; Farming thấp nhất với khoảng 22,000.']},
+    b2:{t:'Body 2: Thay đổi đến 2008', s:[
+      'Câu 1: “Seven years later,” Sales tăng lên khoảng 167,000, vẫn cao nhất (remaining the highest).',
+      'Câu 2: “Similarly,” Computing tăng mạnh lên khoảng 65,000, vượt Accounting; Nursing tăng nhẹ lên 58,000.',
+      'Câu 3: “In contrast,” Accounting giảm nhẹ còn 58,000 và Farming còn khoảng 19,000.']}
+  },
+  sample:`The bar chart compares the number of people working in five types of jobs in a region of Australia in 2001 and 2008.
+
+Overall, it is clear that while the numbers of people working in sales, computing and nursing witnessed an upward trend, the opposite was true for accounting and farming. In addition, sales was by far the largest field of employment in both years, whereas farming was the smallest.
+
+In 2001, there were about 155,000 people working in sales, the leading figure among the five mentioned types of work, which was followed by accounting with around 61,000 workers. At the same time, computing and nursing each employed about 52,000 people, while farming had only 22,000.
+
+Seven years later, the figure for sales increased to approximately 167,000, remaining the highest. Similarly, the number of computing workers rose considerably to 65,000, overtaking that of accounting, and nursing grew slightly to 58,000. In contrast, accounting saw a small decline to 58,000, and the number of farmers fell to about 19,000, the lowest figure in 2008.`
+},
+{ id:'B-music', group:'Bar', type:'bar', tpl:'dynamic',
+  name:'Học sinh học 4 loại nhạc cụ (2005–2015)',
+  task:'The bar chart shows the percentage of school children learning to play four different musical instruments (violin, guitar, piano, drums) in 2005, 2010 and 2015.',
+  chart:{type:'bar', title:'School children learning musical instruments (%)', fmt:'%', cats:['2005','2010','2015'],
+    series:[{n:'Guitar',v:[11,20,27]},{n:'Piano',v:[10,17,25]},{n:'Drums',v:[6,6,8]},{n:'Violin',v:[8,8,7]}], approx:true},
+  outline:{
+    ov:['Guitar và Piano tăng mạnh, Drums tăng nhẹ, còn Violin giảm nhẹ.','Guitar luôn là nhạc cụ được học nhiều nhất.'],
+    ovWhy:'Hai cột Guitar và Piano tăng vọt và tách xa hai nhạc cụ còn lại; Guitar luôn cao nhất ở cả ba năm.',
+    split:'Chia theo mức độ thay đổi: Body 1 – Guitar và Piano (tăng mạnh, cao nhất); Body 2 – Drums và Violin (gần như ổn định, thấp).',
+    b1:{t:'Body 1: Guitar và Piano', s:[
+      'Câu 1: Năm 2005, 11% học sinh học guitar – con số dẫn đầu; con số này tăng lên 20% năm 2010 và khoảng 27% năm 2015.',
+      'Câu 2: “Similar changes were seen in” Piano: từ 10% lên 17% rồi 25%.']},
+    b2:{t:'Body 2: Drums và Violin', s:[
+      'Câu 1: “Regarding the other instruments,” Violin 8% năm 2005, giữ nguyên năm 2010 rồi giảm nhẹ còn 7%.',
+      'Câu 2: “Meanwhile,” Drums giữ 6% đến 2010 rồi tăng nhẹ lên 8%, vượt Violin năm 2015.']}
+  },
+  sample:`The bar chart illustrates the proportion of school children who learnt to play the guitar, the piano, the drums and the violin in 2005, 2010 and 2015.
+
+Overall, it is clear that while the percentages of children learning the guitar, the piano and the drums witnessed an upward trend, the opposite was true for the violin. In addition, the guitar was the most popular instrument in all three years.
+
+In 2005, 11% of school children learnt to play the guitar, the leading figure among the four mentioned instruments. This figure rose significantly to 20% in 2010 and then to about 27% in 2015. Similar changes, but to a slightly lesser extent, were seen in the figure for the piano, which grew from 10% to 17% and finally to 25%.
+
+Regarding the other instruments, the percentage of children learning the violin was 8% in 2005. After remaining unchanged in 2010, it fell slightly to 7% in the final year. Meanwhile, the figure for the drums stayed at 6% until 2010 before increasing to 8% in 2015, higher than that of the violin.`
+},
+{ id:'B-renew', group:'Bar', type:'bar', tpl:'dynamic',
+  name:'Tỉ lệ năng lượng tái tạo ở 4 nước (1997–2010)',
+  task:'The chart shows the proportion of renewable energy in total energy supply in 4 countries from 1997 to 2010.',
+  chart:{type:'bar', title:'Renewable energy in total energy supply (%)', fmt:'%', cats:['Australia','Sweden','Iceland','Turkey'],
+    series:[{n:'1997',v:[8.5,5.7,45,37.5]},{n:'2000',v:[6.8,6.8,59.5,40.3]},{n:'2010',v:[4.7,8.7,69.5,32.7]}], approx:true},
+  outline:{
+    ov:['Tỉ lệ năng lượng tái tạo ở Iceland và Sweden tăng, ở Australia và Turkey giảm.','Iceland luôn có tỉ lệ cao nhất, vượt xa các nước khác.'],
+    ovWhy:'Cột Iceland cao gần 70% vào năm 2010, gấp nhiều lần các nước khác; 2 nước tăng, 2 nước giảm.',
+    split:'Chia theo xu hướng: Body 1 – Iceland và Sweden (tăng); Body 2 – Turkey và Australia (giảm).',
+    b1:{t:'Body 1: Iceland và Sweden (tăng)', s:[
+      'Câu 1: Iceland bắt đầu với 45% năm 1997 – con số dẫn đầu.',
+      'Câu 2: Tăng mạnh lên khoảng 60% năm 2000 và gần 70% năm 2010.',
+      'Câu 3: “Similar changes, but to a much lesser extent,” Sweden tăng từ khoảng 6% lên gần 9%.']},
+    b2:{t:'Body 2: Turkey và Australia (giảm)', s:[
+      'Câu 1: “Regarding the other countries,” Turkey 37.5% năm 1997, tăng nhẹ lên khoảng 40% năm 2000.',
+      'Câu 2: Sau đó giảm xuống khoảng 33% năm 2010.',
+      'Câu 3: “Meanwhile,” Australia giảm đều từ 8.5% xuống chỉ khoảng 5% – thấp nhất năm cuối.']}
+  },
+  sample:`The bar chart illustrates the proportion of total energy supply that came from renewable sources in Australia, Sweden, Iceland and Turkey in 1997, 2000 and 2010.
+
+Overall, it is clear that while the percentages of renewable energy in Iceland and Sweden witnessed an upward trend, the opposite was true for Turkey and Australia. In addition, Iceland had by far the highest figure throughout the given period.
+
+In 1997, renewable energy made up 45% of Iceland’s energy supply, the leading figure among the four mentioned countries. This figure rose sharply to about 60% in 2000 and then to nearly 70% in 2010. Similar changes, but to a much lesser extent, were seen in the figure for Sweden, which grew from about 6% to almost 9% over the same period.
+
+Regarding the other countries, Turkey’s proportion of renewable energy was 37.5% in 1997. After increasing slightly to around 40% in 2000, this figure fell to about 33% in the final year. Meanwhile, the share of renewable energy in Australia declined steadily from 8.5% to only about 5%, the lowest figure in 2010.`
+},
+{ id:'B-vehicles', group:'Bar', type:'bar', tpl:'pie',
+  name:'Phương tiện giao thông đã đăng ký ở một nước châu Âu (1996 & 2006)',
+  task:'The chart below shows the numbers of registered road vehicles in use in a European country in 1996 and 2006.',
+  chart:{type:'bar', title:'Registered vehicles (millions)', fmt:'', cats:['Other types','Lorries','Buses','Motorcycles','Private cars'],
+    series:[{n:'1996',v:[1.2,0.5,0.1,1.0,19]},{n:'2006',v:[1.9,0.4,0.1,0.6,24]}]},
+  outline:{
+    ov:['Xe ô tô cá nhân và các loại xe khác tăng, xe tải và xe máy giảm, xe buýt không đổi.','Ô tô cá nhân chiếm áp đảo, nhiều hơn tất cả các loại xe khác cộng lại.'],
+    ovWhy:'Cột Private cars (19–24 triệu) cao vượt trội so với các cột chỉ khoảng 0.1–1.9 triệu.',
+    split:'Chia theo độ lớn (Unit 5 – Method 2): Body 1 – Private cars (cao nhất, tăng); Body 2 – các loại xe nhỏ, nhóm tăng / giảm / không đổi.',
+    b1:{t:'Body 1: Private cars', s:[
+      'Câu 1: Năm 1996 có 19 triệu ô tô cá nhân – con số dẫn đầu.',
+      'Câu 2: 10 năm sau tăng thêm 5 triệu, lên 24 triệu.']},
+    b2:{t:'Body 2: Các loại xe còn lại', s:[
+      'Câu 1: “Regarding the other vehicles,” Other types tăng từ 1.2 lên 1.9 triệu.',
+      'Câu 2: “In contrast,” Motorcycles giảm từ 1.0 xuống 0.6 triệu, Lorries giảm nhẹ từ 0.5 xuống 0.4 triệu.',
+      'Câu 3: Buses giữ nguyên ở 0.1 triệu – thấp nhất.']}
+  },
+  sample:`The bar chart compares the number of registered road vehicles of five types in a European country in 1996 and 2006.
+
+Overall, it is clear that while the numbers of private cars and other types of vehicles witnessed an upward trend, the opposite was true for motorcycles and lorries. In addition, private cars were by far the most common type of vehicle in both years.
+
+In 1996, there were 19 million private cars, the leading figure among the five mentioned types of vehicles. Ten years later, this figure rose by 5 million to 24 million, which was much higher than the total of all the other vehicles combined.
+
+Regarding the other vehicles, the number of other types increased from 1.2 million to 1.9 million. In contrast, the figure for motorcycles dropped from 1.0 million to 0.6 million, while that of lorries fell slightly from 0.5 million to 0.4 million. Meanwhile, the number of buses remained unchanged at 0.1 million, the lowest figure in both years.`
+},
+/* ------------------------------ PIE ------------------------------ */
+{ id:'P-unireasons', group:'Pie', type:'pie', tpl:'pie',
+  name:'Lý do sinh viên chọn một trường đại học ở Anh (1987 & 2007)',
+  task:'The pie charts below show the main reasons why students chose to study at a particular UK university in 1987 and 2007.',
+  chart:{type:'pie', title:'Reasons for choosing a UK university (%)', pies:[
+    {t:'1987', s:[['Suitable degree courses',35],['Quality of resources',21],['Good sports & social activities',19],['Quality of teaching',15],['Close to parental home',10]]},
+    {t:'2007', s:[['Suitable degree courses',37],['Close to parental home',22],['Quality of resources',17],['Quality of teaching',8],['Good sports & social activities',6]]}]},
+  outline:{
+    ov:['Lý do “gần nhà bố mẹ” và “khóa học phù hợp” tăng, các lý do còn lại giảm.','Khóa học phù hợp luôn là lý do phổ biến nhất.'],
+    ovWhy:'Miếng cam (suitable degree courses) luôn lớn nhất; “close to parental home” tăng gấp đôi – thay đổi nổi bật nhất.',
+    split:'Chia theo thời gian (Unit 6): Body 1 – năm 1987 từ cao đến thấp; Body 2 – thay đổi đến 2007 (nhóm tăng, nhóm giảm).',
+    b1:{t:'Body 1: Năm 1987', s:[
+      'Câu 1: Suitable degree courses 35% – con số dẫn đầu; theo sau là Quality of resources 21%.',
+      'Câu 2: “At the same time,” Sports & social 19%, Quality of teaching 15% và Close to parental home 10% (respectively).']},
+    b2:{t:'Body 2: Thay đổi đến 2007', s:[
+      'Câu 1: “Twenty years later,” Close to parental home tăng hơn gấp đôi lên 22%, trở thành lý do thứ hai.',
+      'Câu 2: Suitable degree courses tăng nhẹ lên 37%, vẫn cao nhất.',
+      'Câu 3: “In contrast,” Sports & social giảm mạnh còn 6%; Quality of teaching còn 8%; Quality of resources còn 17%.']}
+  },
+  sample:`The pie charts illustrate the main reasons why students decided to study at a particular university in the UK in 1987 and 2007.
+
+Overall, it is clear that while the percentages of students choosing the university because of suitable courses or its location near their parents’ home witnessed an upward trend, the opposite was true for the other reasons. In addition, suitable degree courses were the most common reason in both years.
+
+In 1987, suitable degree courses accounted for 35% of the reasons, the leading figure among the five mentioned categories, which was followed by the quality of resources with 21%. At the same time, the percentages of good sports and social activities, the quality of teaching and being close to the parental home were 19%, 15% and 10% respectively.
+
+Twenty years later, the figure for being close to the parental home more than doubled to 22%, becoming the second most common reason. Similarly, suitable degree courses increased slightly to 37%, remaining the biggest category. In contrast, good sports and social activities saw a dramatic decline to only 6%, while the quality of teaching and the quality of resources fell to 8% and 17% respectively.`
+},
+{ id:'P-library', group:'Pie', type:'pie', tpl:'pie',
+  name:'Lý do đến thư viện công cộng ở Anh (1991 & 2000)',
+  task:'The charts below give information about the main reasons people visited public libraries in Britain in 1991 and 2000.',
+  chart:{type:'pie', title:'Reasons for visiting public libraries in Britain (%) – 290 million visits each year', pies:[
+    {t:'1991', s:[['Borrow/return books',65],['Read newspapers/magazines',15],['Obtain information',10],['Study',10],['Borrow/return videos',0]]},
+    {t:'2000', s:[['Borrow/return books',55],['Obtain information',20],['Borrow/return videos',18],['Read newspapers/magazines',5],['Study',2]]}]},
+  outline:{
+    ov:['Tổng số lượt đến thư viện không đổi (290 triệu). Mượn/trả sách, đọc báo và học tập giảm; tìm thông tin và mượn video tăng.','Mượn/trả sách luôn là lý do chính, chiếm hơn một nửa.'],
+    ovWhy:'Miếng cam (books) luôn lớn nhất; video là lý do mới xuất hiện năm 2000 – hai điểm dễ thấy nhất. Nhớ nhắc tổng 290 triệu lượt không đổi.',
+    split:'Chia theo xu hướng: Body 1 – các lý do giảm (books, newspapers, study); Body 2 – các lý do tăng (information, videos).',
+    b1:{t:'Body 1: Các lý do giảm', s:[
+      'Câu 1: Năm 1991, mượn/trả sách chiếm 65% trong 290 triệu lượt – con số dẫn đầu; năm 2000 giảm còn 55%.',
+      'Câu 2: “Similarly,” đọc báo/tạp chí giảm từ 15% còn 5%, học tập giảm từ 10% còn chỉ 2%.']},
+    b2:{t:'Body 2: Các lý do tăng', s:[
+      'Câu 1: “In contrast,” tìm thông tin tăng gấp đôi, từ 10% lên 20%.',
+      'Câu 2: Mượn/trả video – lý do không có năm 1991 – chiếm 18% năm 2000.']}
+  },
+  sample:`The pie charts illustrate the main purposes of visits to public libraries in Britain in 1991 and 2000.
+
+Overall, it is clear that while the total number of visits remained unchanged, the proportions of people borrowing books, reading newspapers and studying witnessed a downward trend, and the opposite was true for obtaining information and borrowing videos. In addition, borrowing or returning books was always the main reason for visiting.
+
+In 1991, there were 290 million library visits, and borrowing or returning books accounted for 65% of them, the leading figure among the mentioned reasons. In 2000, this figure decreased to 55%, although the total number of visits stayed the same. Similarly, the percentage of people reading newspapers or magazines fell from 15% to 5%, while that of studying dropped from 10% to only 2%.
+
+In contrast, the proportion of visits to obtain information doubled from 10% to 20%. Meanwhile, borrowing or returning videos, which was not a reason for visiting in 1991, made up 18% of all visits in 2000, becoming the third most common purpose.`
+},
+{ id:'P-canada', group:'Pie', type:'pie', tpl:'pie',
+  name:'Doanh số online các ngành bán lẻ ở Canada (2005 & 2010)',
+  task:'The two pie charts below show the online shopping sales for retail sectors in Canada in 2005 and 2010.',
+  chart:{type:'pie', title:'Online sales for retail sectors in Canada (%)', pies:[
+    {t:'2005', s:[['Electronics & appliances',35],['Home furnishings',25],['Food & beverage',22],['Video games',18]]},
+    {t:'2010', s:[['Food & beverage',32],['Electronics & appliances',30],['Video games',23],['Home furnishings',15]]}]},
+  outline:{
+    ov:['Food & beverage và Video games tăng, Electronics và Home furnishings giảm.','Electronics dẫn đầu năm 2005, nhưng Food & beverage chiếm phần lớn nhất năm 2010.'],
+    ovWhy:'Miếng lớn nhất đổi chỗ (electronics → food); 4 ngành chia đều 2 nhóm tăng – giảm.',
+    split:'Chia theo thời gian (Unit 6): Body 1 – năm 2005 từ cao đến thấp; Body 2 – xu hướng đến 2010.',
+    b1:{t:'Body 1: Năm 2005', s:[
+      'Câu 1: Electronics & appliances 35% – dẫn đầu; theo sau là Home furnishings với một phần tư (25%).',
+      'Câu 2: “At the same time,” Food & beverage 22% và Video games 18% (respectively).']},
+    b2:{t:'Body 2: Xu hướng đến 2010', s:[
+      'Câu 1: “Five years later,” Food & beverage tăng 10 điểm lên 32%, trở thành lớn nhất.',
+      'Câu 2: “Similarly,” Video games tăng lên 23%.',
+      'Câu 3: “In contrast,” Electronics giảm nhẹ còn 30%, Home furnishings giảm mạnh còn 15% – thấp nhất.']}
+  },
+  sample:`The pie charts compare the proportion of online sales for four retail sectors in Canada in 2005 and 2010.
+
+Overall, it is clear that while the shares of food and beverage and video games witnessed an upward trend, the opposite was true for electronics and appliances and home furnishings. In addition, electronics and appliances was the leading sector in 2005, whereas food and beverage took this position in 2010.
+
+In 2005, electronics and appliances made up 35% of online sales, the leading figure among the four mentioned sectors, which was followed by home furnishings with a quarter (25%). At the same time, the percentages of food and beverage and video games were 22% and 18% respectively.
+
+Five years later, the figure for food and beverage increased by 10% to 32%, becoming the largest sector. Similarly, the share of video games rose to 23%. In contrast, electronics and appliances fell slightly to 30%, while home furnishings saw a significant decline to 15%, the lowest figure in 2010.`
+},
+/* ------------------------------ TABLE ------------------------------ */
+{ id:'T-cocoa', group:'Table', type:'table', tpl:'dynamic',
+  name:'Sản lượng hạt ca cao ở 6 khu vực (1992–1998)',
+  task:'The table shows the production of cocoa beans in six regions from 1992 to 1998.',
+  chart:{type:'table', title:'Cocoa bean production (tonnes)', head:['Region','1992','1994','1996','1998'],
+    rows:[['North and Central America','46,000','25,000','39,000','46,000'],['Caribbean','29,000','43,000','59,000','68,000'],['South America','179,000','134,000','157,000','164,000'],['Africa','1,761,000','1,440,000','1,971,000','1,843,000'],['Asia','96,000','86,000','93,000','95,000'],['Oceania','41,000','34,000','39,000','31,000']]},
+  outline:{
+    ov:['Africa và Caribbean tăng, South America và Oceania giảm; North & Central America và Asia gần như không đổi.','Africa luôn sản xuất nhiều nhất, vượt xa tất cả các khu vực khác.'],
+    ovWhy:'Số liệu của Africa tính bằng triệu tấn, các khu vực khác chỉ vài chục đến vài trăm nghìn – đặc điểm rõ nhất. Bảng có 6 hàng nên gom theo xu hướng.',
+    split:'Chia theo xu hướng: Body 1 – Africa và Caribbean (tăng); Body 2 – South America, Oceania (giảm) và hai khu vực ổn định.',
+    b1:{t:'Body 1: Africa và Caribbean (tăng)', s:[
+      'Câu 1: Africa sản xuất 1,761,000 tấn năm 1992 – con số dẫn đầu; giảm còn 1,440,000 năm 1994.',
+      'Câu 2: Sau đó tăng mạnh lên đỉnh 1,971,000 năm 1996, rồi giảm nhẹ còn 1,843,000 năm 1998.',
+      'Câu 3: “Similarly,” Caribbean tăng liên tục từ 29,000 lên 68,000 – hơn gấp đôi.']},
+    b2:{t:'Body 2: Các khu vực còn lại', s:[
+      'Câu 1: “Regarding the other regions,” South America giảm từ 179,000 xuống 134,000 năm 1994, rồi hồi phục lên 164,000.',
+      'Câu 2: Oceania giảm từ 41,000 xuống 31,000 – thấp nhất năm 1998.',
+      'Câu 3: “Meanwhile,” Asia (khoảng 95,000) và North & Central America (46,000) kết thúc bằng mức ban đầu sau khi giảm năm 1994.']}
+  },
+  sample:`The table illustrates how many tonnes of cocoa beans were produced in six regions of the world between 1992 and 1998.
+
+Overall, it is clear that while cocoa production in Africa and the Caribbean witnessed an upward trend, the opposite was true for South America and Oceania. In addition, Africa was by far the largest producer throughout the given period.
+
+Africa produced 1,761,000 tonnes of cocoa beans in 1992, the leading figure among the six mentioned regions. This figure fell to 1,440,000 tonnes in 1994 before rising sharply to a peak of 1,971,000 tonnes in 1996, and it ended at 1,843,000 tonnes in 1998. Similarly, production in the Caribbean grew steadily from 29,000 tonnes to 68,000 tonnes, more than doubling over the period.
+
+Regarding the other regions, South America produced 179,000 tonnes in 1992. After dropping to 134,000 tonnes in 1994, this figure recovered to 164,000 tonnes in the final year. Oceania also saw a decline from 41,000 tonnes to 31,000 tonnes, the lowest figure in 1998. Meanwhile, production in Asia and North and Central America fell in 1994 but returned to around 95,000 tonnes and 46,000 tonnes respectively.`
+},
+{ id:'T-waste', group:'Table', type:'table', tpl:'dynamic',
+  name:'Lượng rác thải của 6 nước (1980–2000)',
+  task:'The table below shows the amount of waste production (in millions of tonnes) in six different countries over a twenty-year period.',
+  chart:{type:'table', title:'Waste production (millions of tonnes) – * figure not available', head:['Country','1980','1990','2000'],
+    rows:[['Ireland','0.6','*','5'],['Japan','28','32','53'],['Korea','*','31','19'],['Poland','4','5','6.6'],['Portugal','2','3','5'],['US','131','151','192']]},
+  outline:{
+    ov:['Hầu hết các nước tăng lượng rác thải; chỉ Korea giảm.','US luôn thải nhiều rác nhất, vượt xa các nước khác.'],
+    ovWhy:'Số liệu của US lớn hơn nhiều lần các nước khác; Korea là ngoại lệ duy nhất giảm. Lưu ý dấu * (không có số liệu) – không được đoán số.',
+    split:'Chia theo độ lớn: Body 1 – các nước thải nhiều (US, Japan, Korea); Body 2 – các nước thải ít (Poland, Portugal, Ireland).',
+    b1:{t:'Body 1: US, Japan, Korea', s:[
+      'Câu 1: US thải 131 triệu tấn năm 1980 – con số dẫn đầu; tăng đều lên 192 triệu tấn năm 2000.',
+      'Câu 2: “Similarly,” Japan tăng từ 28 lên 32 triệu tấn, rồi tăng mạnh lên 53 triệu tấn.',
+      'Câu 3: “In contrast,” Korea (không có số liệu 1980) giảm từ 31 triệu tấn năm 1990 xuống 19 triệu tấn năm 2000.']},
+    b2:{t:'Body 2: Poland, Portugal, Ireland', s:[
+      'Câu 1: “Regarding the other countries,” Poland tăng nhẹ từ 4 lên 6.6 triệu tấn.',
+      'Câu 2: Portugal tăng từ 2 lên 5 triệu tấn.',
+      'Câu 3: Ireland tăng mạnh nhất về tỉ lệ: từ 0.6 lên 5 triệu tấn (không có số liệu 1990).']}
+  },
+  sample:`The table illustrates how much waste was produced in six countries in 1980, 1990 and 2000.
+
+Overall, it is clear that while the amount of waste produced in most countries witnessed an upward trend, the opposite was true for Korea. In addition, the US was by far the largest producer of waste over the given period.
+
+The US produced 131 million tonnes of waste in 1980, the leading figure among the six mentioned countries, after which this figure rose steadily to 151 million tonnes in 1990 and 192 million tonnes in 2000. Similar changes, but to a lesser extent, were seen in the figure for Japan, which grew from 28 million tonnes to 32 million tonnes before increasing sharply to 53 million tonnes. In contrast, Korea produced 31 million tonnes in 1990, but this figure fell to 19 million tonnes in the final year.
+
+Regarding the other countries, the amount of waste in Poland rose slightly from 4 million tonnes to 6.6 million tonnes. Similarly, Portugal saw an increase from 2 million tonnes to 5 million tonnes. Meanwhile, Ireland witnessed the most dramatic growth, from only 0.6 million tonnes in 1980 to 5 million tonnes in 2000.`
+}
+);
+
+/* ===================================================================
+   LUYỆN ĐỀ WRITING TASK 1 · LEVEL PRE
+   Viết bài trên web → chấm 4 tiêu chí IELTS (ước tính, không cần AI)
+   → gạch chân lỗi (TA · CC · LR · GR) + gợi ý sửa → gợi ý nâng cấp → bài mẫu.
+   Dàn ý & bài mẫu: chỉ hiện khi cô mở cho lớp (Trang giáo viên).
+   =================================================================== */
+(function(){
+const W = {view:null, tab:'write', filter:'all', t0:null, timer:null};
+const st = ()=> state.wt1 || (state.wt1 = {});
+if(typeof PERSIST_KEYS!=='undefined' && !PERSIST_KEYS.includes('wt1')) PERSIST_KEYS.push('wt1');
+const esc = s=> escHtml(String(s==null?'':s));
+const P = id=> WT1_BANK.find(x=>x.id===id);
+const opened = id=>{ const o = ((window.rwCls && rwCls()) || {}).wt1Open || {}; return o[id] || {}; };
+const tGrade = id=> (((window.rwT && rwT()) || {}).wt1Grade || {})[id];
+const CRIT = {TA:'Task Achievement', CC:'Coherence & Cohesion', LR:'Lexical Resource', GR:'Grammatical Range & Accuracy'};
+const CVN = {TA:'Nhiệm vụ', CC:'Mạch lạc và liên kết', LR:'Từ vựng', GR:'Ngữ pháp'};
+
+/* ---------------- dữ liệu số từ biểu đồ ---------------- */
+function numOf(p){
+  if(p._num) return p._num;
+  const c = p.chart, out = {x:[], cats:{}};
+  const num = s=> { const m = String(s).replace(/,/g,'').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; };
+  if(c.type==='line'){ out.x = c.x.slice(); c.series.forEach(s=> out.cats[s.n] = s.v.slice()); }
+  else if(c.type==='bar'){ out.x = c.cats.slice(); c.series.forEach(s=> out.cats[s.n] = s.v.slice()); }
+  else if(c.type==='pie'){ out.x = c.pies.map(q=>q.t); c.pies.forEach((q,i)=> q.s.forEach(([n,v])=>{ (out.cats[n] = out.cats[n] || Array(c.pies.length).fill(null))[i] = v; })); }
+  else { out.x = c.head.slice(1); c.rows.forEach(r=> out.cats[r[0]] = r.slice(1).map(num)); }
+  return p._num = out;
+}
+function catKeys(name){
+  const n = name.toLowerCase().replace(/\(.*?\)/g,'').trim();
+  const k = [n]; const first = n.split(/[\s/&-]+/)[0]; if(first.length>3) k.push(first);
+  if(/conventional tv/.test(n)) k.push('conventional'); if(/flat-screen/.test(n)) k.push('flat'); if(/mobile/.test(n)) k.push('mobile','phone');
+  if(/desktop/.test(n)) k.push('desktop'); if(/film/.test(n)) k.push('film','music'); if(/paper/.test(n)) k.push('paper','packaging');
+  if(/sawn/.test(n)) k.push('sawn'); if(/wood pulp/.test(n)) k.push('pulp'); if(/saudi/.test(n)) k.push('saudi');
+  if(/performer/.test(n)) k.push('performer','artist'); if(/children/.test(n)) k.push('child'); if(/special/.test(n)) k.push('occasion','celebration'); if(/work/.test(n)) k.push('business');
+  const nw = n.replace(/\b1\b/g,'one').replace(/\b2\b/g,'two'); if(nw!==n) k.push(nw, nw.replace(/ /,'-'));
+  if(/^no car/.test(n)) k.push('without a car','without cars','no car');
+  return [...new Set(k)];
+}
+function trendOf(v){ const a = v.filter(x=>x!=null); if(a.length<2) return 'na'; const d = a[a.length-1]-a[0], r = Math.abs(d)/Math.max(1e-9, Math.abs(a[0])); return r<0.05 ? 'stable' : d>0 ? 'up' : 'down'; }
+
+/* ---------------- tiện ích văn bản ---------------- */
+function sentences(text){
+  const out = []; const re = /(?:[^.!?\n]|[.](?=\d))+[.!?]*/g; let m;
+  while((m = re.exec(text))){ const s = m[0]; if(s.trim()) out.push({s, i:m.index}); }
+  return out;
+}
+function paras(text){ return text.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean); }
+function wordsOf(text){ return (text.match(/[A-Za-z][A-Za-z'’-]*|\d[\d,.]*%?/g)||[]); }
+
+/* ---------------- chấm ---------------- */
+const LINKERS = ['overall','in addition','additionally','moreover','furthermore','while','whereas','in contrast','by contrast','conversely','similarly','likewise','meanwhile',
+  'regarding','turning to','as for','with regard to','after that','afterwards','then','followed by','which was followed by','before','after','at the same time','respectively','however','as a result','by the end of','finally','in the first year','in the final year'];
+const REFS = /\b(this figure|that of|those of|the former|the latter|this number|the figure for|the figures for|which)\b/gi;
+const COMPLEX = [/\bwhich\b/i,/\bwhile\b/i,/\bwhereas\b/i,/\bbefore \w+ing\b/i,/\bafter \w+ing\b/i,/\bfollowed by\b/i,/\brespectively\b/i,/\b(higher|lower|more|less|larger|smaller) than\b/i,/\bthe (highest|lowest|largest|smallest|most|least)\b/i,/,\s*\w+ing\b/i,/\bwho\b|\bthat\b/i];
+const OPINION = /\b(i think|i believe|in my opinion|i feel|we should|should be|it is (good|bad)|because people)\b/i;
+const UNCOUNT = /\bthe number of (money|water|electricity|energy|coffee|tea|paper|oil|food|meat|rice|salt|sugar|waste|wood|pulp|production|spending|expenditure)\b/i;
+const COUNTPL = /\bthe amount of (people|students|tourists|visitors|cars|vehicles|houses|households|users|workers|children|adults|books|countries|speakers)\b/i;
+const VERB_FIX = {rise:'rose',rises:'rose',increase:'increased',increases:'increased',grow:'grew',grows:'grew',fall:'fell',falls:'fell',decrease:'decreased',decreases:'decreased',
+  decline:'declined',declines:'declined',drop:'dropped',drops:'dropped',remain:'remained',remains:'remained',reach:'reached',reaches:'reached',peak:'peaked',peaks:'peaked',
+  fluctuate:'fluctuated',fluctuates:'fluctuated',stand:'stood',stands:'stood',account:'accounted',accounts:'accounted',make:'made',makes:'made',see:'saw',sees:'saw',witness:'witnessed',witnesses:'witnessed',
+  experience:'experienced',experiences:'experienced',is:'was',are:'were',has:'had',have:'had',go:'went',goes:'went',start:'started',starts:'started',end:'ended',ends:'ended'};
+
+function wt1Grade(text, p){
+  const E = [], glob = (crit, type, msg, fix)=> E.push({s:-1, e:-1, crit, type, msg, fix:fix||''}), add = (s, e, crit, type, msg, fix)=>{ if(s<0||e<=s) return; if(E.some(x=> x.s<e && s<x.e && x.crit===crit)) return; E.push({s, e, crit, type, msg, fix:fix||''}); };
+  const T = text, low = T.toLowerCase(), N = numOf(p), cats = Object.keys(N.cats);
+  const W_ = wordsOf(T).length, PR = paras(T), SS = sentences(T);
+  const firstYr = N.x[0], lastYr = N.x[N.x.length-1], yearish = /^\d{4}$/.test(firstYr);
+  const findAll = (re, cb)=>{ const r = new RegExp(re.source, re.flags.includes('g')?re.flags:re.flags+'g'); let m; while((m = r.exec(T))){ cb(m); if(m[0]==='') r.lastIndex++; } };
+
+  /* ---- xác định đoạn ---- */
+  const pIdx = []; { let pos = 0; PR.forEach(pp=>{ const i = T.indexOf(pp, pos); pIdx.push({t:pp, i}); pos = i + pp.length; }); }
+  const intro = pIdx[0], ovP = pIdx.find(x=> /^(overall|in general|generally|it is clear|it is evident|in summary|to sum up|as can be seen)/i.test(x.t)) || null;
+  const hasOv = !!ovP;
+
+  /* ===== TA ===== */
+  const taNotes = {good:[], bad:[]};
+  if(W_ < 150) glob('TA', 'length', `Bài có ${W_} từ – Task 1 cần ít nhất 150 từ.`, 'Viết thêm số liệu so sánh trong Body 1 và Body 2.');
+  if(intro){
+    const iLow = intro.t.toLowerCase();
+    const bel = iLow.indexOf('below'); if(bel>=0) add(intro.i+bel, intro.i+bel+5, 'TA', 'intro', 'Mở bài không dùng “below” (theo checklist Unit 1).', 'Bỏ “below”.');
+    const tw = (p.task.toLowerCase().match(/[a-z]+/g)||[]), iw = (iLow.match(/[a-z]+/g)||[]);
+    const grams = a=>{ const g = new Set(); for(let k=0;k+3<a.length;k++) g.add(a.slice(k,k+4).join(' ')); return g; };
+    const gt = grams(tw), gi = grams(iw); let same = 0; gi.forEach(g=>{ if(gt.has(g)) same++; });
+    if(gi.size && same/gi.size > 0.6) add(intro.i, intro.i+intro.t.length, 'TA', 'copy', 'Mở bài gần như chép lại đề bài.', 'Paraphrase: shows → illustrates / gives information about; the number of → how many; the percentage → the proportion; from X to Y → between X and Y.');
+    else taNotes.good.push('mở bài có paraphrase lại đề');
+    if(/\b(illustrated|showed|depicted|gave information)\b/i.test(intro.t)){ const m = intro.t.match(/\b(illustrated|showed|depicted|gave)\b/i); add(intro.i+m.index, intro.i+m.index+m[0].length, 'GR', 'tense', 'Mở bài mô tả biểu đồ dùng thì hiện tại đơn.', m[0].toLowerCase()==='illustrated'?'illustrates':m[0].toLowerCase()==='showed'?'shows':m[0].toLowerCase()==='depicted'?'depicts':'gives'); }
+  }
+  if(!hasOv) glob('TA', 'overview', 'Chưa có đoạn Overview (tổng quan) – lỗi nặng nhất của Task 1, khiến TA không vượt quá band 5.', 'Viết đoạn 2 bắt đầu bằng “Overall, it is clear that …”: nêu xu hướng chính + đặc điểm nổi bật, không có số liệu.');
+  else {
+    taNotes.good.push('có đoạn Overview');
+    const m = ovP.t.match(/\d[\d,.]*\d\s?%?|\d\s?%?/); if(m && !/^(1[89]|20)\d\d$/.test(m[0].trim())) add(ovP.i+m.index, ovP.i+m.index+m[0].length, 'TA', 'overview', 'Overview không nêu số liệu cụ thể – chỉ nêu xu hướng và đặc điểm nổi bật.', 'Bỏ số liệu khỏi Overview, chuyển xuống Body.');
+    if(!/\b(trend|increase|decrease|rise|fall|grew|growth|decline|upward|downward|opposite|rose|fell|dropped|changed|stable)\w*/i.test(ovP.t) && p.tpl!=='static') taNotes.bad.push('Overview chưa nêu xu hướng chính (tăng/giảm)');
+    if(!/\b(highest|lowest|largest|smallest|most|least|biggest|leading|dominant|majority)\b/i.test(ovP.t)) taNotes.bad.push('Overview chưa nêu đặc điểm nổi bật (cao nhất / thấp nhất)');
+    else taNotes.good.push('overview nêu được đặc điểm nổi bật');
+    if(pIdx.indexOf(ovP) > 1) taNotes.bad.push('Overview nên đặt ngay sau mở bài (đoạn 2)');
+  }
+  const conc = low.search(/\b(in conclusion|to conclude)\b/); if(conc>=0) add(conc, conc+13, 'TA', 'structure', 'Task 1 không cần kết bài; tổng quan đặt ở đoạn Overview sau mở bài.', 'Đổi thành đoạn Overview bắt đầu bằng “Overall, …”.');
+  findAll(OPINION, m=> add(m.index, m.index+m[0].length, 'TA', 'opinion', 'Task 1 chỉ mô tả số liệu, không nêu ý kiến hay giải thích nguyên nhân.', 'Bỏ câu này.'));
+  // độ bao phủ
+  const mentioned = cats.filter(c=> catKeys(c).some(k=> low.includes(k)));
+  const cover = mentioned.length/Math.max(1,cats.length);
+  if(cover < 0.75) taNotes.bad.push(`chưa nhắc đến: ${cats.filter(c=>!mentioned.includes(c)).join(', ')}`); else taNotes.good.push('nhắc đến đủ các đối tượng');
+  if(yearish && N.x.length>1){ if(!low.includes(String(firstYr).toLowerCase()) || !low.includes(String(lastYr).toLowerCase())) taNotes.bad.push(`chưa nêu số liệu năm đầu (${firstYr}) và năm cuối (${lastYr})`); else taNotes.good.push('có số liệu năm đầu và năm cuối'); }
+  // độ chính xác số liệu
+  let dataBad = 0, dataOk = 0;
+  SS.forEach(({s, i})=>{
+    const sl = s.toLowerCase(); const inS = cats.filter(c=> catKeys(c).some(k=> sl.includes(k)));
+    if(inS.length!==1) return;
+    const vals = N.cats[inS[0]].filter(v=>v!=null), pool = new Set();
+    vals.forEach(a=>{ pool.add(a); vals.forEach(b=>{ pool.add(Math.abs(a-b)); }); });
+    const re = /(\d[\d,]*(?:\.\d+)?)\s*(%|percent|million|thousand|billion|tonnes|tons)?/gi; let m;
+    while((m = re.exec(s))){
+      const raw = m[1].replace(/,/g,''); let v = +raw; if(/^\d{4}$/.test(raw) && v>1900 && v<2100 && !m[2]) continue;
+      const unit = (m[2]||'').toLowerCase(); if(unit==='million') v *= 1e6; if(unit==='thousand') v *= 1e3; if(unit==='billion') v *= 1e9;
+      const pre = s.slice(Math.max(0,m.index-12), m.index).toLowerCase(); if(/\b(by|of)\s*$/.test(pre) && !/\bof\s*$/.test(pre)) { if([...pool].some(x=> Math.abs(x-v) <= Math.max(2, Math.abs(x)*0.15))) { dataOk++; continue; } }
+      if(/^\s*-?\s*(year|years|times|decade)/i.test(s.slice(m.index+m[0].length))) continue;
+      const near = [...pool].concat([...pool].map(x=>x*1e6), [...pool].map(x=>x/1e6)).some(x=> Math.abs(x-v) <= Math.max(unit==='%'||/%/.test(m[0])?2:0.6, Math.abs(x)*0.12));
+      const anyNear = !near && Object.values(N.cats).some(vs=> vs.some(x=> x!=null && [x, x*1e6, x/1e6].some(y=> Math.abs(y-v) <= Math.max(0.6, Math.abs(y)*0.12))));
+      if(near || anyNear) dataOk++;
+      else { dataBad++; const show = vals.map(x=> x>=1e6 ? (x/1e6)+' million' : x.toLocaleString('en-US')).join(' / ');
+        add(i+m.index, i+m.index+m[0].length, 'TA', 'data', `Số liệu chưa khớp biểu đồ cho ${inS[0]} (biểu đồ: ${show}).`, 'Kiểm tra lại số liệu trên biểu đồ.'); }
+    }
+  });
+  if(dataOk>=4) taNotes.good.push('dẫn chứng bằng số liệu cụ thể');
+  else if(dataOk<2) taNotes.bad.push('thân bài còn ít số liệu cụ thể để chứng minh');
+  if(!/\b(higher|lower|more|less|larger|smaller) than\b|\bwhile\b|\bwhereas\b|\bcompared\b|\bin contrast\b|\bconversely\b|\btwice\b|\bthree times\b|\bthe same as\b/i.test(T)) taNotes.bad.push('chưa có câu so sánh giữa các đối tượng');
+  else taNotes.good.push('có so sánh giữa các đối tượng');
+
+  /* ===== CC ===== */
+  const ccNotes = {good:[], bad:[]};
+  if(PR.length < 3) glob('CC', 'para', `Bài chỉ có ${PR.length} đoạn. Task 1 nên có 4 đoạn: Mở bài · Overview · Body 1 · Body 2.`, 'Xuống dòng tách thành 4 đoạn.');
+  else if(PR.length===3) ccNotes.bad.push('nên tách thân bài thành 2 đoạn (Body 1, Body 2) theo cách nhóm đối tượng');
+  else ccNotes.good.push(`chia ${PR.length} đoạn rõ ràng`);
+  const usedL = LINKERS.filter(l=> new RegExp('\\b'+l.replace(/ /g,'\\s+')+'\\b','i').test(T));
+  if(usedL.length>=5) ccNotes.good.push(`dùng từ nối đa dạng (${usedL.slice(0,6).join(', ')}…)`); else ccNotes.bad.push('từ nối còn ít – thêm while, whereas, similarly, in contrast, meanwhile, regarding…');
+  const refs = (T.match(REFS)||[]).length; if(refs>=2) ccNotes.good.push('có từ thay thế để tránh lặp (this figure, that of…)'); else ccNotes.bad.push('chưa dùng từ thay thế (this figure / that of / the former / the latter) để tránh lặp chủ ngữ');
+  SS.forEach(({s,i})=>{
+    const lead = s.match(/^\s*(and|but|so|because)\b/i); if(lead){ const k = s.indexOf(lead[1]); add(i+k, i+k+lead[1].length, 'CC', 'linker', `Không mở đầu câu bằng “${lead[1]}” trong văn viết học thuật.`, lead[1].toLowerCase()==='but'?'However,':lead[1].toLowerCase()==='so'?'As a result,':'In addition,'); }
+    const lk = s.match(/^\s*(overall|in addition|moreover|similarly|in contrast|conversely|meanwhile|however)\s+(?!,)[a-z]/i);
+    if(lk){ const k = s.indexOf(lk[1]); add(i+k, i+k+lk[1].length, 'CC', 'comma', `Sau “${lk[1].split(' ')[0]}” đầu câu cần dấu phẩy.`, lk[1]+','); }
+  });
+  ['in addition','moreover','similarly','however','overall'].forEach(l=>{ const n = (low.match(new RegExp('\\b'+l+'\\b','g'))||[]).length; if(n>=3){ const k = low.lastIndexOf(l); add(k, k+l.length, 'CC', 'overuse', `“${l}” dùng ${n} lần – lặp từ nối.`, 'Thay bằng: likewise / meanwhile / in contrast / regarding …'); } });
+  PR.forEach((pp,k)=>{ const w = wordsOf(pp).length; if(w>110) ccNotes.bad.push(`đoạn ${k+1} quá dài (${w} từ)`); });
+
+  /* ===== LR ===== */
+  const lrNotes = {good:[], bad:[]};
+  const acad = [...new Set(WG_ACAD.filter(a=> sentHas(sentNorm(T), a)))];
+  if(acad.length>=10) lrNotes.good.push(`từ vựng mô tả biểu đồ đa dạng (${acad.slice(0,8).join(', ')}…)`); else if(acad.length>=5) lrNotes.good.push(`có từ vựng mô tả xu hướng (${acad.slice(0,6).join(', ')})`); else lrNotes.bad.push('ít từ vựng mô tả xu hướng/mức độ (sharply, gradually, a significant rise, account for…)');
+  WG_INFORMAL.forEach(([w, s])=> findAll(new RegExp('\\b'+w.replace(/ /g,'\\s+')+'\\b','i'), m=> add(m.index, m.index+m[0].length, 'LR', 'informal', `“${m[0]}” mang tính đời thường.`, s)));
+  findAll(/\b[a-z]+\b/i, m=>{ const w = m[0].toLowerCase(); if(WG_MISSPELL[w]) add(m.index, m.index+m[0].length, 'LR', 'spelling', `Sai chính tả / sai dạng từ: “${m[0]}”.`, WG_MISSPELL[w]); });
+  findAll(UNCOUNT, m=> add(m.index, m.index+m[0].length, 'LR', 'collocation', '“the number of” chỉ dùng với danh từ đếm được số nhiều.', m[0].replace(/number/i,'amount')));
+  findAll(COUNTPL, m=> add(m.index, m.index+m[0].length, 'LR', 'collocation', '“the amount of” dùng với danh từ không đếm được; người/vật đếm được dùng “the number of”.', m[0].replace(/amount/i,'number')));
+  findAll(/\b(big|high|large) (increase|rise|decrease|fall|drop|growth)\b/i, m=> add(m.index, m.index+m[0].length, 'LR', 'collocation', 'Kết hợp từ chưa tự nhiên.', `a significant / considerable ${m[2]}`));
+  findAll(/\b(very|really|so) (high|low|much|big|small)\b/i, m=> add(m.index, m.index+m[0].length, 'LR', 'informal', 'Tránh “very/really/so + tính từ” trong Task 1.', m[2]==='high'||m[2]==='big'?'considerably high / the highest':'relatively low'));
+  findAll(/\b(it's|don't|didn't|isn't|wasn't|can't|won't)\b/i, m=> add(m.index, m.index+m[0].length, 'LR', 'informal', 'Không viết tắt trong văn học thuật.', m[0].replace(/n't/i,' not').replace(/'s/i,' is')));
+  const tv = {}; (low.match(/\b(increased|decreased|rose|fell|grew|dropped|declined)\b/g)||[]).forEach(w=> tv[w]=(tv[w]||0)+1);
+  Object.entries(tv).filter(([,n])=>n>=4).forEach(([w,n])=>{ const k = low.lastIndexOf(w); add(k, k+w.length, 'LR', 'repeat', `“${w}” lặp ${n} lần.`, w.match(/increased|rose|grew/) ? 'climbed / saw a rise / witnessed an increase' : 'dropped / saw a decline / witnessed a decrease'); });
+  const subjRep = (low.match(/\bthe (number|percentage|proportion|amount) of\b/g)||[]).length; if(subjRep>=6) lrNotes.bad.push(`lặp “the number/percentage of” ${subjRep} lần – thay bằng “the figure for”, “this figure”, “that of”`);
+  if(!/\b(proportion|figure|share|rate)\b/.test(low)) lrNotes.bad.push('chưa paraphrase chủ thể (the proportion of, the figure for…)');
+
+  /* ===== GR ===== */
+  const grNotes = {good:[], bad:[]};
+  SS.forEach(({s, i}, si)=>{
+    const sl = s.toLowerCase();
+    if(/^[a-z]/.test(s.trim())){ const k = s.search(/\S/); add(i+k, i+k+1, 'GR', 'cap', 'Viết hoa chữ cái đầu câu.', s.trim()[0].toUpperCase()); }
+    const past = (s.match(/\b(1[89]\d\d|20[01]\d)\b/g)||[]).length && !(intro && i < intro.i + intro.t.length);
+    if(past){
+      const re = /\b(rises|rise|increases|increase|grows|grow|falls|fall|decreases|decrease|declines|decline|drops|drop|remains|remain|reaches|reach|peaks|peak|fluctuates|fluctuate|stands|accounts|makes up|sees|witnesses|experiences|is|are|has|have|goes|starts|ends)\b/gi; let m;
+      while((m = re.exec(s))){
+        const w = m[1].toLowerCase(), before = sl.slice(Math.max(0, m.index-28), m.index);
+        if(/\b(a|an|the|its|their|this|that|slight|sharp|steady|gradual|significant|dramatic|considerable|small|big|large|minimal|marginal|moderate|rapid|upward|downward|to|will|would|did|does|do|not|can|could|of)\s+(\w+\s+)?$/.test(before)) continue;
+        if(/^(is|are|has|have)$/.test(w) && /\b(it|there)\s*$/.test(before) && /\b(clear|evident|noticeable|obvious)\b/.test(sl)) continue;
+        const fix = VERB_FIX[w.split(' ')[0]] || w; add(i+m.index, i+m.index+m[1].length, 'GR', 'tense', 'Mô tả số liệu năm trong quá khứ → dùng thì quá khứ đơn.', fix);
+      }
+    }
+    let m;
+    if((m = s.match(/\bthe number of\b[^.,]{0,45}?\b(were|are|have)\b/i))){ const k = s.indexOf(m[1], s.indexOf(m[0])+12); add(i+k, i+k+m[1].length, 'GR', 'sva', '“The number of + N” đi với động từ số ít.', m[1]==='were'?'was':m[1]==='are'?'is':'has'); }
+    if((m = s.match(/\bthe figures\b[^.,]{0,25}?\b(was|is)\b/i))){ const k = s.indexOf(m[1], s.indexOf(m[0])); add(i+k, i+k+m[1].length, 'GR', 'sva', '“The figures” là số nhiều.', m[1]==='was'?'were':'are'); }
+    if((m = s.match(/\bthe (percentage|proportion|figure|amount) of [^,.]{0,40}?\b(were)\b/i)) && !/\band\b/.test(m[0])){ const k = s.indexOf(' were', s.indexOf(m[0])); add(i+k+1, i+k+5, 'GR', 'sva', `Chủ ngữ “the ${m[1]} of …” là số ít.`, 'was'); }
+    if((m = s.match(/\b(a) (increase|upward|overall|eight|eleven|eighty|ex\w+|in\w+|un\w+|o\w+|a\w+|e\w+|i\w+)\b/i)) && !/^(one|use|uni|eu|ur)/i.test(m[2])){ const k = s.indexOf(m[0]); add(i+k, i+k+1, 'GR', 'article', `Trước nguyên âm dùng “an”.`, 'an'); }
+    if((m = s.match(/\b(a|an|the) (sharply|slightly|gradually|steadily|significantly|dramatically|considerably|rapidly|moderately|substantially|marginally) (increase|rise|decrease|fall|drop|decline|growth|change)\b/i))){ const k = s.indexOf(m[0]); add(i+k, i+k+m[0].length, 'GR', 'wordform', 'Sau “a/an/the” cần tính từ.', m[1]+' '+m[2].replace(/ily$/,'y').replace(/ly$/,'')+' '+m[3]); }
+    if((m = s.match(/\b(rose|fell|increased|decreased|grew|declined|dropped|climbed|rise|fall|increase|decrease) (sharp|slight|gradual|steady|significant|dramatic|considerable|rapid|moderate|substantial)\b/i))){ const k = s.indexOf(m[0]); add(i+k, i+k+m[0].length, 'GR', 'wordform', 'Sau động từ cần trạng từ.', m[1]+' '+(m[2].replace(/y$/,'i')+'ly').replace(/ily$/,'ily').replace(/steadily/,'steadily').replace(/gradualily/,'gradually')); }
+    if((m = s.match(/\bbetween\s+(?:(?! and )[^,.]){1,30}?\s+to\b/i))){ const k = s.indexOf(m[0]); add(i+k, i+k+m[0].length, 'GR', 'prep', 'Dùng “between X and Y” hoặc “from X to Y”.', m[0].replace(/\bto$/,'and')); }
+    if((m = s.match(/\bfrom\s+[a-z$]*\s?\d[\d.,%]*\s*(million|thousand|tonnes|%)?\s+and\s+\d/i))){ const k = s.indexOf(m[0]); add(i+k, i+k+m[0].length, 'GR', 'prep', 'Dùng “from X to Y”.', m[0].replace(/\band\b/,'to')); }
+    if((m = s.match(/\b(increas\w*|ros\w*|rise\w*|gr[eo]w\w*|climb\w*) up\b|\b(decreas\w*|fell|fall\w*|declin\w*|drop\w*) down\b/i))){ const k = s.indexOf(m[0]); add(i+k, i+k+m[0].length, 'GR', 'redundant', 'Bỏ “up/down” sau động từ tăng/giảm.', m[0].replace(/\s+(up|down)$/i,'')); }
+    if((m = s.match(/\bmore (higher|lower|bigger|larger|smaller)\b/i))){ const k = s.indexOf(m[0]); add(i+k, i+k+m[0].length, 'GR', 'comparative', 'Không dùng “more” với so sánh hơn đã có -er.', m[1]); }
+    if((m = s.match(/\b(raised?|raises)\b/i)) && !/\braised? (the|its|their|prices?|taxes|money)\b/i.test(s)){ const k = s.indexOf(m[0]); add(i+k, i+k+m[0].length, 'GR', 'verb', '“raise” cần tân ngữ; số liệu tự tăng dùng “rise / rose”.', /raised/i.test(m[0])?'rose':'rise'); }
+    if((m = s.match(/\bthere (is|are|was|were) (a|an)?\s*\d[\d.,]*%? (of )?(people|students|tourists|visitors)\b/i)) && /\b(is|are)\b/i.test(m[1]) && /\b(19|20)\d\d\b/.test(s)){ const k = s.indexOf(m[1], s.indexOf(m[0])); add(i+k, i+k+m[1].length, 'GR', 'tense', 'Năm trong quá khứ → “there were”.', 'were'); }
+    const wc = wordsOf(s).length; if(wc>48) add(i, i+Math.min(s.length, 60), 'GR', 'runon', `Câu quá dài (${wc} từ) – dễ mất kiểm soát ngữ pháp.`, 'Tách thành 2 câu, nối bằng “which was followed by” hoặc “Meanwhile,”.');
+    if(wc>=4 && !/\b(is|are|was|were|be|been|has|had|have|\w+ed|rose|fell|grew|saw|made|took|stood|went|began|became|reached|remained|accounted|comprised|followed|shows|illustrates|depicts|compares|gives|presents|provides|\w+s)\b/i.test(s)) add(i, i+s.length, 'GR', 'fragment', 'Câu thiếu động từ chính.', '');
+  });
+  const cx = COMPLEX.filter(r=> r.test(T)).length;
+  if(cx>=5) grNotes.good.push('kết hợp câu đơn và câu phức (which, while, before V-ing, followed by…)'); else if(cx>=3) grNotes.good.push('có một số câu phức'); else grNotes.bad.push('chủ yếu câu đơn – thêm câu phức: “…, which was followed by …”, “After V-ing, …”, “while …”');
+
+  /* ===== band ===== */
+  const cnt = c=> E.filter(e=>e.crit===c).length, per100 = c=> cnt(c)/Math.max(1,W_)*100;
+  const cl = (v, lo, hi)=> Math.max(lo, Math.min(hi, v)), half = v=> Math.round(v*2)/2;
+  let TA = 6;
+  if(!hasOv) TA = Math.min(TA, 5) - 0.5;
+  if(W_<150) TA -= W_<100 ? 1.5 : W_<130 ? 1 : 0.5;
+  TA -= Math.min(1.5, dataBad*0.5);
+  if(cover<0.75) TA -= 0.5; if(cover<0.5) TA -= 0.5;
+  if(E.some(e=>e.type==='copy')) TA -= 0.5;
+  if(E.some(e=>e.type==='opinion')) TA -= 0.5;
+  if(E.some(e=>e.type==='overview' && hasOv)) TA -= 0.5;
+  if(hasOv && cover>=0.9 && dataBad===0 && dataOk>=5 && taNotes.bad.length===0) TA += 1;
+  else if(hasOv && cover>=0.75 && dataBad===0 && dataOk>=3 && taNotes.bad.length<=1) TA += 0.5;
+  TA = half(cl(TA, 3, 7.5));
+  let CC = PR.length>=4 ? 5.5 : PR.length===3 ? 5 : PR.length===2 ? 4.5 : 4;
+  if(usedL.length>=5) CC += 0.5; if(usedL.length>=8) CC += 0.5; if(refs>=2) CC += 0.5; if(usedL.length<3) CC -= 0.5;
+  CC -= Math.min(1, cnt('CC')*0.25); if(!hasOv) CC -= 0.5;
+  CC = half(cl(CC, 3, 7.5));
+  let LR = 5 + (acad.length>=6?0.5:0) + (acad.length>=10?0.5:0) + (acad.length>=14?0.5:0);
+  LR -= per100('LR')>=4 ? 1.5 : per100('LR')>=2.5 ? 1 : per100('LR')>=1 ? 0.5 : 0;
+  if(!lrNotes.bad.length && acad.length>=12 && per100('LR')<0.8) LR += 0.5;
+  if(W_<100) LR -= 0.5;
+  LR = half(cl(LR, 3, 7.5));
+  let GR = 6; const g100 = per100('GR');
+  GR -= g100>=5 ? 2 : g100>=3.5 ? 1.5 : g100>=2 ? 1 : g100>=1 ? 0.5 : 0;
+  if(cx>=5 && g100<1.5) GR += 0.5; if(cx>=7 && g100<0.8) GR += 0.5; if(cx<3) GR -= 0.5;
+  if(W_<100) GR -= 0.5;
+  GR = half(cl(GR, 3, 7.5));
+  const avg = (TA+CC+LR+GR)/4, OV = Math.floor(avg*2 + 0.5)/2;
+  const bands = {TA, CC, LR, GR};
+  E.sort((a,b)=> a.s-b.s);
+  return {words:W_, paras:PR.length, bands, overall:OV, errors:E, notes:{TA:taNotes, CC:ccNotes, LR:lrNotes, GR:grNotes}, acad, usedL, cx, dataOk, dataBad};
+}
+window.wt1Grade = wt1Grade;
+
+/* ---------------- giải thích theo band ---------------- */
+const DESC = {
+  TA:{7:'Bao quát yêu cầu đề, overview rõ ràng, làm nổi bật các đặc điểm chính.',6:'Đáp ứng yêu cầu, có overview và chọn thông tin phù hợp, nhưng một số chi tiết chưa đầy đủ hoặc chưa chính xác.',5:'Nhìn chung đáp ứng đề, nhưng chủ yếu liệt kê chi tiết; overview chưa rõ hoặc thiếu; có thể thiếu số liệu chứng minh.',4:'Đáp ứng đề chưa đầy đủ; nhầm lẫn đặc điểm chính và chi tiết; số liệu có thể sai.'},
+  CC:{7:'Sắp xếp ý logic, tiến trình rõ; dùng từ nối và từ thay thế linh hoạt.',6:'Sắp xếp mạch lạc, có tiến trình; dùng từ nối hiệu quả nhưng đôi khi máy móc hoặc lỗi.',5:'Có sắp xếp nhưng chưa luôn mạch lạc; thiếu, lạm dụng hoặc dùng sai từ nối; ít từ thay thế.',4:'Ý chưa sắp xếp mạch lạc; từ nối cơ bản, lặp hoặc sai.'},
+  LR:{7:'Vốn từ đủ linh hoạt và chính xác; dùng từ ít phổ biến, collocation phù hợp; lỗi nhỏ.',6:'Vốn từ đủ cho bài; cố dùng từ ít phổ biến nhưng còn chưa chính xác; có lỗi chính tả/dạng từ nhưng không gây khó hiểu.',5:'Vốn từ hạn chế nhưng đủ cho bài; lỗi chính tả/dạng từ đáng chú ý, có thể gây khó cho người đọc.',4:'Chỉ dùng từ cơ bản, lặp nhiều; lỗi dạng từ và chính tả gây khó hiểu.'},
+  GR:{7:'Dùng nhiều cấu trúc phức; nhiều câu không lỗi; kiểm soát tốt ngữ pháp và dấu câu.',6:'Kết hợp câu đơn và câu phức; có lỗi ngữ pháp và dấu câu nhưng ít gây khó hiểu.',5:'Phạm vi cấu trúc hạn chế; câu phức ít chính xác hơn câu đơn; lỗi thường xuyên.',4:'Chủ yếu câu đơn, ít mệnh đề phụ; lỗi nhiều, dấu câu hay sai.'}
+};
+const UP = {
+  TA:'Overview cần đủ 2 ý: xu hướng chính + đặc điểm nổi bật (không số liệu). Ở Body, mỗi đối tượng nêu số liệu năm đầu → xu hướng → năm cuối và so sánh với đối tượng khác.',
+  CC:'Viết đủ 4 đoạn; nhóm đối tượng theo xu hướng (Unit 5) hoặc theo thời gian (Unit 6). Dùng: Regarding the other…, Conversely, Similarly, Meanwhile, which was followed by…, this figure / that of.',
+  LR:'Dùng cặp động từ + trạng từ (rose sharply / fell gradually) và danh từ + tính từ (a significant rise / a slight decline); paraphrase chủ thể bằng the figure for, the proportion of.',
+  GR:'Dùng thì quá khứ cho năm đã qua; thêm câu phức theo sách: “S + V before V-ing”, “After V-ing, S + V”, “S + V, which was followed by + N”; kiểm tra the number of + was.'
+};
+function why(c, r){
+  const b = r.bands[c], n = r.notes[c], base = Math.floor(b), d = DESC[c][Math.max(4, Math.min(7, base))];
+  const errs = r.errors.filter(e=>e.crit===c);
+  const good = n.good.length ? n.good.join('; ') : '';
+  const bad = n.bad.concat([...new Set(errs.map(e=>e.msg.replace(/\s*\(biểu đồ:.*\)\.?/,'').replace(/“[^”]*”/,'…')))].slice(0,4));
+  return {d, good, bad, up: UP[c]};
+}
+
+/* ---------------- gợi ý nâng cấp ---------------- */
+function upgrades(text, r){
+  const out = [];
+  sentences(text).forEach(({s, i})=>{
+    const es = r.errors.filter(e=> e.s>=i && e.e<=i+s.length && e.fix && !/^(Viết|Bỏ|Kiểm|Tách|Đổi)/.test(e.fix));
+    if(!es.length) return;
+    let t = s, shift = 0;
+    es.slice().sort((a,b)=>a.s-b.s).forEach(e=>{ const a = e.s - i + shift, b = e.e - i + shift; const f = e.fix.split(' / ')[0]; t = t.slice(0,a) + f + t.slice(b); shift += f.length - (e.e-e.s); });
+    if(t.trim()!==s.trim()) out.push({from:s.trim(), to:t.trim(), why:[...new Set(es.map(e=>e.crit))].join(' · ')});
+  });
+  return out;
+}
+const TIPS_STRUCT = [
+  ['Mô tả 2 xu hướng trong 1 câu','The figure for A decreased to X in 1990 before increasing to Y in 2000.'],
+  ['Dùng “which was followed by”','A fell to X in 1990, which was followed by a sharp rise to Y.'],
+  ['So sánh số liệu','A had X%, Y% higher than that of B.'],
+  ['Mở Body 2','Regarding the other …, there were … in (year).'],
+  ['Kết thúc mô tả','…, ending the period at X, the highest figure among the mentioned …']
+];
+
+/* ---------------- giao diện ---------------- */
+function css(){
+  if(document.getElementById('wt1Css')) return;
+  const s = document.createElement('style'); s.id = 'wt1Css';
+  s.textContent = `.wt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .wt-h{font-size:16px;margin:16px 0 8px;color:#22304A}.wt-card{background:#fff;border:1.5px solid #E4E8EE;border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+  .wt-card:hover{border-color:#c33}.wt-card .ty{font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:#257de0;border-radius:6px;padding:2px 7px;align-self:flex-start}
+  .wt-card .ty.Bar{background:#f47230}.wt-card .ty.Pie{background:#00a383}.wt-card .ty.Table{background:#a87900}
+  .wt-card b{color:#22304A}.wt-card small{color:#6b7787}.wt-band{font-weight:800;color:#0b8a3a}
+  .wt-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.wt-top h2{font-size:18px;margin:0;color:#22304A;flex:1}
+  .wt-task{background:#fff;border:1.5px solid #22304A;border-radius:12px;padding:12px 14px;font-style:italic;font-weight:600;color:#22304A}
+  .wt-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0;background:#F1F3F6;padding:5px;border-radius:14px}
+  .wt-tabs button{border:0;background:none;padding:8px 12px;border-radius:10px;font-weight:700;color:#33404f;cursor:pointer;font-size:14px}
+  .wt-tabs button.on{background:#fff;color:#c2410c;box-shadow:0 1px 3px #0002}.wt-tabs button[disabled]{opacity:.55;cursor:not-allowed}
+  .wt-ta{width:100%;min-height:340px;box-sizing:border-box;border:2px solid #E4E8EE;border-radius:12px;padding:12px 14px;font:15.5px/1.7 inherit;font-family:inherit}
+  .wt-ta:focus{outline:none;border-color:#c2410c}.wt-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;color:#6b7787;font-size:14px}
+  .wt-meta b.ok{color:#0b8a3a}.wt-meta b.no{color:#c2410c}
+  .wt-sc{display:grid;grid-template-columns:1.1fr repeat(4,1fr);gap:8px;margin:10px 0}.wt-sc div{background:#F1F3F6;border-radius:12px;padding:10px;text-align:center}
+  .wt-sc div.ov{background:#11a83a;color:#fff}.wt-sc small{display:block;font-size:12.5px}.wt-sc b{font-size:26px}
+  @media(max-width:640px){.wt-sc{grid-template-columns:repeat(2,1fr)}.wt-sc div.ov{grid-column:1/-1}}
+  .wt-res{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}@media(max-width:860px){.wt-res{grid-template-columns:1fr}}
+  .wt-ef{display:flex;gap:4px;background:#F1F3F6;border-radius:12px;padding:4px;margin-bottom:8px;flex-wrap:wrap}
+  .wt-ef button{border:0;background:none;padding:6px 10px;border-radius:9px;font-weight:700;cursor:pointer;color:#33404f}.wt-ef button.on{background:#fff}
+  .wt-ef i{font-style:normal;font-size:12px;border-radius:8px;padding:1px 6px;margin-left:4px}
+  .c-TA{background:#efe7ff;color:#6a4ce2}.c-CC{background:#e5efff;color:#257de0}.c-LR{background:#dff6ee;color:#008a63}.c-GR{background:#fff1d6;color:#a86b00}.c-all{background:#ffe3e3;color:#c33}
+  .wt-essay{background:#fff;border:1.5px solid #E4E8EE;border-radius:12px;padding:14px 16px;line-height:2;font-size:15.5px;white-space:pre-wrap}
+  .wt-essay mark{background:#ffe9e9;border-bottom:2px solid #f08c8c;border-radius:3px;padding:1px 2px;cursor:pointer}
+  .wt-essay mark.TA{background:#f1ebff;border-color:#a58bf0}.wt-essay mark.CC{background:#e9f2ff;border-color:#7fb0ef}.wt-essay mark.LR{background:#e3f7f0;border-color:#5cc6a2}.wt-essay mark.GR{background:#fff4dc;border-color:#f0bf5a}
+  .wt-essay mark.dim{background:none;border-color:transparent}.wt-essay mark.sel{outline:2px solid #c33}
+  .wt-crit{background:#fff;border:1.5px solid #E4E8EE;border-radius:14px;padding:12px 14px;margin-bottom:10px}.wt-crit h4{margin:0;display:flex;justify-content:space-between;color:#22304A}
+  .wt-crit .sub{color:#7a8696;font-size:13px;margin-bottom:6px}.wt-crit .ex{background:#F6F7F9;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.55}
+  .wt-crit .ex p{margin:4px 0}.wt-ok{background:#e4f7e8;color:#0b8a3a;border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px}
+  .wt-err{border-left:4px solid #ccc;background:#fff;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:14px;cursor:pointer}
+  .wt-err.TA{border-color:#a58bf0}.wt-err.CC{border-color:#7fb0ef}.wt-err.LR{border-color:#5cc6a2}.wt-err.GR{border-color:#f0bf5a}
+  .wt-err s{color:#b4401f}.wt-err .fx{color:#0b8a3a;font-weight:700}.wt-err.sel{box-shadow:0 0 0 2px #c33}
+  .wt-ol h4{margin:12px 0 4px;color:#c2410c}.wt-ol ul{margin:4px 0;padding-left:20px}.wt-ol li{margin:4px 0;line-height:1.55}
+  .wt-ol .why{background:#FFF7EC;border-radius:10px;padding:8px 10px;font-size:14px;color:#6b4b16}
+  .wt-lock{background:#F6F7F9;border:1.5px dashed #c9ced6;border-radius:14px;padding:18px;text-align:center;color:#6b7787}
+  .wt-tpl{width:100%;border-collapse:collapse;font-size:14px}.wt-tpl td{border:1px solid #E4E8EE;padding:6px 8px;vertical-align:top;line-height:1.5}.wt-tpl td:first-child{font-weight:700;color:#22304A;width:120px;background:#F6F8FB}
+  .wt-up{background:#fff;border:1.5px solid #E4E8EE;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14.5px;line-height:1.6}.wt-up .a{color:#9a3412;text-decoration:line-through;text-decoration-color:#f08c8c}.wt-up .b{color:#0b6b2e;font-weight:600}
+  .wt-sample{background:#fff;border-radius:12px;border:1.5px solid #E4E8EE;padding:14px 16px;white-space:pre-wrap;line-height:1.8;font-size:15px}
+  .wt-fb{background:#eef8ff;border:1.5px solid #9cc8f0;border-radius:12px;padding:10px 14px;margin:10px 0}`;
+  document.head.appendChild(s);
+}
+function chartHtml(p){
+  const c = p.chart; const body = c.type==='line' ? wcLine(c) : c.type==='bar' ? wcBar(c) : c.type==='pie' ? wcPie(c) : wcTable(c);
+  return `<div class="wc-box" style="margin-top:10px">${body}${c.approx?'<p class="wc-note">Biểu đồ vẽ lại từ đề; một số số liệu đọc gần đúng từ hình gốc.</p>':''}</div>`;
+}
+window.wt1RenderInto = function(el){
+  css(); W.host = el;
+  if(W.view) return drawView();
+  const S = st(), groups = ['Line','Bar','Pie','Table'], VN = {Line:'📈 Biểu đồ đường (Line)', Bar:'📊 Biểu đồ cột (Bar)', Pie:'🥧 Biểu đồ tròn (Pie)', Table:'📋 Bảng (Table)'};
+  el.innerHTML = `<div class="nv-intro" style="margin-bottom:6px">Chọn một đề, viết bài trên web (ít nhất 150 từ, khoảng 20 phút). Bấm <b>Nộp bài</b> để được chấm theo 4 tiêu chí IELTS: Task Achievement, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy, kèm sửa lỗi và gợi ý nâng cấp. <b>Dàn ý gợi ý</b> và <b>bài mẫu</b> sẽ mở khi cô cho phép.</div>
+    ${groups.map(g=>{ const L = WT1_BANK.filter(p=>p.group===g); if(!L.length) return ''; return `<h3 class="wt-h">${VN[g]}</h3><div class="wt-grid">${L.map(p=>{ const r = S[p.id], tg = tGrade(p.id), o = opened(p.id);
+      return `<div class="wt-card" data-id="${p.id}"><span class="ty ${g}">${g.toUpperCase()}</span><b>${esc(p.name)}</b>
+        <small>${r ? `Đã nộp ${r.n||1} lần · máy chấm <span class="wt-band">${r.res.overall}</span>${tg?` · cô chấm <span class="wt-band">${tg.ov}</span>`:''}` : 'Chưa làm'}</small>
+        <small>${o.o?'📝 Dàn ý đã mở':'🔒 Dàn ý chưa mở'}${o.s?' · 📄 Có bài mẫu':''}</small></div>`; }).join('')}</div>`; }).join('')}`;
+  el.querySelectorAll('.wt-card').forEach(c=> c.onclick = ()=>{ W.view = c.dataset.id; W.tab = st()[W.view] ? 'result' : 'write'; W.filter = 'all'; drawView(); window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 80); });
+};
+function drawView(){
+  const el = W.host, p = P(W.view), S = st(), r = S[p.id], o = opened(p.id), tg = tGrade(p.id);
+  const tabs = [['write','✍️ Viết bài'],['outline', (o.o?'📝':'🔒')+' Dàn ý gợi ý'],['tpl','🧩 Template & mẫu câu'],['result','📊 Kết quả & sửa lỗi'],['up','🚀 Gợi ý nâng cấp'],['sample',(o.s?'📄':'🔒')+' Bài mẫu']];
+  el.innerHTML = `<div class="wt-top"><button class="back-link" id="wtBack">← Danh sách đề</button><h2>${esc(p.name)}</h2></div>
+    <div class="wt-task">${esc(p.task)} Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.</div>
+    ${chartHtml(p)}
+    <div class="wt-tabs">${tabs.map(([k,l])=>`<button data-t="${k}" class="${W.tab===k?'on':''}" ${(k==='result'||k==='up')&&!r?'disabled':''}>${l}</button>`).join('')}</div>
+    <div id="wtBody"></div>`;
+  el.querySelector('#wtBack').onclick = ()=>{ W.view = null; clearInterval(W.timer); wt1RenderInto(el); };
+  el.querySelectorAll('.wt-tabs button').forEach(b=> b.onclick = ()=>{ if(b.disabled) return; W.tab = b.dataset.t; drawView(); });
+  const B = el.querySelector('#wtBody');
+  if(W.tab==='write') return drawWrite(B, p, r);
+  if(W.tab==='outline') return drawOutline(B, p, o.o);
+  if(W.tab==='tpl') return drawTpl(B, p);
+  if(W.tab==='result') return drawResult(B, p, r, tg);
+  if(W.tab==='up') return drawUp(B, p, r);
+  if(W.tab==='sample') return drawSample(B, p, o.s, r);
+}
+function drawWrite(B, p, r){
+  const draft = (st()._draft||{})[p.id];
+  B.innerHTML = `<textarea class="wt-ta" id="wtTa" spellcheck="false" placeholder="Viết bài của em ở đây. Xuống dòng để tách đoạn: Mở bài · Overview · Body 1 · Body 2.">${esc(draft!=null ? draft : (r ? r.text : ''))}</textarea>
+    <div class="wt-meta"><span>Số từ: <b id="wtWc">0</b>/150 · Thời gian: <b id="wtTm">00:00</b> / 20:00</span>
+    <span><button class="ar-btn ghost" id="wtClr">Xóa</button> <button class="ar-btn" id="wtGo">📤 Nộp bài để chấm</button></span></div>`;
+  const ta = B.querySelector('#wtTa'), wc = B.querySelector('#wtWc'), tm = B.querySelector('#wtTm');
+  const upd = ()=>{ const n = wordsOf(ta.value).length; wc.textContent = n; wc.className = n>=150?'ok':'no'; (st()._draft = st()._draft||{})[p.id] = ta.value; };
+  upd(); ta.oninput = ()=>{ if(!W.t0) W.t0 = Date.now(); upd(); try{ saveProgress(); }catch(e){} };
+  clearInterval(W.timer); W.timer = setInterval(()=>{ if(!document.body.contains(tm)) return clearInterval(W.timer); if(!W.t0) return; const s = Math.floor((Date.now()-W.t0)/1000); tm.textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); tm.style.color = s>1200 ? '#c33' : ''; }, 1000);
+  B.querySelector('#wtClr').onclick = ()=>{ if(confirm('Xóa toàn bộ bài đang viết?')){ ta.value=''; upd(); } };
+  B.querySelector('#wtGo').onclick = ()=>{
+    const text = ta.value.trim(); if(wordsOf(text).length < 40) return alert('Bài quá ngắn để chấm (cần ít nhất 40 từ; bài thi cần 150 từ).');
+    const res = wt1Grade(text, p), S = st(), prev = S[p.id];
+    S[p.id] = {text, res:{overall:res.overall, bands:res.bands, words:res.words}, at:Date.now(), n:(prev&&prev.n||0)+1, min: W.t0 ? Math.round((Date.now()-W.t0)/60000) : null};
+    if(S._draft) delete S._draft[p.id];
+    W.t0 = null; clearInterval(W.timer);
+    try{ saveProgress(); cloudSchedulePush(300); }catch(e){}
+    W.tab = 'result'; drawView();
+  };
+}
+function drawOutline(B, p, open){
+  if(!open) return B.innerHTML = `<div class="wt-lock">🔒 <b>Dàn ý gợi ý chưa mở.</b><br>Cô sẽ mở dàn ý khi đến lúc. Trong lúc chờ, em xem tab <b>🧩 Template & mẫu câu</b> và tự lập dàn ý nhé.</div>`;
+  const O = p.outline;
+  B.innerHTML = `<div class="wt-ol"><h3 style="margin:0 0 4px">HƯỚNG DẪN VIẾT BÀI</h3><div class="muted" style="font-size:14px">IELTS Writing Task 1 – ${esc(p.name)}</div>
+    <h4>1. Idea cho overview</h4><ul>${O.ov.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="why"><b>Lý do:</b> ${esc(O.ovWhy)}</div>
+    <h4>2. Cách phân body</h4><p style="margin:4px 0">${esc(O.split)}</p><ul><li><b>${esc(O.b1.t)}</b></li><li><b>${esc(O.b2.t)}</b></li></ul>
+    <h4>3. Cách viết từng câu</h4>${[O.b1,O.b2].map(b=>`<p style="margin:8px 0 2px"><b>${esc(b.t)}</b></p><ul>${b.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`;
+}
+function drawTpl(B, p){
+  const T = [WT1_TPL[p.tpl==='pie'?'pie':'dynamic'], WT1_TPL.vocab];
+  B.innerHTML = T.map(t=>`<h3 style="margin:10px 0 6px;color:#22304A">${esc(t.t)}</h3><table class="wt-tpl">${t.rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`).join('')
+    + `<p class="muted" style="font-size:13px">Nguồn: sách Writing Task 1 – Pre-IELTS (Unit 1–6).</p>`;
+}
+function scoreCards(res, tg){
+  return `<div class="wt-sc"><div class="ov"><small>Overall Score</small><b>${res.overall.toFixed(1)}</b></div>${['TA','CC','LR','GR'].map(k=>`<div><small>${CRIT[k]}</small><b>${res.bands[k].toFixed(1)}</b></div>`).join('')}</div>
+    ${tg ? `<div class="wt-fb"><b>👩‍🏫 Cô chấm: band ${tg.ov}</b> (TA ${tg.TA} · CC ${tg.CC} · LR ${tg.LR} · GR ${tg.GR})${tg.cmt?`<div style="margin-top:4px">${esc(tg.cmt)}</div>`:''}</div>` : ''}`;
+}
+function drawResult(B, p, r, tg){
+  const res = wt1Grade(r.text, p), E = res.errors;
+  const cnt = c=> c==='all' ? E.length : E.filter(e=>e.crit===c).length;
+  const marked = (()=>{ let out = '', pos = 0; E.forEach((e,k)=>{ if(e.s < pos) return; out += esc(r.text.slice(pos, e.s)) + `<mark class="${e.crit}${W.filter!=='all'&&W.filter!==e.crit?' dim':''}" data-k="${k}" title="${esc(e.msg)}">${esc(r.text.slice(e.s, e.e))}</mark>`; pos = e.e; }); return out + esc(r.text.slice(pos)); })();
+  B.innerHTML = `<div class="muted" style="font-size:13px">Nộp lúc ${new Date(r.at).toLocaleString('vi-VN')} · ${res.words} từ · ${res.paras} đoạn${r.min?` · ${r.min} phút`:''} · lần ${r.n}</div>
+    ${scoreCards(res, tg)}
+    <div class="wt-res"><div>
+      <div class="wt-ef">${['all','TA','CC','LR','GR'].map(c=>`<button data-f="${c}" class="${W.filter===c?'on':''}">${c==='all'?'Tất cả':c}<i class="c-${c}">${cnt(c)} lỗi</i></button>`).join('')}</div>
+      <div class="wt-essay" id="wtEssay">${marked}</div>
+      <div id="wtErrs" style="margin-top:8px">${E.map((e,k)=> (W.filter==='all'||W.filter===e.crit) ? `<div class="wt-err ${e.crit}" data-k="${k}"><b>${e.crit}</b> · ${e.s<0 ? '<i>(cả bài)</i>' : `<s>${esc(r.text.slice(e.s,e.e).slice(0,80))}</s>`}${e.fix?` → <span class="fx">${esc(e.fix)}</span>`:''}<div>${esc(e.msg)}</div></div>` : '').join('') || '<div class="wt-ok">Không thấy lỗi ở mục này 👍</div>'}</div>
+      <p style="margin-top:12px"><button class="ar-btn" id="wtRe">✏️ Sửa bài và nộp lại</button></p>
+    </div><div><h3 style="margin:0 0 8px;color:#22304A">Nhận xét 4 tiêu chí</h3>
+      ${['TA','CC','LR','GR'].map(c=>{ const w = why(c, res), n = cnt(c);
+        return `<div class="wt-crit"><h4>${CRIT[c]} <span class="c-${c}" style="border-radius:8px;padding:1px 8px;font-size:13px">${n} lỗi</span></h4><div class="sub">${CVN[c]} · band ${res.bands[c].toFixed(1)}</div>
+          ${n===0 ? '<div class="wt-ok">Tuyệt vời! Tiêu chí này không có lỗi nào!</div>' : ''}
+          <div class="ex" style="margin-top:6px"><p><b>1/ Tại sao bài đạt band này?</b><br>${esc(w.d)}${w.good?` Em đã làm được: ${esc(w.good)}.`:''}</p>
+          <p><b>2/ Tại sao chưa đạt band cao hơn?</b><br>${w.bad.length ? esc(w.bad.join('; '))+'.' : 'Bài đã đạt mức tốt nhất máy có thể đánh giá ở tiêu chí này – cô sẽ nhận xét thêm.'}</p>
+          <p><b>3/ Hướng cải thiện</b><br>${esc(w.up)}</p></div></div>`; }).join('')}
+      <p class="muted" style="font-size:12.5px">Điểm do máy ước tính theo các tiêu chí của sách và band descriptors; điểm chính thức do cô chấm.</p>
+    </div></div>`;
+  B.querySelectorAll('.wt-ef button').forEach(b=> b.onclick = ()=>{ W.filter = b.dataset.f; drawResult(B, p, r, tg); });
+  const sel = k=>{ B.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); B.querySelectorAll(`[data-k="${k}"]`).forEach(x=>{ x.classList.add('sel'); }); };
+  B.querySelectorAll('#wtEssay mark').forEach(m=> m.onclick = ()=>{ sel(m.dataset.k); const e = B.querySelector(`.wt-err[data-k="${m.dataset.k}"]`); if(e) e.scrollIntoView({behavior:'smooth', block:'center'}); });
+  B.querySelectorAll('.wt-err').forEach(d=> d.onclick = ()=>{ sel(d.dataset.k); const m = B.querySelector(`#wtEssay mark[data-k="${d.dataset.k}"]`); if(m) m.scrollIntoView({behavior:'smooth', block:'center'}); });
+  B.querySelector('#wtRe').onclick = ()=>{ W.tab = 'write'; drawView(); };
+}
+function drawUp(B, p, r){
+  const res = wt1Grade(r.text, p), U = upgrades(r.text, res);
+  const miss = TIPS_STRUCT.filter(([,ex])=> !new RegExp(ex.split(' ').slice(3,6).join('|').replace(/[.,]/g,''), 'i').test(r.text) ).slice(0,4);
+  B.innerHTML = `<h3 style="margin:4px 0;color:#22304A">Câu của em → câu nâng cấp</h3>
+    ${U.length ? U.map(u=>`<div class="wt-up"><div class="a">${esc(u.from)}</div><div class="b">→ ${esc(u.to)}</div><small class="muted">${u.why}</small></div>`).join('') : '<div class="wt-ok">Máy không tìm thấy câu cần sửa. Hãy thử các cấu trúc nâng cao bên dưới.</div>'}
+    <h3 style="margin:16px 0 4px;color:#22304A">Cấu trúc nên thử (theo sách)</h3>
+    ${miss.map(([t,ex])=>`<div class="wt-up"><b>${esc(t)}</b><div>${esc(ex)}</div></div>`).join('')}
+    ${res.acad.length<10 ? `<h3 style="margin:16px 0 4px;color:#22304A">Từ vựng nên thêm</h3><div class="wt-up">${['rose sharply / a sharp rise','declined gradually / a gradual decline','remained stable at','reached a peak of','accounted for','the figure for','respectively','witnessed an upward trend'].filter(x=>!r.text.toLowerCase().includes(x.split(' ')[0])).map(esc).join(' · ')}</div>` : ''}`;
+}
+function drawSample(B, p, open, r){
+  if(!open) return B.innerHTML = `<div class="wt-lock">🔒 <b>Bài mẫu chưa mở.</b><br>${r ? 'Em đã nộp bài – cô sẽ mở bài mẫu để em so sánh.' : 'Em hãy viết và nộp bài trước nhé.'}</div>`;
+  const wc = wordsOf(p.sample).length;
+  B.innerHTML = `<div class="wt-sample">${esc(p.sample)}</div><p class="muted" style="font-size:13px">${wc} từ · Bài mẫu IVY viết theo template sách (band mục tiêu 6.0–6.5).</p>`;
+}
+
+/* ---------------- tóm tắt gửi cô ---------------- */
+if(typeof progressSummary==='function'){
+  const _ps = progressSummary;
+  progressSummary = function(){ const s = _ps.apply(this, arguments);
+    try{ const S = st(), o = {}; Object.keys(S).filter(k=>k[0]!=='_').forEach(k=>{ const x = S[k]; o[k] = {text:(x.text||'').slice(0,4000), ov:x.res.overall, b:x.res.bands, w:x.res.words, at:x.at, n:x.n, min:x.min}; }); s.wt1 = o; }catch(e){}
+    return s; };
+}
+window.addEventListener('wt1-upd', ()=>{ clearTimeout(W.ut); W.ut = setTimeout(()=>{ if(!W.host || !document.body.contains(W.host) || W.host.offsetParent===null) return; if(W.view && W.tab==='write') return; if(W.view) drawView(); else wt1RenderInto(W.host); }, 300); });
+window.wt1Count = ()=> WT1_BANK.length + ' đề';
+})();
 
 </script>
 </body>
