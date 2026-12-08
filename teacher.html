@@ -1394,7 +1394,7 @@ const TABS2 = [
   {id:'settings', label:'⚙️ Cài đặt'}
 ];
 const SUBS = {
-  report:   [['dayrep','🌙 Báo cáo cuối ngày'],['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['cam','🎯 Đề IVY Cam'],['spx','🎤 Thi Speaking'],['wt1','✍️ Writing Task 1'],['wt2','📝 Writing Task 2'],['wt2f','🏁 Task 2 cuối khóa'],['aisp','🤖 Luyện nói AI'],['rdres','📝 Bài làm Reading'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']],
+  report:   [['dayrep','🌙 Báo cáo cuối ngày'],['week','📆 Báo cáo tuần'],['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['cam','🎯 Đề IVY Cam'],['spx','🎤 Thi Speaking'],['wt1','✍️ Writing Task 1'],['wt2','📝 Writing Task 2'],['wt2f','🏁 Task 2 cuối khóa'],['aisp','🤖 Luyện nói AI'],['aifc','🔮 Speaking Forecast'],['rdres','📝 Bài làm Reading'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']],
   assign:   [['unlock','🔓 Mở khóa bài'],['new','📌 Giao bài mới']],
   rw:       [['stars','⭐ Sao thưởng & tổng kết tháng'],['rw','🎁 Xu, quà & lời nhắn']],
   people:   [['list','👩‍🎓 Danh sách học sinh'],['acc','🔑 Tài khoản & mã']],
@@ -1435,9 +1435,11 @@ render = function(){
     if(sub==='wt1') return renderWt1();
     if(sub==='wt2') return renderWt2();
     if(sub==='wt2f') return renderWt2f();
-    if(sub==='aisp') return renderAisp();
+    if(sub==='aisp') return renderAisp('aisp');
+    if(sub==='aifc') return renderAisp('aifc');
     if(sub==='rdres') return renderReading();
     if(sub==='dayrep') return renderDayRep();
+    if(sub==='week') return renderWeek();
     if(sub==='stats') return renderStats();
     if(sub==='card') return renderCard();
     T.pr = T.pr || {mode:'sum', n:7, sk:'', uid:'', day:''}; T.pr.mode = sub; T.pr.noModes = true; return renderPractice();
@@ -2165,7 +2167,7 @@ const SC = (function(){
     Object.entries(D).forEach(([k,v])=>{ if(k.includes(':')) return; m += v.m||0; a += v.a||0; c += v.c||0; t += v.t||0; });
     const listen = ((D.listening||{}).m||0) + ((D.part1||{}).m||0);
     const done = [];
-    Object.values(rdOf(s)).forEach(e=>{ if(e.at && dayStr(e.at)===d) done.push({t:e.title, sc: e.test && e.ten!=null ? e.ten : (e.tot ? r1(e.sc/e.tot*10) : null), at:e.at}); });
+    Object.values(rdOf(s && s.summary ? s : {summary: s || {}})).forEach(e=>{ if(e.at && dayStr(e.at)===d) done.push({t:e.title, sc: e.test && e.ten!=null ? e.ten : (e.tot ? r1(e.sc/e.tot*10) : null), at:e.at}); });
     Object.entries((s&&s.cam)||{}).forEach(([id,o])=>{ if(o.l && dayStr(o.l)===d){ const [k, sk, p] = id.split('|'); done.push({t:`Cam ${k} ${sk==='r'?'Reading':'Listening'} ${p==='full'?'full test':/^v/.test(p)?'vocab test':'part '+p}`, sc: o.b ? r1(o.b[0]/o.b[1]*10) : null, at:o.l}); } });
     const units = Object.entries((s&&s.tlog)||{}).filter(([,o])=> o.d && o.d[d]).map(([tid,o])=>({tid, m:o.d[d][0]||0, a:o.d[d][1]||0}));
     return {m, a, acc: t ? Math.round(c/t*100) : null, listen, done: done.sort((x,y)=>x.at-y.at), units};
@@ -2390,13 +2392,27 @@ const RW_TXT = {
   khen: ['Cô khen em đã rất chăm chỉ tuần này! Tiếp tục phát huy nhé 👏','Bài làm của em tiến bộ rõ rệt, cô rất vui! 🌟','Em làm bài rất cẩn thận, giỏi lắm! 💪'],
   nhac: ['Em ơi, mấy hôm nay em chưa vào học. Dành 20 phút hôm nay ôn từ vựng nhé, cô chờ kết quả của em!','Em nhớ làm bài cô giao trước buổi học tới nhé ⏰','Bài test vừa rồi em chưa tốt lắm, em làm lại phần sai và xem lời chữa nhé. Cô tin em làm được!']
 };
-async function rwWrite(uid, data){ await T.db.collection('classes').doc(T.cls.code).collection('rw').doc(uid).set(data, {merge:true}); }
+/* Ghi khen / nhắc / xu cho 1 em. Nếu Firestore Rules cũ chưa cho ghi vào classes/{lớp}/rw, tự chuyển sang lưu trong tài liệu lớp (trường rwx). */
+function rwMerge(a, b){ const o = Object.assign({}, a||{}); Object.entries(b||{}).forEach(([k,v])=>{
+  if(Array.isArray(v)){ const L = (o[k]||[]).slice(); v.forEach(x=>{ if(!L.some(y=> y && x && y.id && y.id===x.id)) L.push(x); }); o[k] = L; }
+  else if(v && typeof v==='object' && !(v.toDate)) o[k] = Object.assign({}, o[k]||{}, v); else o[k] = v; }); return o; }
+async function rwWrite(uid, data){
+  const ref = T.db.collection('classes').doc(T.cls.code);
+  if(!T.rwFallback){
+    try{ await ref.collection('rw').doc(uid).set(data, {merge:true}); return; }
+    catch(e){ if(!/permission/i.test(String((e && (e.code || e.message)) || ''))) throw e; T.rwFallback = true; }
+  }
+  await ref.set({rwx: {[uid]: data}}, {merge:true});
+  try{ const d = await ref.get(); const x = (d.data()||{}).rwx || {}; T.cls.rwx = x; T.rwT[uid] = rwMerge(T.rwRaw && T.rwRaw[uid], x[uid]); }catch(e){}
+}
 function rwAttach(code){
   if(T.rwUnsub){ try{ T.rwUnsub(); }catch(e){} T.rwUnsub = null; }
   T.rwT = {}; if(!code) return;
   const col = T.db.collection('classes').doc(code).collection('rw');
-  const take = qs=>{ if(!T.cls || T.cls.code!==code) return; T.rwT = {}; qs.docs.forEach(d=>{ T.rwT[d.id] = d.data()||{}; }); clearTimeout(T.liveT); T.liveT = setTimeout(liveRedraw, 500); };
-  try{ T.rwUnsub = col.onSnapshot(take, ()=>{}); }catch(e){ col.get().then(take).catch(()=>{}); }
+  const mergeAll = ()=>{ const X = (T.cls && T.cls.rwx) || {}, R = T.rwRaw || {}; T.rwT = {}; new Set([...Object.keys(R), ...Object.keys(X)]).forEach(u=> T.rwT[u] = rwMerge(R[u], X[u])); };
+  const take = qs=>{ if(!T.cls || T.cls.code!==code) return; T.rwRaw = {}; qs.docs.forEach(d=>{ T.rwRaw[d.id] = d.data()||{}; }); mergeAll(); clearTimeout(T.liveT); T.liveT = setTimeout(liveRedraw, 500); };
+  T.rwRaw = {}; mergeAll();
+  try{ T.rwUnsub = col.onSnapshot(take, ()=>{ T.rwFallback = true; mergeAll(); }); }catch(e){ col.get().then(take).catch(()=>{ T.rwFallback = true; mergeAll(); }); }
 }
 function rwDialog(p, kind){
   const old = document.getElementById('bkModal'); if(old) old.remove();
@@ -2470,6 +2486,107 @@ function renderRw(){
   };
 }
 function rwGiftRow(g){ return `<div class="rw-gr" data-id="${esc(g.id)}" style="display:flex;gap:6px;margin-bottom:6px;align-items:center"><input class="gi" value="${esc(g.icon||'🎁')}" style="width:46px;text-align:center"><input class="gn" value="${esc(g.name)}" placeholder="Tên quà" style="flex:1"><input class="gx" type="number" value="${+g.xu||0}" style="width:80px"> xu <button class="gchip" data-del>✖</button></div>`; }
+
+/* ===== 📒 Sổ điểm → 📅 Theo ngày / 🎯 Theo kỹ năng: chi tiết bài đã làm, theo từng kỹ năng ===== */
+const BD_SK = [
+  {g:'L', label:'Listening', icon:'🎧', day:['listening']},
+  {g:'R', label:'Reading', icon:'📖', day:['reading']},
+  {g:'S', label:'Speaking', icon:'🗣️', day:['speaking']},
+  {g:'W', label:'Writing', icon:'✍️', day:['writing']},
+  {g:'P', label:'Part 1 theo chủ đề', icon:'🎯', day:['part1']},
+  {g:'C', label:'Đề Cam & từ vựng Cam', icon:'📘', day:['cam']},
+  {g:'V', label:'Ôn tập', icon:'🔁', day:['review']},
+];
+const bdSkOf = tid=>{ try{ const g = grSkillOf(tid); if(g) return g; }catch(e){} return /^CAM/.test(tid) ? 'C' : 'V'; };
+const bdDay = ms=>{ const x = new Date(ms); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
+const bdPct = (c,t)=> t ? Math.round(c/t*100) : null;
+/* Tất cả bài học sinh đã làm trong một ngày: [{g, tid, unit, kind, t, res, pct, n, at}] */
+function bdItems(s, d){
+  const out = [], on = at=> at && bdDay(at)===d;
+  const add = o=> out.push(o);
+  ((s && s.topics) || []).forEach(tp=>{
+    const tid = tp.id, g = bdSkOf(tid), unit = bkUnitName(tid);
+    let acts = []; try{ acts = SCX.acts(tid) || []; }catch(e){}
+    Object.entries(tp.actd || {}).forEach(([aid, x])=>{ if(!x || !on(x[3])) return; const a = acts.find(y=>y.id===aid);
+      add({g, tid, unit, kind:'✏️ Practice', t: a ? a.title : aid, res: `${x[0]}/${x[1]}`, pct: bdPct(x[0], x[1]), n: x[2]||1, at: x[3]}); });
+    let games = []; try{ games = SCX.games() || []; }catch(e){}
+    Object.entries(tp.games || {}).forEach(([gid, x])=>{ if(!x || !on(x.at)) return; const gm = games.find(y=>y.id===gid);
+      add({g, tid, unit, kind:'🎮 Game', t: gm ? gm.title : gid, res: x.t ? `${x.c}/${x.t}` : (x.s ? '★'.repeat(x.s) : ''), pct: bdPct(x.c, x.t), n: x.n||1, at: x.at}); });
+  });
+  Object.values((typeof rdOf==='function' ? rdOf({summary: s || {}}) : {}) || {}).forEach(e=>{ if(!e || !on(e.at)) return; const tid = e.tid || '';
+    const sc = e.test && e.ten!=null ? e.ten : (e.tot ? Math.round(e.sc/e.tot*100)/10 : null);
+    add({g: tid ? bdSkOf(tid) : 'R', tid, unit: tid ? bkUnitName(tid) : '', kind: e.test ? '🧪 Bài kiểm tra' : e.part==='pre' ? '📗 Pre-' + (bdSkOf(tid)==='L'?'Listening':'Reading') : e.part==='post' ? '📕 Post-' + (bdSkOf(tid)==='L'?'Listening':'Reading') : '📄 Bài làm', t: e.title || '', res: (e.tot ? `${e.sc}/${e.tot}` : '') + (e.test && e.ten!=null ? ` · ${e.ten}/10` : ''), pct: e.tot ? bdPct(e.sc, e.tot) : (sc!=null ? sc*10 : null), n: e.tries||1, at: e.at}); });
+  Object.entries((s && s.cam) || {}).forEach(([id, o])=>{ if(!o || !on(o.l)) return; const [k, sk, p] = id.split('|');
+    add({g:'C', tid:'', unit:`Cam ${k}`, kind:'📘 Đề Cam', t: `${sk==='r'?'Reading':'Listening'} ${p==='full'?'full test':/^v/.test(p)?'vocab test':'part '+p}`, res: o.b ? `${o.b[0]}/${o.b[1]}` : '', pct: o.b ? bdPct(o.b[0], o.b[1]) : null, n: o.n||1, at: o.l}); });
+  [['wt1', typeof WT1_BANK!=='undefined' ? WT1_BANK : [], 'Writing Task 1'], ['wt2', typeof WT2_BANK!=='undefined' ? WT2_BANK : [], 'Writing Task 2'], ['wt2f', typeof WT2F_BANK!=='undefined' ? WT2F_BANK : [], 'Task 2 cuối khóa']].forEach(([k, B, lb])=>{
+    Object.entries((s && s[k]) || {}).forEach(([id, x])=>{ if(!x || !on(x.at)) return; const q = B.find(y=>y.id===id);
+      add({g:'W', tid:'', unit: lb, kind:'📝 Bài viết', t: q ? q.name : id, res: x.ov!=null ? 'band '+x.ov : '', pct: null, n: x.n||1, at: x.at, extra: x.w ? x.w+' từ' : ''}); }); });
+  ((s && s.spx) || []).forEach(x=>{ if(!x || !on(x.at)) return; const ov = x.est && (x.est.ov ?? x.est.overall);
+    add({g:'S', tid:'', unit:'Thi Speaking cuối khóa', kind:'🎤 Thi nói', t: x.test && x.test!=='random' ? 'Đề '+x.test.slice(1) : 'Đề ngẫu nhiên', res: ov!=null ? 'band '+ov : '', pct: null, n:1, at: x.at}); });
+  [['aisp','🤖 Luyện nói AI'], ['aifc','🔮 Speaking Forecast']].forEach(([k, lb])=>{ const a = s && s[k]; if(!a) return;
+    (a.r || []).forEach(x=>{ if(!on(x.at)) return; add({g:'S', tid: x.u||'', unit: lb, kind:'🎙️ Part '+x.p, t: x.q, res: 'band '+x.b, pct: null, n: x.n||1, at: x.at}); }); });
+  return out.sort((a,b)=> (a.at||0)-(b.at||0));
+}
+/* phút học theo kỹ năng trong ngày (từ đồng hồ học thật) */
+function bdMin(s, d){ const D = ((s && s.days) || {})[d] || {}, o = {}; let tot = 0;
+  Object.entries(D).forEach(([k,v])=>{ if(k.includes(':') || !v) return; const sk = BD_SK.find(x=> x.day.includes(k)); const g = sk ? sk.g : 'V'; o[g] = (o[g]||0) + (v.m||0); tot += v.m||0; });
+  return {o, tot}; }
+function bdCss(){ if(document.getElementById('bdCss')) return; const c = document.createElement('style'); c.id = 'bdCss';
+  c.textContent = `.bd-sk{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.bd-sk button{border:1.5px solid #e2d8c9;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.bd-sk button.on{background:#1f2a44;color:#fff;border-color:#1f2a44}
+  .bd-cell b{display:block;font-size:14px}.bd-cell small{display:block;font-size:11px;opacity:.85}
+  .bd-st{border:1.5px solid #eadfd0;border-radius:14px;margin:10px 0;overflow:hidden}.bd-st>summary{padding:10px 14px;cursor:pointer;font-weight:700;background:#faf6f0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.bd-st>summary small{font-weight:500;color:#6b6457}
+  .bd-g{padding:4px 14px 10px}.bd-g h4{margin:10px 0 4px}.bd-u{margin:6px 0 2px;font-weight:600;color:#1f4e8c}
+  .bd-t{width:100%;border-collapse:collapse;font-size:13.5px}.bd-t td,.bd-t th{border-bottom:1px solid #f1ebe2;padding:5px 6px;text-align:left}.bd-t th{font-size:12px;color:#6b6457;font-weight:600}
+  .bd-p{display:inline-block;min-width:44px;text-align:center;border-radius:8px;padding:2px 6px;font-weight:700}.bd-p.g{background:#e3f6e8;color:#11642c}.bd-p.b{background:#e6f0fd;color:#1a4f8f}.bd-p.y{background:#fff6d6;color:#7a5a00}.bd-p.r{background:#fde8e6;color:#9b1c13}`;
+  document.head.appendChild(c); }
+const bdCls = p=> p==null ? '' : p>=80 ? 'g' : p>=60 ? 'b' : p>=40 ? 'y' : 'r';
+function bdDetail(p, d, g){
+  const s = bkSum(p), all = bdItems(s, d).filter(x=> !g.sk || x.g===g.sk), M = bdMin(s, d);
+  const tlog = Object.entries((s && s.tlog) || {}).filter(([tid,o])=> o.d && o.d[d] && (!g.sk || bdSkOf(tid)===g.sk)).map(([tid,o])=>({tid, g: bdSkOf(tid), m: o.d[d][0]||0}));
+  const sks = BD_SK.filter(k=> (!g.sk || k.g===g.sk) && (all.some(x=>x.g===k.g) || tlog.some(x=>x.g===k.g) || (M.o[k.g]||0) >= 1));
+  if(!sks.length) return '<p class="muted" style="padding:4px 14px">Không làm bài nào trong ngày này.</p>';
+  return sks.map(k=>{ const L = all.filter(x=>x.g===k.g), units = [...new Set(L.map(x=>x.unit).concat(tlog.filter(x=>x.g===k.g).map(x=>bkUnitName(x.tid))))];
+    return `<div class="bd-g"><h4>${k.icon} ${k.label} <span class="muted" style="font-weight:400;font-size:13px">· ${Math.round(M.o[k.g]||0)} phút · ${L.length} bài</span></h4>
+      ${units.map(u=>{ const R = L.filter(x=>x.unit===u), tm = tlog.find(x=> bkUnitName(x.tid)===u);
+        return `<div class="bd-u">${esc(u||'Khác')}${tm ? ` <span class="muted" style="font-weight:400">· ${Math.round(tm.m)} phút trong unit</span>` : ''}</div>
+          ${R.length ? `<table class="bd-t"><tr><th>Loại</th><th>Bài</th><th>Kết quả</th><th>% đúng</th><th>Lượt</th><th>Lúc</th></tr>${R.map(x=>`<tr><td>${x.kind}</td><td>${esc(x.t)}${x.extra?` <small class="muted">${esc(x.extra)}</small>`:''}</td><td>${esc(x.res||'')}</td><td>${x.pct!=null?`<span class="bd-p ${bdCls(x.pct)}">${x.pct}%</span>`:'–'}</td><td>${x.n}</td><td>${new Date(x.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</td></tr>`).join('')}</table>`
+            : '<div class="muted" style="font-size:13px">Học từ vựng / xem bài (Learn, Review) – chưa có bài chấm điểm.</div>'}`; }).join('') || '<div class="muted" style="font-size:13px">Có thời gian học nhưng chưa nộp bài nào.</div>'}</div>`; }).join('');
+}
+bkDayView = function(ppl, stu, g){
+  bdCss();
+  const days = []; for(let i=6;i>=0;i--) days.push(addDays(g.day, -i));
+  const list = stu ? [stu] : ppl, SKS = g.sk ? BD_SK.filter(k=>k.g===g.sk) : BD_SK;
+  const chips = `<div class="bd-sk"><span class="muted" style="align-self:center">Kỹ năng:</span><button data-bsk="" class="${!g.sk?'on':''}">Tất cả</button>${BD_SK.map(k=>`<button data-bsk="${k.g}" class="${g.sk===k.g?'on':''}">${k.icon} ${k.label}</button>`).join('')}</div>`;
+  const rowsData = list.map(p=>{ const s = bkSum(p), I = bdItems(s, g.day), M = bdMin(s, g.day); return {p, I, M}; });
+  const main = `<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th><th>${g.sk ? 'Thời gian '+SKS[0].label : 'Tổng thời gian'}</th>${SKS.map(k=>`<th>${k.icon} ${k.label}<div style="font-weight:400;font-size:11px">phút · số bài · % đúng</div></th>`).join('')}</tr></thead><tbody>
+    ${rowsData.map(({p, I, M})=>{ const tot = g.sk ? (M.o[g.sk]||0) : M.tot;
+      return `<tr><td class="sc-n"><a data-go='${JSON.stringify({who:p.uid})}'>${esc(p.name||'')}</a></td><td>${tot>=1 ? Math.round(tot)+' phút' : '<span class="muted">chưa học</span>'}</td>
+        ${SKS.map(k=>{ const L = I.filter(x=>x.g===k.g), m = Math.round(M.o[k.g]||0), ps = L.map(x=>x.pct).filter(x=>x!=null), av = ps.length ? Math.round(ps.reduce((a,b)=>a+b,0)/ps.length) : null;
+          if(!m && !L.length) return '<td class="sc-c e">–</td>';
+          return `<td class="sc-c bd-cell ${av!=null ? SC.cls(av) : 'b'}"><b>${m} phút</b><small>${L.length} bài${av!=null?' · '+av+'%':''}</small></td>`; }).join('')}</tr>`; }).join('')}
+    </tbody></table></div>`;
+  const det = `<h3 style="margin:18px 0 4px">📋 Bài đã làm ngày ${dmy(g.day)}${g.sk ? ' · '+SKS[0].icon+' '+SKS[0].label : ''}</h3>
+    <p class="muted" style="font-size:13px;margin:0 0 6px">Theo từng kỹ năng → unit → từng bài: kết quả, % đúng, số lượt và giờ làm. Bấm tên em để mở/đóng.</p>
+    ${rowsData.filter(({I, M})=> I.length || M.tot>=1).map(({p, I, M})=>`<details class="bd-st" ${list.length===1 || rowsData.length<=3 ? 'open' : ''}><summary>${esc(p.name||'')} <small>${Math.round(g.sk ? (M.o[g.sk]||0) : M.tot)} phút · ${I.filter(x=>!g.sk || x.g===g.sk).length} bài</small></summary>${bdDetail(p, g.day, g)}</details>`).join('') || '<p class="muted">Chưa em nào học trong ngày này.</p>'}`;
+  const week = `<h3 style="margin:18px 0 6px">Thời gian học 7 ngày (phút)${g.sk ? ' · '+SKS[0].icon+' '+SKS[0].label : ''}</h3>
+    <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th>${days.map(d=>`<th>${VN_DOW_S[dowOf(d)]} ${d.slice(8)}/${d.slice(5,7)}</th>`).join('')}<th>Tổng</th><th>Số bài</th></tr></thead><tbody>
+    ${list.map(p=>{ const s = bkSum(p); let tot = 0, nb = 0; const cells = days.map(d=>{ const M = bdMin(s, d), m = Math.round(g.sk ? (M.o[g.sk]||0) : M.tot), n = bdItems(s, d).filter(x=>!g.sk || x.g===g.sk).length; tot += m; nb += n;
+        return `<td class="sc-c ${m>=20?'g':m>=10?'b':m>0?'y':'e'}" data-go='${JSON.stringify({day:d})}' style="cursor:pointer" title="${n} bài"><b>${m||'–'}</b>${n?`<small>${n} bài</small>`:''}</td>`; }).join('');
+      return `<tr><td class="sc-n">${esc(p.name||'')}</td>${cells}<td><b>${tot}</b></td><td>${nb}</td></tr>`; }).join('')}</tbody></table></div>
+    <p class="sc-legend">Xanh lá: học từ 20 phút/ngày${g.sk ? ' với kỹ năng này' : ''}. Bấm vào ô để xem ngày đó. Thời gian chỉ tính khi trang đang mở, đang được chọn và học sinh đang thao tác (treo máy không tính). Bài Learn/Review (học thẻ từ) không có điểm nên chỉ hiện thời gian.</p>`;
+  setTimeout(()=>{ document.querySelectorAll('[data-bsk]').forEach(b=> b.onclick = ()=>{ g.sk = b.dataset.bsk || null; render(); }); }, 0);
+  return `<div class="card">${chips}${main}${det}${week}</div>`;
+};
+/* nút 🎯 Theo kỹ năng trong Sổ điểm */
+{ const _rb = renderBook;
+  renderBook = function(){ _rb.apply(this, arguments);
+    const g = T.bk || {}, nb = document.querySelector('[data-bm="ngay"]'); if(!nb) return;
+    const b = document.createElement('button'); b.className = 'gchip' + (g.mode==='ngay' && g.sk ? ' on' : ''); b.textContent = '🎯 Theo kỹ năng';
+    if(g.mode==='ngay' && g.sk) nb.classList.remove('on');
+    b.onclick = ()=>{ g.mode = 'ngay'; g.sk = g.sk || 'L'; render(); };
+    nb.onclick = ()=>{ g.mode = 'ngay'; g.sk = null; render(); };
+    nb.after(b); };
+}
 
 /* ===== GIÁO VIÊN: 🎤 Thi Speaking cuối khóa (xem video, dấu hiệu gian lận, chấm theo band descriptors) ===== */
 const SPX_DESC = {
@@ -3335,25 +3452,26 @@ function wt2fGradeDlg(p, id, r, g){
 }
 
 /* ===== GIÁO VIÊN: 🤖 Luyện nói với AI – theo dõi học sinh ===== */
-function renderAisp(){
+function renderAisp(key){
+  key = key || 'aisp'; const FC = key==='aifc';
   SC.css();
   const P = $('panel'), ppl = people();
   const bc = b=> b==null ? '#999' : b>=6.5 ? '#0f9d58' : b>=5.5 ? '#2e7dd7' : b>=4.5 ? '#e08a00' : '#d93025';
   const d7 = (()=>{ const o = []; const d = new Date(); for(let i=0;i<7;i++){ o.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')); d.setDate(d.getDate()-1); } return o; })();
-  const rows = ppl.map(p=>{ const a = bkSum(p).aisp || null; return {p, a}; }).sort((x,y)=> ((y.a||{}).n||0) - ((x.a||{}).n||0));
+  const rows = ppl.map(p=>{ const a = bkSum(p)[key] || null; return {p, a}; }).sort((x,y)=> ((y.a||{}).n||0) - ((x.a||{}).n||0));
   const act = rows.filter(r=> r.a && r.a.n).length;
   const unitN = u=>{ const c = (typeof CATALOG!=='undefined' ? CATALOG : []).find(c=>c.id===u); return c ? c.label.replace(/^.*· */,'') : u; };
-  P.innerHTML = `<div class="card"><h3 style="margin-top:0">🤖 Luyện nói với AI</h3>
+  P.innerHTML = `<div class="card"><h3 style="margin-top:0">${FC ? '🔮 Luyện nói theo Forecast' : '🤖 Luyện nói với AI'}</h3>
     <div style="background:#f6f2ff;border:1.5px solid #d9c9ff;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.6;margin-bottom:10px">
-      Học sinh vào <b>Pre-IELTS → Speaking → 🤖 Luyện nói với AI</b>, chọn câu hỏi Part 1/2/3 theo unit, ghi âm câu trả lời. Máy chép lại lời nói, ước tính band 4 tiêu chí, chỉ lỗi và cho nghe câu mẫu.
-      Band ở đây là <b>điểm máy ước tính để luyện tập</b>. Muốn giao cả topic: <b>Giao bài mới → Speaking → 🤖 Luyện nói AI</b>.</div>
+      Học sinh vào <b>${FC ? 'mục 🔮 Speaking Forecast (nút cạnh Pre-IELTS · IELTS)' : 'Pre-IELTS → Speaking → 🤖 Luyện nói với AI'}</b>, chọn câu hỏi Part 1/2/3, ghi âm câu trả lời. Máy chép lại lời nói, ước tính band 4 tiêu chí, chỉ lỗi và cho nghe câu mẫu.
+      Band ở đây là <b>điểm máy ước tính để luyện tập</b>. ${FC ? '' : 'Muốn giao cả topic: <b>Giao bài mới → Speaking → 🤖 Luyện nói AI</b>.'}</div>
     <p><b>${act}</b>/${ppl.length} học sinh đã luyện.</p>
     <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th><th>Câu đã luyện</th><th>Lượt</th><th>Band TB</th><th>P1 · P2 · P3</th><th>Số câu 7 ngày</th><th>Gần nhất</th><th></th></tr></thead><tbody>
     ${rows.map(({p,a},k)=>{ if(!a || !a.n) return `<tr><td class="sc-n">${esc(p.name)}</td><td colspan="7" class="muted">Chưa luyện</td></tr>`;
       const wk = d7.reduce((s,d)=> s + ((a.d||{})[d]||0), 0), last = (a.r||[])[0];
       return `<tr><td class="sc-n">${esc(p.name)}</td><td><b>${a.n}</b>/${a.tot}</td><td>${a.att||a.n}</td><td><b style="color:${bc(a.avg)}">${a.avg??'–'}</b></td><td>${a.p[1]} · ${a.p[2]} · ${a.p[3]}</td><td>${wk}</td><td>${last?new Date(last.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–'}</td><td><button class="btn small ghost" data-ax="${k}">Xem câu trả lời</button></td></tr>
         <tr data-ar="${k}" style="display:none"><td colspan="8" style="background:#faf8ff;text-align:left">
-          <div style="font-size:13px;margin-bottom:6px">Theo unit: ${Object.keys(a.ut||{}).filter(u=>(a.u||{})[u]).map(u=>`${esc(unitN(u))} <b>${a.u[u]}/${a.ut[u]}</b>`).join(' · ') || '–'}</div>
+          <div style="font-size:13px;margin-bottom:6px">${FC?'Theo chủ đề':'Theo unit'}: ${Object.keys(a.ut||{}).filter(u=>(a.u||{})[u]).map(u=>`${esc(FC ? u : unitN(u))} <b>${a.u[u]}/${a.ut[u]}</b>`).join(' · ') || '–'}</div>
           ${(a.r||[]).map(x=>`<div style="border-top:1px solid #eee;padding:6px 0"><b style="color:${bc(x.b)}">${x.b}</b> <span class="muted">Part ${x.p} · ${new Date(x.at).toLocaleString('vi-VN')} · ${x.n} lần · tốt nhất ${x.best}</span><div><b>${esc(x.q)}</b></div><div style="font-style:italic;color:#444">“${esc(x.tx)}”</div></div>`).join('')}
         </td></tr>`; }).join('')}
     </tbody></table></div></div>`;
@@ -3756,6 +3874,113 @@ function renderDayRep(){
     const txt = `BÁO CÁO CUỐI NGÀY ${d.split('-').reverse().join('/')} – Lớp ${T.cls.name||T.cls.code}\n` + A.map((a,i)=>`Bài ${i+1}: ${stTitle(a)} (hạn ${(a.due||'').split('-').reverse().join('/')})`).join('\n') + '\n\n' +
       rows.map(r=>`${r.s.name}: xong ${r.done}/${A.length} bài · ${Math.round(r.mins)} phút · ` + r.per.map((x,i)=>`B${i+1} ${x.p==null?'–':x.p+'%'}`).join(', ')).join('\n');
     navigator.clipboard.writeText(txt).then(()=> toastT('Đã sao chép báo cáo'), ()=> alert(txt)); };
+}
+
+/* ===== GIÁO VIÊN: 📆 Báo cáo tuần – khối lượng & chất lượng hoàn thành bài theo từng ngày, từng kỹ năng ===== */
+function wkNo(d){ const x = new Date(d+'T00:00:00'); x.setDate(x.getDate() + 3 - (x.getDay()+6)%7); const w1 = new Date(x.getFullYear(), 0, 4); return 1 + Math.round(((x - w1)/86400000 - 3 + (w1.getDay()+6)%7)/7); }
+const WK_DOW = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+/* kỹ năng của một bài cô giao */
+function wkAsgSk(a){ const S = new Set();
+  (a.topicIds||[]).forEach(t=> S.add(bdSkOf(t)));
+  (a.items||[]).forEach(it=>{ const s = String(it); if(/^wt/.test(s)) S.add('W'); else if(/^(spx|ai:)/.test(s)) S.add('S'); else if(/^cam:/.test(s)) S.add('C'); else if(s.includes('|')) S.add(bdSkOf(s.split('|')[0])); });
+  return [...S]; }
+const wkR = v=> v==null ? null : Math.round(v*10)/10;
+const wkQ = q=> q==null ? '' : q>=8 ? 'Tốt' : q>=6.5 ? 'Khá' : q>=5 ? 'Trung bình – cần xem lại lỗi sai' : 'Chưa đạt – nên làm lại';
+/* toàn bộ dòng của 1 học sinh trong tuần */
+function wkRows(s, days){
+  const S = sumOf(s), out = [], now = today();
+  days.forEach(d=>{
+    if(d > now) return;
+    const I = bdItems(S, d), M = bdMin(S, d);
+    const dueA = T.assignments.filter(a=> a.due===d);
+    BD_SK.forEach(k=>{
+      const L = I.filter(x=>x.g===k.g), m = M.o[k.g]||0, A = dueA.filter(a=> wkAsgSk(a).includes(k.g));
+      if(!L.length && m < 1 && !A.length) return;
+      /* khối lượng */
+      let kl, klc;
+      if(A.length){
+        const ps = A.map(a=>{ const p = drPct(s, a, d), cur = asgPct(s, a); return {p: p==null ? 0 : p, late: (p==null || p<80) && cur>=80}; });
+        kl = wkR(ps.reduce((t,x)=> t + Math.min(100, x.p), 0) / ps.length / 10);
+        const full = ps.filter(x=>x.p>=80).length, late = ps.filter(x=>x.late).length;
+        klc = full===ps.length ? 'Đúng hạn, đủ bài' : late ? `Nộp muộn ${late}/${ps.length} bài` : full ? `Mới xong ${full}/${ps.length} bài` : (kl>0 ? `Làm thiếu (${Math.round(kl*10)}%)` : 'Chưa làm bài');
+      } else { kl = wkR(Math.min(10, m/20*10 + Math.min(3, L.length))); klc = `Tự học ${Math.round(m)} phút${L.length?', '+L.length+' bài':''}`; }
+      /* chất lượng */
+      const ps = L.map(x=> x.pct!=null ? x.pct/10 : (/band/.test(x.res||'') ? Math.min(10, parseFloat(x.res.replace(/[^\d.]/g,''))/7.5*10) : null)).filter(x=>x!=null);
+      const cl = ps.length ? wkR(ps.reduce((a,b)=>a+b,0)/ps.length) : null;
+      const tg = L.some(x=> /band/.test(x.res||'') && x.kind==='📝 Bài viết') && (((T.rwT||{})[s.uid]||{}).wt1Grade || ((T.rwT||{})[s.uid]||{}).wt2Grade) ? 'Máy + cô' : 'Máy (tự động)';
+      out.push({d, g:k.g, sk: k.label, icon: k.icon, m: Math.round(m), n: L.length, kl, klc, cl, clc: cl==null ? 'Chưa có bài chấm điểm' : wkQ(cl) + (L.length ? ` · ${L.length} bài` : ''), who: tg, items: L, asg: A.map(a=>stTitle(a))});
+    });
+  });
+  return out;
+}
+function wkSum(rows){
+  const kl = rows.map(r=>r.kl).filter(x=>x!=null), cl = rows.map(r=>r.cl).filter(x=>x!=null);
+  const K = kl.length ? wkR(kl.reduce((a,b)=>a+b,0)/kl.length) : null, C = cl.length ? wkR(cl.reduce((a,b)=>a+b,0)/cl.length) : null;
+  return {K, C, m: rows.reduce((a,r)=>a+r.m,0), n: rows.reduce((a,r)=>a+r.n,0), days: new Set(rows.filter(r=>r.m>=1||r.n).map(r=>r.d)).size, sk: [...new Set(rows.map(r=>r.g))]};
+}
+function wkRank(K, C){ if(K==null && C==null) return {t:'Chưa học', c:'r'}; const v = ((K??0) + (C??K??0))/2; return v>=8.5 ? {t:'Xuất sắc', c:'g'} : v>=7 ? {t:'Tốt', c:'g'} : v>=5.5 ? {t:'Khá', c:'b'} : v>=4 ? {t:'Trung bình', c:'y'} : {t:'Cần cố gắng', c:'r'}; }
+function wkComment(p, rows, X){
+  const miss = rows.filter(r=> r.klc.startsWith('Chưa làm') || r.klc.startsWith('Làm thiếu')), late = rows.filter(r=> r.klc.startsWith('Nộp muộn'));
+  const weak = BD_SK.filter(k=>{ const c = rows.filter(r=>r.g===k.g && r.cl!=null).map(r=>r.cl); return c.length && c.reduce((a,b)=>a+b,0)/c.length < 6.5; }).map(k=>k.label);
+  const good = BD_SK.filter(k=>{ const c = rows.filter(r=>r.g===k.g && r.cl!=null).map(r=>r.cl); return c.length && c.reduce((a,b)=>a+b,0)/c.length >= 8; }).map(k=>k.label);
+  const t = [];
+  t.push(`Học ${X.days}/7 ngày, tổng ${X.m} phút, làm ${X.n} bài.`);
+  if(X.K!=null) t.push(`Khối lượng ${X.K}/10${miss.length ? ` – còn ${miss.length} đầu bài chưa xong` : late.length ? ` – có ${late.length} lần nộp muộn` : ' – làm đủ, đúng hạn'}.`);
+  if(X.C!=null) t.push(`Chất lượng ${X.C}/10.`);
+  if(good.length) t.push(`Làm tốt: ${good.join(', ')}.`);
+  if(weak.length) t.push(`Cần cải thiện: ${weak.join(', ')}.`);
+  if(X.days < 4) t.push('Cần học đều hơn (ít nhất 20 phút mỗi ngày).');
+  return t.join(' ');
+}
+function renderWeek(){
+  bdCss();
+  const P = $('panel'), td = today();
+  T.wk = T.wk || {d: td, who:'all'};
+  const mon = (()=>{ const x = new Date(T.wk.d+'T00:00:00'); x.setDate(x.getDate() - (x.getDay()+6)%7); return drDay(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'), 0); })();
+  const days = [0,1,2,3,4,5,6].map(i=> drDay(mon, i)), wn = wkNo(mon), code = `${mon.slice(0,4)}-W${String(wn).padStart(2,'0')}`;
+  const studs = T.students.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','vi'));
+  const data = studs.map(s=>{ const rows = wkRows(s, days), X = wkSum(rows); return {s, rows, X, R: wkRank(X.K, X.C)}; });
+  const avg = f=>{ const v = data.map(f).filter(x=>x!=null); return v.length ? wkR(v.reduce((a,b)=>a+b,0)/v.length) : '–'; };
+  const sel = T.wk.who==='all' ? data : data.filter(x=>x.s.uid===T.wk.who);
+  const dfmt = d=> `${WK_DOW[new Date(d+'T00:00:00').getDay()]} ${d.slice(8)}/${d.slice(5,7)}`;
+  P.innerHTML = `<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <h3 style="margin:0;flex:1">📆 Báo cáo tuần ${wn} · ${dmy(days[0]).slice(0,5)} – ${dmy(days[6])}</h3>
+      <button class="btn small" id="wkPrev">← Tuần trước</button><input type="date" id="wkDate" value="${T.wk.d}" max="${td}" style="width:auto"><button class="btn small" id="wkNext" ${days[6]>=td?'disabled':''}>Tuần sau →</button></div>
+    <div class="kpis" style="margin-top:12px"><div><b>${avg(x=>x.X.K)}</b><span>điểm khối lượng TB lớp</span></div><div><b>${avg(x=>x.X.C)}</b><span>điểm chất lượng TB lớp</span></div>
+      <div><b>${avg(x=>x.X.m)}</b><span>phút học TB / em</span></div><div><b>${data.filter(x=>x.X.days>=5).length}/${data.length}</b><span>em học từ 5 ngày/tuần</span></div></div>
+    <p class="muted" style="font-size:13px;margin:8px 0 0"><b>Cách chấm:</b> mỗi dòng = 1 học sinh × 1 ngày × 1 kỹ năng (đầu điểm).
+      <b>Điểm khối lượng</b>: ngày có bài cô giao hết hạn → % hoàn thành bài đó vào cuối ngày hạn (≥80% = đúng hạn, đủ bài; xong sau hạn = nộp muộn); ngày tự học → theo thời gian học (20 phút = 10 điểm) và số bài làm.
+      <b>Điểm chất lượng</b>: trung bình % đúng của các bài có chấm điểm trong ngày (Writing/Speaking: band 7.5 trở lên = 10 điểm, VD band 5.5 ≈ 7.3).</p></div>
+  <div class="card"><h3 style="margin-top:0">Tổng hợp tuần</h3><div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học viên</th><th>Mã HV</th><th>Ngày học</th><th>Phút</th><th>Số bài</th><th>Điểm khối lượng</th><th>Điểm chất lượng</th><th>Xếp loại</th><th style="text-align:left">Nhận xét</th></tr></thead><tbody>
+    ${data.map(x=>`<tr><td class="sc-n"><a data-wkw="${x.s.uid}">${esc(x.s.name||'')}</a></td><td>${esc(x.s.username||x.s.uid.slice(0,8))}</td><td>${x.X.days}/7</td><td>${x.X.m}</td><td>${x.X.n}</td>
+      <td class="sc-c ${x.X.K==null?'e':SC.cls(x.X.K*10)}"><b>${x.X.K??'–'}</b></td><td class="sc-c ${x.X.C==null?'e':SC.cls(x.X.C*10)}"><b>${x.X.C??'–'}</b></td><td><span class="bd-p ${x.R.c}">${x.R.t}</span></td>
+      <td style="text-align:left;white-space:normal;min-width:320px;font-size:12.5px">${esc(wkComment(x.s, x.rows, x.X))}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn small" id="wkXlsx">⬇️ Tải Excel (tổng hợp + chi tiết)</button><button class="btn small ghost" id="wkCopy">📋 Sao chép nhận xét gửi phụ huynh</button></div></div>
+  <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Chi tiết theo ngày · từng đầu điểm</h3>
+      <select id="wkWho"><option value="all">👥 Cả lớp</option>${studs.map(s=>`<option value="${s.uid}" ${T.wk.who===s.uid?'selected':''}>${esc(s.name||'')}</option>`).join('')}</select></div>
+    <div class="sc-wrap" style="margin-top:8px"><table class="sc-t"><thead><tr><th>Mã tuần</th><th>Mã HV</th><th>Lớp</th><th class="sc-n">Tên học viên</th><th>Thứ</th><th>Ngày</th><th>Đầu điểm</th><th>Thời gian</th><th>Điểm khối lượng</th><th>Điểm chất lượng</th><th>Người chấm</th><th style="text-align:left">Nhận xét khối lượng</th><th style="text-align:left">Nhận xét chất lượng</th><th></th></tr></thead><tbody>
+    ${sel.map(x=> x.rows.length ? x.rows.slice().reverse().map((r,i)=>`<tr><td>${wn}</td><td>${esc(x.s.username||x.s.uid.slice(0,8))}</td><td>${esc(T.cls.name||T.cls.code)}</td><td class="sc-n">${esc(x.s.name||'')}</td><td>${WK_DOW[new Date(r.d+'T00:00:00').getDay()]}</td><td>${dmy(r.d)}</td>
+        <td>${r.icon} ${r.sk}</td><td>${r.m ? r.m+' phút' : '–'}</td><td class="sc-c ${SC.cls(r.kl*10)}"><b>${r.kl.toFixed(1)}</b></td><td class="sc-c ${r.cl==null?'e':SC.cls(r.cl*10)}"><b>${r.cl!=null?r.cl.toFixed(1):'–'}</b></td><td>${r.who}</td>
+        <td style="text-align:left">${esc(r.klc)}${r.asg.length?`<div class="muted" style="font-size:11.5px">${esc(r.asg.join('; ').slice(0,90))}</div>`:''}</td><td style="text-align:left">${esc(r.clc)}</td>
+        <td>${r.items.length?`<a data-wkd="${x.s.uid}|${r.d}|${r.g}">xem bài</a>`:''}</td></tr>`).join('')
+        : `<tr><td>${wn}</td><td>${esc(x.s.username||'')}</td><td>${esc(T.cls.name||T.cls.code)}</td><td class="sc-n">${esc(x.s.name||'')}</td><td colspan="10" class="muted" style="text-align:left">Không học / không có bài trong tuần</td></tr>`).join('')}
+    </tbody></table></div><div id="wkDet"></div></div>`;
+  const go = d=>{ T.wk.d = d; renderWeek(); };
+  $('wkPrev').onclick = ()=> go(drDay(mon, -7)); $('wkNext').onclick = ()=> go(drDay(mon, 7) > td ? td : drDay(mon, 7)); $('wkDate').onchange = ()=> go($('wkDate').value || td);
+  $('wkWho').onchange = ()=>{ T.wk.who = $('wkWho').value; renderWeek(); };
+  P.querySelectorAll('[data-wkw]').forEach(a=> a.onclick = ()=>{ T.wk.who = a.dataset.wkw; renderWeek(); $('wkWho').scrollIntoView({behavior:'smooth'}); });
+  P.querySelectorAll('[data-wkd]').forEach(a=> a.onclick = ()=>{ const [uid, d, g] = a.dataset.wkd.split('|'), x = data.find(y=>y.s.uid===uid);
+    $('wkDet').innerHTML = `<details class="bd-st" open><summary>${esc(x.s.name||'')} · ${dfmt(d)}</summary>${bdDetail({uid, name:x.s.name, s:x.s}, d, {sk:g})}</details>`; $('wkDet').scrollIntoView({behavior:'smooth'}); });
+  $('wkCopy').onclick = ()=>{ const txt = `BÁO CÁO HỌC TẬP TUẦN ${wn} (${dmy(days[0])} – ${dmy(days[6])}) – Lớp ${T.cls.name||T.cls.code}\n\n` + data.map(x=>`• ${x.s.name}: ${x.R.t}. ${wkComment(x.s, x.rows, x.X)}`).join('\n');
+    navigator.clipboard.writeText(txt).then(()=> toastT('Đã sao chép nhận xét'), ()=> alert(txt)); };
+  $('wkXlsx').onclick = async ()=>{
+    try{ if(!window.XLSX) await loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'); }catch(e){ alert('Không tải được thư viện Excel. Kiểm tra mạng rồi thử lại.'); return; }
+    const sum = [['Mã tuần','Mã học viên','Lớp','Tên học viên','Ngày học','Phút học','Số bài','Điểm khối lượng','Điểm chất lượng','Xếp loại','Nhận xét']].concat(data.map(x=>[code, x.s.username||'', T.cls.name||T.cls.code, x.s.name||'', x.X.days, x.X.m, x.X.n, x.X.K, x.X.C, x.R.t, wkComment(x.s, x.rows, x.X)]));
+    const det = [['Mã tuần','Mã học viên','Lớp','Tên học viên','Thứ','Ngày tháng','Tên đầu điểm','Thời gian (phút)','Điểm khối lượng','Điểm chất lượng','Người chấm','Nhận xét khối lượng','Nhận xét chất lượng','Bài cô giao','Bài đã làm']];
+    data.forEach(x=> x.rows.forEach(r=> det.push([code, x.s.username||'', T.cls.name||T.cls.code, x.s.name||'', WK_DOW[new Date(r.d+'T00:00:00').getDay()], dmy(r.d), r.sk, r.m, r.kl, r.cl, r.who, r.klc, r.clc, r.asg.join('; '), r.items.map(i=>`${i.unit} – ${i.t} (${i.res||''})`).join('; ')])));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'Tổng hợp tuần'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), 'Chi tiết');
+    XLSX.writeFile(wb, `BaoCaoTuan_${T.cls.code}_${code}.xlsx`); };
 }
 
 /* ===== Trang giáo viên: nút "← Quay lại" nổi + nhớ các trang đã xem ===== */
