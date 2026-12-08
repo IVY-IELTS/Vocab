@@ -145,7 +145,7 @@ input,select,textarea{border-color:#DDD6D2}
     <div class="err" id="tErr"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button class="btn primary" id="tIn">Đăng nhập</button>
-      <button class="btn" id="tUp">Tạo tài khoản</button>
+      <button class="btn" id="tUp" style="display:none">Tạo tài khoản</button><p class="muted" style="font-size:13px;margin:8px 0 0">Tài khoản giáo viên do chủ sở hữu web IVY cấp. Chưa có tài khoản, cô liên hệ quản trị IVY.</p>
       <button class="btn small" id="tReset">Quên mật khẩu</button>
     </div>
   </div>
@@ -236,7 +236,7 @@ async function boot(){
     await loadClasses();
   });
   $('tIn').onclick = ()=> T.auth.signInWithEmailAndPassword($('tEmail').value.trim(), $('tPass').value).catch(e=> tErr(authMsg(e)));
-  $('tUp').onclick = ()=> T.auth.createUserWithEmailAndPassword($('tEmail').value.trim(), $('tPass').value).catch(e=> tErr(authMsg(e)));
+  $('tUp').onclick = ()=> tErr('Tài khoản giáo viên do chủ sở hữu web IVY cấp.');
   $('tReset').onclick = ()=>{ const em = $('tEmail').value.trim(); if(!em) return tErr('Cô nhập email trước.'); T.auth.sendPasswordResetEmail(em).then(()=> tErr('Đã gửi email đặt lại mật khẩu.', true)).catch(e=> tErr(authMsg(e))); };
   $('tPass').addEventListener('keydown', e=>{ if(e.key==='Enter') $('tIn').click(); });
   $('btnOut').onclick = ()=> T.auth.signOut();
@@ -1384,7 +1384,7 @@ renderPractice = function(){
 const TABS2 = [
   {id:'home',     label:'🏫 Lớp học'},
   {id:'book',     label:'📒 Sổ điểm'},
-  {id:'rw',       label:'🎁 Khen thưởng'},
+  {id:'rw',       label:'🎁 Khen thưởng & ⭐ Sao'},
   {id:'att',      label:'📅 Điểm danh'},
   {id:'assign',   label:'📌 Giao bài & 🔓 Mở khóa'},
   {id:'news',     label:'📰 Bảng tin'},
@@ -1394,12 +1394,13 @@ const TABS2 = [
   {id:'settings', label:'⚙️ Cài đặt'}
 ];
 const SUBS = {
-  report:   [['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['cam','🎯 Đề IVY Cam'],['spx','🎤 Thi Speaking'],['wt1','✍️ Writing Task 1'],['rdres','📝 Bài làm Reading'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']],
+  report:   [['dayrep','🌙 Báo cáo cuối ngày'],['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['cam','🎯 Đề IVY Cam'],['spx','🎤 Thi Speaking'],['wt1','✍️ Writing Task 1'],['rdres','📝 Bài làm Reading'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']],
   assign:   [['unlock','🔓 Mở khóa bài'],['new','📌 Giao bài mới']],
+  rw:       [['stars','⭐ Sao thưởng & tổng kết tháng'],['rw','🎁 Xu, quà & lời nhắn']],
   people:   [['list','👩‍🎓 Danh sách học sinh'],['acc','🔑 Tài khoản & mã']],
   settings: [['cls','⚙️ Lớp này'],['all','🏫 Tất cả các lớp']]
 };
-T.sub = T.sub || {report:'sum', people:'list', settings:'cls'}; T.sub.assign = T.sub.assign || 'unlock';
+T.sub = T.sub || {report:'sum', people:'list', settings:'cls'}; T.sub.assign = T.sub.assign || 'unlock'; T.sub.rw = T.sub.rw || 'stars';
 T.tab = 'home';
 
 (function setupTabs(){
@@ -1425,7 +1426,7 @@ render = function(){
   if(T.tab==='tools') return renderTools();
   if(T.tab==='prog') return renderProg();
   if(T.tab==='book') return renderBook();
-  if(T.tab==='rw') return renderRw();
+  if(T.tab==='rw') return sub==='rw' ? renderRw() : renderStars();
   if(T.tab==='reading'){ T.tab='report'; T.sub.report='rdres'; return render(); }
   if(T.tab==='report'){
     if(sub==='grades') return renderGrades();
@@ -1433,6 +1434,7 @@ render = function(){
     if(sub==='spx') return renderSpx();
     if(sub==='wt1') return renderWt1();
     if(sub==='rdres') return renderReading();
+    if(sub==='dayrep') return renderDayRep();
     if(sub==='stats') return renderStats();
     if(sub==='card') return renderCard();
     T.pr = T.pr || {mode:'sum', n:7, sk:'', uid:'', day:''}; T.pr.mode = sub; T.pr.noModes = true; return renderPractice();
@@ -2071,6 +2073,8 @@ function renderCam(){
    bài tập → unit → kỹ năng → tổng. Mỗi trang gán SCX.units / SCX.tasks.
    ===================================================================== */
 var SCX = window.SCX || {units: ()=>[], tasks: ()=>[]};
+SCX.acts = SCX.acts || (tid=> (typeof ASGCAT!=='undefined' && ASGCAT.acts && ASGCAT.acts[tid]) ? ASGCAT.acts[tid] : (typeof practiceList==='function' ? practiceList(tid).map(x=>({id:x.id, title:x.title||x.name||x.id})) : []));
+SCX.games = SCX.games || (()=> (typeof ASGCAT!=='undefined' && ASGCAT.games) ? ASGCAT.games : (typeof AR_MODES!=='undefined' ? AR_MODES.map(g=>({id:g.id, title:g.title, icon:g.icon})) : []));
 const SC = (function(){
   const SK = [
     {g:'L', label:'Listening',        icon:'🎧', col:'#257de0', items:['learn','game','practice','review','pre','post','test']},
@@ -2095,10 +2099,23 @@ const SC = (function(){
     const tl = ((s&&s.tlog)||{})[tid], x = tl && tl.x ? tl.x[actOf(g,k)] : null;
     o.min = x ? x.m||0 : 0;
     if(k==='learn' || k==='review'){ o.done = tp ? Math.round((tp.sec||{})[k]||0) : 0; return o; }
-    if(k==='game'){ o.done = tp ? Math.round((tp.sec||{}).game||0) : 0; o.score = tp && tp.acc && tp.acc.gm!=null ? tp.acc.gm/10 : null;
-      o.n = tp ? Object.values(tp.games||{}).reduce((a,y)=>a+(y.n||0),0) : 0; return o; }
-    if(k==='practice'){ o.done = tp ? Math.round((tp.sec||{}).practice||0) : 0;
-      o.score = tp && tp.acc ? avg([tp.acc.pr, tp.acc.us, tp.acc.dc, tp.acc.st].map(v=>v==null?null:v/10)) : null; return o; }
+    if(k==='game'){
+      // Game: % hoàn thành = % số từ của unit đã luyện qua game; từng game: số câu đúng / số câu đã chơi
+      o.done = tp ? Math.round((tp.sec||{}).game||0) : 0; o.acc = tp && tp.acc && tp.acc.gm!=null ? tp.acc.gm : null;
+      o.score = (tp && (o.done || o.acc!=null)) ? o.done/10 : null;
+      const G = (tp && tp.games) || {}; o.n = Object.values(G).reduce((a,y)=>a+(y.n||0),0);
+      o.sub = SCX.games().map(g=>{ const x = G[g.id]; return x ? {t:`${g.icon||''} ${g.title}`, c:x.c, tot:x.t, pct: x.t ? x.c/x.t*100 : null, stars:x.s, tries:x.n||1, at:x.at} : {t:`${g.icon||''} ${g.title}`}; });
+      return o; }
+    if(k==='practice'){
+      // Practice: mỗi dạng bài có % đạt riêng (câu đúng / tổng câu); % hoàn thành Practice = tổng % các dạng / số dạng bài của unit
+      o.done = tp ? Math.round((tp.sec||{}).practice||0) : 0;
+      o.acc = tp && tp.acc ? avg([tp.acc.pr, tp.acc.us, tp.acc.dc, tp.acc.st]) : null;
+      o.score = (tp && (o.done || o.acc!=null)) ? o.done/10 : null;
+      const A = (tp && tp.acts) || {}, D = (tp && tp.actd) || {};
+      o.sub = SCX.acts(tid).map(a=>{ const v = A[a.id], d = D[a.id];
+        return v!=null ? {t:a.title, c: d ? d[0] : null, tot: d ? d[1] : null, pct:v, tries: d ? d[2] : null, at: d ? d[3] : null} : {t:a.title}; });
+      o.nDone = o.sub.filter(x=>x.pct!=null).length;
+      return o; }
     if(k==='shadow'){ const v = tp && tp.acts && tp.acts.shadow!=null ? tp.acts.shadow : 0; o.done = v; o.has = /^PRE-S/.test(tid); return o; }
     const R = rdOf(s);
     if(k==='test'){
@@ -2204,36 +2221,50 @@ const SC = (function(){
     }
     const u = K.units.find(x=>x.tid===nav.tid);
     const uName = unitName ? unitName(u.tid) : u.tid;
-    // Tỉ trọng cố định: mọi phần CÓ CHẤM ĐIỂM của unit chia đều 100%; bài con trong một phần chia đều phần đó.
     const SCORED = ['game','practice','pre','post','test'];
     const parts = u.items.filter(i=> SCORED.includes(i.k));
     const W = parts.length ? 100/parts.length : 0;
     const f1 = v=> (Math.round(v*10)/10).toString().replace('.',',');
     const dt = at=> at ? new Date(at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '–';
+    const pc = v=> v==null ? '<span class="muted">–</span>' : `<span class="sc-pc ${cls(v)}">${Math.round(v)}%</span>`;
     let total = 0; const rows = [];
     parts.forEach(i=>{
-      const subs = (i.sub && i.sub.length) ? i.sub : [{t: i.k==='game' ? 'Các game của unit' : i.k==='practice' ? 'Các bài Practice của unit' : i.label, pct: i.score!=null ? i.score*10 : null, n:i.n, done:i.done}];
+      if(i.k==='practice' || i.k==='game'){
+        const nAll = (i.sub||[]).length, nDone = (i.sub||[]).filter(x=>x.pct!=null || x.tries).length;
+        if(i.k==='practice' && nAll) i.done = Math.round((i.sub||[]).reduce((t,x)=>t+(x.pct||0),0)/nAll*10)/10;
+        const got = i.done/100*W; total += got;
+        rows.push(`<tr class="sc-part"><td class="sc-n"><b>${i.label}</b><div class="sc-sub">${i.k==='practice' ? `đã làm ${nDone}/${nAll} dạng bài` : `đã chơi ${nDone}/${nAll} game`}</div></td>
+          <td><b>Hoàn thành ${i.done}%</b><div class="sc-sub">${i.k==='practice' ? '= tổng % đạt các dạng ÷ '+nAll+' dạng' : '= % số từ của unit đã luyện qua game'}</div></td><td>${pc(i.done)}</td>
+          <td>${f1(W)}%</td><td><b>+${f1(got)}%</b></td><td>${i.n||'–'}</td><td></td></tr>`);
+        (i.sub||[]).forEach(x=>{
+          const res = x.c!=null && x.tot ? `<b>${x.c}/${x.tot}</b> câu đúng` : x.pct!=null ? 'đã làm' : x.tries ? 'đã chơi' : '<span class="muted">chưa làm</span>';
+          const w = i.k==='practice' && nAll ? W/nAll : null;
+          rows.push(`<tr><td class="sc-n sc-in">${x.t}${x.stars!=null?` <span title="sao cao nhất">${'⭐'.repeat(Math.max(0,Math.min(3,x.stars)))}</span>`:''}</td><td>${res}</td><td>${pc(x.pct)}</td>
+            <td>${w!=null ? f1(w)+'%' : '<span class="muted" title="Game tính theo % từ đã luyện, không chia theo từng game">·</span>'}</td><td>${w!=null ? (x.pct!=null ? '+'+f1(x.pct/100*w)+'%' : '0%') : ''}</td>
+            <td>${x.tries||'–'}</td><td>${dt(x.at)}</td></tr>`);
+        });
+        return;
+      }
+      const subs = (i.sub && i.sub.length) ? i.sub : [{t:i.label}];
       const w = W/subs.length;
-      subs.forEach((x, j)=>{
-        const pct = x.pct!=null ? x.pct : (x.sc!=null && x.tot ? x.sc/x.tot*100 : null);
-        const got = pct!=null ? pct/100*w : 0; total += got;
-        const raw = x.sc!=null ? `<b>${x.sc}/${x.tot}</b> câu đúng` : pct!=null ? `đúng <b>${Math.round(pct)}%</b> các lượt` : '';
-        rows.push(`<tr><td class="sc-n">${j===0?`<b>${i.label}</b>`:''}<div style="font-weight:400;font-size:12.5px;color:#4b4438">${x.t||''}</div></td>
-          <td>${pct!=null ? raw : '<span class="muted">chưa làm</span>'}</td>
-          ${pct!=null ? cell({done: x.done!=null ? x.done : 100, score:pct/10}) : '<td class="sc-c e">–</td>'}
-          <td>${f1(w)}%</td><td>${pct!=null ? `<b>+${f1(got)}%</b>` : '0%'}</td>
-          <td>${x.tries ? x.tries : (x.n||'–')}${x.best!=null&&x.best>x.sc?`<div style="font-size:11px">cao nhất ${x.best}/${x.tot}</div>`:''}</td><td>${dt(x.at)}${x.viol?` <span title="rời trang khi làm bài">⚠️ ${x.viol}</span>`:''}</td></tr>`);
+      rows.push(`<tr class="sc-part"><td class="sc-n"><b>${i.label}</b><div class="sc-sub">${subs.length>1 ? subs.length+' bài, mỗi bài '+f1(w)+'%' : ''}</div></td><td>${i.done ? 'đã làm '+i.done+'%' : '<span class="muted">chưa làm</span>'}</td><td></td><td>${f1(W)}%</td><td></td><td></td><td></td></tr>`);
+      subs.forEach(x=>{
+        const pct = x.sc!=null && x.tot ? x.sc/x.tot*100 : null, got = pct!=null ? pct/100*w : 0; total += got;
+        rows.push(`<tr><td class="sc-n sc-in">${x.t||''}</td><td>${pct!=null ? `<b>${x.sc}/${x.tot}</b> câu đúng` : '<span class="muted">chưa làm</span>'}</td><td>${pc(pct)}</td>
+          <td>${f1(w)}%</td><td>${pct!=null ? '+'+f1(got)+'%' : '0%'}</td><td>${x.tries||'–'}${x.best!=null&&x.best>x.sc?`<div style="font-size:11px">cao nhất ${x.best}/${x.tot}</div>`:''}</td><td>${dt(x.at)}${x.viol?` <span title="rời trang khi làm bài">⚠️ ${x.viol}</span>`:''}</td></tr>`);
       });
     });
     const prog = u.items.filter(i=> !SCORED.includes(i.k));
-    return `<div class="sc-kpi"><div><b>${f1(total/10)}</b><span>điểm unit /10<br><small>tính cả bài chưa làm (= 0)</small></span></div>
-        <div><b>${u.score!=null?f1(u.score):'–'}</b><span>điểm TB các phần đã làm /10</span></div><div><b>${u.done}%</b><span>hoàn thành unit</span></div><div><b>${Math.round(u.min)} phút</b><span>thời gian học</span></div></div>
-      <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Bài tập · ${uName}</th><th>Kết quả</th><th>Điểm bài<br>(thang 10)</th><th>Chiếm % điểm unit</th><th>Đóng góp vào unit</th><th>Lượt</th><th>Làm lúc</th></tr></thead>
+    return `<style>.sc-pc{display:inline-block;min-width:44px;border-radius:7px;padding:2px 6px;font-weight:800}.sc-pc.g{background:#e3f6e8;color:#11642c}.sc-pc.b{background:#e6f0fd;color:#1a4f8f}.sc-pc.y{background:#fff6d6;color:#7a5a00}.sc-pc.r{background:#fde8e6;color:#9b1c13}.sc-pc.e{color:#999}
+        .sc-part td{background:#faf6ef!important}.sc-sub{font-weight:400;font-size:12px;color:#6b6457}.sc-in{padding-left:22px!important;font-weight:400!important}</style>
+      <div class="sc-kpi"><div><b>${f1(total)}%</b><span>hoàn thành unit (có chấm điểm)<br><small>= ${f1(total/10)}/10 · bài chưa làm tính 0</small></span></div>
+        <div><b>${u.done}%</b><span>hoàn thành chung<br><small>gồm cả Learn, Review</small></span></div><div><b>${Math.round(u.min)} phút</b><span>thời gian học unit</span></div></div>
+      <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Bài tập · ${uName}</th><th>Kết quả</th><th>% đạt của bài</th><th>Chiếm % unit</th><th>Đóng góp vào unit</th><th>Lượt</th><th>Làm lúc</th></tr></thead>
       <tbody>${rows.join('') || '<tr><td colspan="7" class="muted">Unit này chưa có bài chấm điểm.</td></tr>'}
-      <tr><td class="sc-n"><b>Tổng unit</b></td><td></td><td></td><td><b>100%</b></td><td><b>${f1(total)}%</b> = ${f1(total/10)}/10</td><td colspan="2"></td></tr></tbody></table></div>
-      ${prog.length ? `<h4 style="margin:14px 0 6px">Phần chỉ tính tiến độ (không chấm điểm)</h4><div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Phần</th><th>Hoàn thành</th><th>Lượt</th><th>Thời gian</th></tr></thead><tbody>
-        ${prog.map(i=>`<tr><td class="sc-n">${i.label}</td>${cell({done:i.done, score:null})}<td>${i.n||'–'}</td><td>${Math.round(i.min)} phút</td></tr>`).join('')}</tbody></table></div>` : ''}
-      <p class="sc-legend"><b>Cách tính:</b> unit có ${parts.length} phần chấm điểm (${parts.map(i=>i.label).join(', ')}), mỗi phần chiếm <b>${f1(W)}%</b> điểm unit; nếu một phần có nhiều bài thì các bài chia đều phần đó. <b>Đóng góp</b> = điểm % của bài × tỉ trọng. Pre/Post/Vocab Test tính <b>lần làm đầu tiên</b>; Game/Practice tính % đúng trung bình các lượt.</p>`;
+      <tr class="sc-part"><td class="sc-n"><b>Tổng unit</b></td><td></td><td></td><td><b>100%</b></td><td><b>${f1(total)}%</b></td><td colspan="2"></td></tr></tbody></table></div>
+      ${prog.length ? `<h4 style="margin:14px 0 6px">Phần chỉ tính tiến độ (không chấm điểm)</h4><div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Phần</th><th>Hoàn thành</th><th>Nghĩa là</th></tr></thead><tbody>
+        ${prog.map(i=>`<tr><td class="sc-n">${i.label}</td><td>${pc(i.done)}</td><td style="text-align:left">${i.k==='learn'?'% số từ của unit em đã học qua thẻ từ':i.k==='review'?'% số từ em đã thuộc (ôn đúng nhiều lần)':i.k==='shadow'?'% câu Shadowing đã luyện':''}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <p class="sc-legend"><b>Cách đọc:</b> mỗi dòng là một bài; <b>% đạt của bài</b> = số câu đúng ÷ số câu của bài đó. Unit có ${parts.length} phần chấm điểm (${parts.map(i=>i.label).join(', ')}), mỗi phần chiếm <b>${f1(W)}%</b>. Practice chia đều cho các dạng bài (dạng chưa làm = 0%). Game tính theo % số từ đã luyện qua game; từng game chỉ để xem em chơi đúng bao nhiêu. Pre/Post/Vocab Test tính <b>lần làm đầu tiên</b>.</p>`;
   }
   function crumbs(nav, rootLabel, unitName){
     const c = [`<a data-sgo='{}'>${rootLabel}</a>`];
@@ -3347,6 +3378,171 @@ function renderAssign(){
       ${rows.map(({s,p,d})=>`<tr><td>${esc(s.name)}</td><td>${bar(p)}</td>${its.map(it=>{ const x = d.find(y=>y.it===it); return `<td>${x==null ? '<span class="muted">—</span>' : `<span class="gv ${grCls(x.v, true)}">${x.v}%</span>`}</td>`; }).join('')}<td>${p>=80?'<span class="pill g">Hoàn thành</span>':a.due&&a.due<today()?'<span class="pill r">Chưa xong · trễ hạn</span>':p>0?'<span class="pill y">Đang làm</span>':'<span class="pill n">Chưa làm</span>'}</td></tr>`).join('')}
       </tbody></table></div><p class="muted">Game: 100% khi chơi xong ít nhất 1 lượt. Practice: % làm đúng. Learn/Review: % số từ. Đề Writing, thi Speaking, đề Cam: 100% khi em đã nộp. Tổng ≥ 80% là hoàn thành.</p>`);
   });
+}
+
+/* ===== GIÁO VIÊN: ⭐ sao thưởng tự động · nhắc nhở tự động · tổng kết tháng ===== */
+const STAR_DEF = [{min:60, s:1},{min:80, s:2},{min:90, s:3}];
+const AUTO_DEF = {khen:true, pre:true, late:true};
+const stTiers = ()=> (T.cls && T.cls.starTiers && T.cls.starTiers.length) ? T.cls.starTiers.slice().sort((a,b)=>a.min-b.min) : STAR_DEF;
+const stAuto = ()=> Object.assign({}, AUTO_DEF, (T.cls && T.cls.autoRw) || {});
+const stOf = p=>{ let n = 0; stTiers().forEach(t=>{ if(p >= t.min) n = t.s; }); return n; };
+const stTitle = a=> a.title || (a.topicIds||[]).map(topicName).join(', ') || asgItems(a).map(asgItemName).join(', ');
+// % dùng để tính sao: % cao nhất em đạt trước hạn (em tự ghi) ; nếu chưa hết hạn thì lấy % hiện tại
+function stPct(s, a){
+  const best = ((sumOf(s).asgBest||{})[a.id]||{}).p;
+  const live = (!a.due || a.due >= today()) ? asgPct(s, a) : null;
+  return Math.max(best||0, live||0);
+}
+function stGot(uid, a){ const r = (T.rwT||{})[uid] || {}; return Math.max(+((r.stars||{})[a.id])||0, 0); }
+function stEarned(s, a){ return Math.max(stOf(stPct(s, a)), stGot(s.uid, a)); }
+const stDay = (d, n)=>{ const x = new Date(d+'T00:00:00'); x.setDate(x.getDate()+n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
+
+/* ---------- chạy tự động mỗi khi trang giáo viên đang mở ---------- */
+let ST_BUSY = false;
+async function starAutoRun(){
+  if(ST_BUSY || !T.cls || !T.db || !T.students || !T.assignments || !T.rwT) return;
+  ST_BUSY = true;
+  try{
+    const auto = stAuto(), td = today(), t1 = stTiers()[0] || {min:60};
+    for(const s of T.students){
+      const r = T.rwT[s.uid] || {}, give = {}, rem = {}, msgs = [];
+      for(const a of T.assignments){
+        const p = stPct(s, a), n = stOf(p), had = +((r.stars||{})[a.id])||0;
+        if(auto.khen && n > had){ give[a.id] = n; msgs.push({kind:'khen', text:`⭐ Em đạt ${p}% bài “${stTitle(a)}” → ${n} sao! ${n>=3?'Xuất sắc! 🏆':'Cố lên để được thêm sao nhé!'}`}); }
+        const R = r.remind || {};
+        if(auto.pre && a.due && (a.due===td || a.due===stDay(td,1)) && p < t1.min && !R[a.id+'|pre']){ rem[a.id+'|pre'] = Date.now(); msgs.push({kind:'nhac', text:`⏰ Bài “${stTitle(a)}” hết hạn ${a.due===td?'hôm nay':'ngày mai'} (${a.due.split('-').reverse().join('/')}). Em mới đạt ${p}%, cần ${t1.min}% để có sao – em vào làm ngay nhé!`}); }
+        if(auto.late && a.due && a.due < td && a.due >= stDay(td,-3) && p < t1.min && !R[a.id+'|late']){ rem[a.id+'|late'] = Date.now(); msgs.push({kind:'nhac', text:`📌 Bài “${stTitle(a)}” đã quá hạn, em mới đạt ${p}%. Em hoàn thành bài để không bị hổng kiến thức nhé.`}); }
+      }
+      if(!msgs.length) continue;
+      const at = Date.now(), d = {};
+      if(Object.keys(give).length) d.stars = give;
+      if(Object.keys(rem).length) d.remind = rem;
+      d.tmsg = firebase.firestore.FieldValue.arrayUnion(...msgs.map((m,i)=>({id:'a'+at.toString(36)+i+s.uid.slice(0,3), kind:m.kind, text:m.text, at:at+i, xu:0, auto:true})));
+      try{ await rwWrite(s.uid, d); const L = T.rwT[s.uid] = T.rwT[s.uid] || {}; L.stars = Object.assign({}, L.stars||{}, give); L.remind = Object.assign({}, L.remind||{}, rem); }catch(e){}
+    }
+  }finally{ ST_BUSY = false; }
+}
+setInterval(()=>{ try{ starAutoRun(); }catch(e){} }, 60000);
+{ const _lc2 = loadClass; loadClass = async function(code){ await _lc2(code); setTimeout(()=>{ try{ starAutoRun(); }catch(e){} }, 4000); }; }
+
+/* ---------- ⭐ Điểm sao tháng ---------- */
+function renderStars(){
+  const P = $('panel'), auto = stAuto(), tiers = stTiers();
+  const months = [...new Set(T.assignments.map(a=>(a.due||'').slice(0,7)).filter(Boolean).concat([today().slice(0,7)]))].sort().reverse();
+  T.stM = T.stM && months.includes(T.stM) ? T.stM : months[0];
+  const A = T.assignments.filter(a=> (a.due||'').slice(0,7)===T.stM).sort((a,b)=> String(a.due).localeCompare(String(b.due)));
+  const maxStar = tiers.length ? tiers[tiers.length-1].s : 3;
+  const rows = T.students.map(s=>({s, per: A.map(a=>({a, p: stPct(s,a), n: stEarned(s,a)}))})).map(x=> Object.assign(x, {tot: x.per.reduce((t,y)=>t+y.n,0), full: x.per.filter(y=>y.n>=maxStar).length}))
+    .sort((x,y)=> y.tot-x.tot || y.full-x.full || (x.s.name||'').localeCompare(y.s.name||'','vi'));
+  const win = ((T.cls.monthWin||{})[T.stM]) || null;
+  const medal = i=> i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+  P.innerHTML = `<div class="card"><h3 style="margin-top:0">⭐ Sao thưởng theo chỉ tiêu cô giao</h3>
+      <p class="muted" style="margin:0 0 8px;font-size:13.5px">Mỗi bài cô giao, học sinh nhận sao theo % hoàn thành <b>trước hạn nộp</b>. Web tự gửi lời khen khi em đạt mốc mới, tự nhắc trước hạn và khi quá hạn. Việc tự động chạy mỗi khi trang giáo viên đang mở (máy cô hoặc máy trợ giảng); học sinh thấy sao của mình ngay trên trang học.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+        <div><b>Mốc sao</b><table style="margin-top:4px"><thead><tr><th>Từ % hoàn thành</th><th>Số sao</th></tr></thead><tbody>
+          ${tiers.map((t,i)=>`<tr><td><input type="number" min="1" max="100" value="${t.min}" data-tmin="${i}" style="width:70px">%</td><td><input type="number" min="1" max="10" value="${t.s}" data-ts="${i}" style="width:60px"> ⭐</td></tr>`).join('')}</tbody></table>
+          <div style="display:flex;gap:6px;margin-top:6px"><button class="btn small" id="stAdd">＋ Thêm mốc</button><button class="btn small" id="stSave">💾 Lưu mốc</button></div></div>
+        <div><b>Tự động</b><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+          <label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" style="width:auto;margin:0" data-au="khen" ${auto.khen?'checked':''}> Khen + cộng sao khi em đạt mốc mới</label>
+          <label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" style="width:auto;margin:0" data-au="pre" ${auto.pre?'checked':''}> Nhắc trước hạn 1 ngày nếu chưa đạt ${tiers[0]?tiers[0].min:60}%</label>
+          <label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" style="width:auto;margin:0" data-au="late" ${auto.late?'checked':''}> Nhắc khi quá hạn mà chưa đạt</label></div>
+          <button class="btn small" id="stRun" style="margin-top:8px">▶ Chạy kiểm tra ngay</button></div>
+      </div></div>
+    <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">🏆 Tổng kết sao tháng</h3>
+        <select id="stM">${months.map(m=>`<option value="${m}" ${m===T.stM?'selected':''}>Tháng ${m.slice(5)}/${m.slice(0,4)}</option>`).join('')}</select></div>
+      <p class="muted" style="font-size:13px;margin:6px 0">Tính các bài có <b>hạn nộp trong tháng</b> này: ${A.length} bài · tối đa ${A.length*maxStar} sao. ${win ? `Đã chọn thưởng: <b>${esc(win.name)}</b> (${win.stars} sao).` : ''}</p>
+      ${A.length ? `<div class="tscroll"><table><thead><tr><th>Hạng</th><th>Học sinh</th><th>Tổng sao</th><th>Bài đạt tối đa</th>${A.map(a=>`<th title="${esc(stTitle(a))}">${esc(stTitle(a).slice(0,18))}<div style="font-weight:400;font-size:11px">hạn ${a.due.slice(8)}/${a.due.slice(5,7)}</div></th>`).join('')}<th></th></tr></thead><tbody>
+        ${rows.map((x,i)=>`<tr style="${i<3&&x.tot?'background:#fff7e0':''}"><td><b>${i+1}</b> ${x.tot?medal(i):''}</td><td><b>${esc(x.s.name||'')}</b></td><td><b style="font-size:17px">${x.tot}</b> ⭐</td><td>${x.full}/${A.length}</td>
+          ${x.per.map(y=>`<td title="${y.p}% hoàn thành">${y.n?'⭐'.repeat(Math.min(y.n,5))+(y.n>5?'+':''):'<span class="muted">–</span>'}<div style="font-size:11px">${y.p}%</div></td>`).join('')}
+          <td><button class="btn small" data-win="${esc(x.s.uid)}">🏆 Chọn thưởng</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Tháng này chưa có bài giao nào có hạn nộp.</p>'}
+    </div>`;
+  $('stM').onchange = ()=>{ T.stM = $('stM').value; renderStars(); };
+  const readT = ()=>{ const L = []; P.querySelectorAll('[data-tmin]').forEach(i=>{ const s = +P.querySelector(`[data-ts="${i.dataset.tmin}"]`).value; if(+i.value>0 && s>0) L.push({min:+i.value, s}); }); return L.sort((a,b)=>a.min-b.min); };
+  $('stAdd').onclick = ()=>{ T.cls.starTiers = readT().concat([{min:100, s:(readT().slice(-1)[0]||{s:0}).s+1}]); renderStars(); };
+  $('stSave').onclick = async ()=>{ const L = readT(); if(!L.length) return alert('Cần ít nhất 1 mốc.'); try{ await T.db.collection('classes').doc(T.cls.code).set({starTiers: L}, {merge:true}); T.cls.starTiers = L; toastT('Đã lưu mốc sao'); renderStars(); }catch(e){ alert('Chưa lưu được: '+(e.message||e)); } };
+  P.querySelectorAll('[data-au]').forEach(c=> c.onchange = async ()=>{ const v = Object.assign(stAuto(), {[c.dataset.au]: c.checked}); try{ await T.db.collection('classes').doc(T.cls.code).set({autoRw: v}, {merge:true}); T.cls.autoRw = v; toastT('Đã lưu'); }catch(e){ alert('Chưa lưu được'); } });
+  $('stRun').onclick = async ()=>{ $('stRun').disabled = true; await starAutoRun(); toastT('Đã kiểm tra và gửi khen/nhắc (nếu có)'); renderStars(); };
+  P.querySelectorAll('[data-win]').forEach(b=> b.onclick = async ()=>{
+    const x = rows.find(r=> r.s.uid===b.dataset.win); if(!x) return;
+    if(!confirm(`Chọn ${x.s.name} là bạn được thưởng tháng ${T.stM.slice(5)} (${x.tot} sao)? Web sẽ gửi lời khen cho em.`)) return;
+    try{
+      await T.db.collection('classes').doc(T.cls.code).set({monthWin: {[T.stM]: {uid:x.s.uid, name:x.s.name, stars:x.tot, at:Date.now()}}}, {merge:true});
+      T.cls.monthWin = Object.assign({}, T.cls.monthWin||{}, {[T.stM]: {uid:x.s.uid, name:x.s.name, stars:x.tot}});
+      await rwWrite(x.s.uid, {tmsg: firebase.firestore.FieldValue.arrayUnion({id:'w'+Date.now().toString(36), kind:'khen', text:`🏆 Chúc mừng em là học sinh đạt nhiều sao nhất tháng ${T.stM.slice(5)}/${T.stM.slice(0,4)} với ${x.tot} ⭐! Cô sẽ trao thưởng cho em trên lớp.`, at:Date.now(), xu:0})});
+      toastT('Đã chọn và gửi lời khen'); renderStars();
+    }catch(e){ alert('Chưa lưu được: '+(e.message||e)); }
+  });
+}
+
+/* ===== GIÁO VIÊN: 🌙 Báo cáo cuối ngày (chốt lúc 24h00) + nhắc bài 17h · 21h · 23h ===== */
+const DR_SLOTS = [17, 21, 23];
+function drDay(d, n){ const x = new Date(d+'T00:00:00'); x.setDate(x.getDate()+(n||0)); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function drCreated(a){ return a.createdAt && a.createdAt.toMillis ? drDay(new Date(a.createdAt.toMillis()).toISOString().slice(0,10)) : null; }
+// % của em ở bài a vào cuối ngày d (em tự ghi mỗi ngày); hôm nay thì lấy % hiện tại
+function drPct(s, a, d){
+  const D = sumOf(s).asgDay || {};
+  if(D[d] && D[d][a.id]!=null) return D[d][a.id];
+  if(d===today()) return asgPct(s, a);
+  // ngày trước: lấy bản ghi gần nhất trước đó
+  const ks = Object.keys(D).filter(k=> k<=d && D[k][a.id]!=null).sort(); return ks.length ? D[ks[ks.length-1]][a.id] : null;
+}
+function drActive(a, d){ const c = drCreated(a); return (!c || c <= d) && (!a.due || a.due >= d); }
+
+/* --- nhắc tự động 17h · 21h · 23h (gửi lời nhắn vào trang học sinh) --- */
+let DR_BUSY = false;
+async function drRemindRun(){
+  if(DR_BUSY || !T.cls || !T.db || !T.students || !T.assignments || !T.rwT) return;
+  if(T.cls.autoRw && T.cls.autoRw.slot===false) return;
+  const h = new Date().getHours(), slot = DR_SLOTS.filter(x=> h>=x).pop(); if(slot==null) return;
+  const td = today(), key = td+'|'+slot; DR_BUSY = true;
+  try{
+    const act = T.assignments.filter(a=> drActive(a, td) && a.due && a.due <= drDay(td, 1));
+    if(!act.length) return;
+    for(const s of T.students){
+      const r = T.rwT[s.uid] || {}, R = r.slotRem || {};
+      if(R[key]) continue;
+      const L = act.map(a=>({a, p: asgPct(s, a)})).filter(x=> x.p < 80);
+      const at = Date.now(), d = {slotRem: {[key]: at}};
+      if(L.length) d.tmsg = firebase.firestore.FieldValue.arrayUnion({id:'r'+at.toString(36)+s.uid.slice(0,3), kind:'nhac', auto:true, at, xu:0,
+        text:`⏰ ${slot}h – Em còn ${L.length} bài cô giao chưa hoàn thành: ${L.map(x=>`“${stTitle(x.a)}” ${x.p}% (hạn ${x.a.due.split('-').reverse().slice(0,2).join('/')})`).join('; ')}. ${slot===23?'Còn 1 tiếng là hết ngày, em cố lên nhé!':'Em vào làm nhé!'}`});
+      try{ await rwWrite(s.uid, d); (T.rwT[s.uid] = T.rwT[s.uid] || {}).slotRem = Object.assign({}, R, {[key]: at}); }catch(e){}
+    }
+  }finally{ DR_BUSY = false; }
+}
+setInterval(()=>{ try{ drRemindRun(); }catch(e){} }, 60000);
+{ const _lc3 = loadClass; loadClass = async function(code){ await _lc3(code); setTimeout(()=>{ try{ drRemindRun(); }catch(e){} }, 6000); }; }
+
+/* --- 🌙 Báo cáo cuối ngày --- */
+function renderDayRep(){
+  const P = $('panel'), td = today();
+  const h = new Date().getHours();
+  T.drD = T.drD || (h < 12 ? drDay(td, -1) : td);       // buổi sáng mở trang: xem báo cáo đã chốt của hôm qua
+  const d = T.drD, A = T.assignments.filter(a=> drActive(a, d)).sort((x,y)=> String(x.due).localeCompare(String(y.due)));
+  const final = d < td;
+  const st = p=> p==null ? '<span class="pill n">chưa có dữ liệu</span>' : p>=80 ? '<span class="pill g">✅ hoàn thành</span>' : p>0 ? '<span class="pill y">đang làm</span>' : '<span class="pill r">chưa làm</span>';
+  const rows = T.students.map(s=>{ const per = A.map(a=>{ const p = drPct(s,a,d), prev = drPct(s,a,drDay(d,-1)); return {a, p, gain: p!=null && prev!=null ? p-prev : p}; });
+    const done = per.filter(x=>x.p!=null && x.p>=80).length, gained = per.some(x=> (x.gain||0) > 0);
+    const mins = ((sumOf(s).days||{})[d]) ? Object.entries(sumOf(s).days[d]).reduce((t,[k,v])=> k.includes(':')?t:t+(v.m||0), 0) : 0;
+    return {s, per, done, gained, mins}; }).sort((x,y)=> x.done-y.done || (x.s.name||'').localeCompare(y.s.name||'','vi'));
+  const nDone = rows.filter(r=> A.length && r.done===A.length).length, nIdle = rows.filter(r=> !r.gained && r.done<A.length).length;
+  const dueToday = A.filter(a=> a.due===d);
+  P.innerHTML = `<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <h3 style="margin:0;flex:1">🌙 Báo cáo cuối ngày ${d.split('-').reverse().join('/')} ${final ? '<span class="pill g">đã chốt lúc 24h00</span>' : '<span class="pill y">đang cập nhật – chốt lúc 24h00</span>'}</h3>
+      <button class="btn small" id="drPrev">← Ngày trước</button><input type="date" id="drDate" value="${d}" max="${td}" style="width:auto"><button class="btn small" id="drNext" ${d>=td?'disabled':''}>Ngày sau →</button></div>
+    <div class="kpis" style="margin-top:12px"><div><b>${A.length}</b><span>bài cô giao đang mở trong ngày</span></div><div><b>${dueToday.length}</b><span>bài hết hạn ngày này</span></div>
+      <div><b>${nDone}/${T.students.length}</b><span>em xong hết bài (≥80%)</span></div><div><b style="color:${nIdle?'#8F2E24':'inherit'}">${nIdle}</b><span>em không làm thêm gì trong ngày</span></div></div>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Số liệu cuối ngày do máy học sinh tự ghi (% của từng bài lúc em học trong ngày). Nhắc tự động: web gửi lời nhắn cho em chưa xong bài lúc <b>17h, 21h, 23h</b> (khi trang giáo viên đang mở) và tự hiện nhắc trên máy em lúc em đang mở web.</p></div>
+  <div class="card">${A.length ? `<div class="tscroll"><table><thead><tr><th>Học sinh</th><th>Xong</th><th>Giờ học trong ngày</th>${A.map(a=>`<th title="${esc(stTitle(a))}">${esc(stTitle(a).slice(0,22))}<div style="font-weight:400;font-size:11px">hạn ${(a.due||'').split('-').reverse().slice(0,2).join('/')}${a.due===d?' · <b>hôm nay</b>':''}</div></th>`).join('')}</tr></thead><tbody>
+    ${rows.map(r=>`<tr><td><b>${esc(r.s.name||'')}</b></td><td><b>${r.done}/${A.length}</b></td><td>${r.mins>=1?Math.round(r.mins)+' phút':'<span class="muted">0</span>'}</td>
+      ${r.per.map(x=>`<td>${x.p!=null?`<b>${x.p}%</b>`:''} ${(x.gain||0)>0?`<small style="color:#11823b">+${x.gain}%</small>`:''}<div>${st(x.p)}</div></td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn small" id="drCopy">📋 Sao chép báo cáo (gửi phụ huynh / nhóm lớp)</button></div>` : '<p class="muted">Ngày này không có bài cô giao nào đang mở.</p>'}</div>`;
+  const go = v=>{ T.drD = v; renderDayRep(); };
+  $('drPrev').onclick = ()=> go(drDay(d,-1)); $('drNext').onclick = ()=> go(drDay(d,1)); $('drDate').onchange = ()=> go($('drDate').value || td);
+  const cp = $('drCopy'); if(cp) cp.onclick = ()=>{
+    const txt = `BÁO CÁO CUỐI NGÀY ${d.split('-').reverse().join('/')} – Lớp ${T.cls.name||T.cls.code}\n` + A.map((a,i)=>`Bài ${i+1}: ${stTitle(a)} (hạn ${(a.due||'').split('-').reverse().join('/')})`).join('\n') + '\n\n' +
+      rows.map(r=>`${r.s.name}: xong ${r.done}/${A.length} bài · ${Math.round(r.mins)} phút · ` + r.per.map((x,i)=>`B${i+1} ${x.p==null?'–':x.p+'%'}`).join(', ')).join('\n');
+    navigator.clipboard.writeText(txt).then(()=> toastT('Đã sao chép báo cáo'), ()=> alert(txt)); };
 }
 
 /* ===== Trang giáo viên: nút "← Quay lại" nổi + nhớ các trang đã xem ===== */

@@ -2499,7 +2499,8 @@ function learnProgressPct(topicId){
 // Replaying an activity OVERWRITES its previous result (not cumulative), per the "làm lại cả bài" rule.
 function recordActivityResult(activityId, correct, total){
   if(!state.practiceScores[state.currentTopic]) state.practiceScores[state.currentTopic] = {};
-  state.practiceScores[state.currentTopic][activityId] = {correct, total};
+  const prev = state.practiceScores[state.currentTopic][activityId];
+  state.practiceScores[state.currentTopic][activityId] = {correct, total, n: ((prev&&prev.n)||(prev?1:0)) + 1, at: Date.now()};
   renderPracticeScoreBar();
   saveProgress();
 }
@@ -7427,10 +7428,11 @@ function progressSummary(){
     const us = (state.useScores||{})[t.id], dc = (state.dictScores||{})[t.id], st = (state.sentScores||{})[t.id];
     const acc = {pr: pt ? Math.round(pc/pt*100) : null, gm: gt ? Math.round(gc/gt*100) : null,
       us: us && us.total ? Math.round(us.correct/us.total*100) : null, dc: dc && dc.done ? Math.round(dc.avg) : null, st: st && st.done ? Math.round(st.avg) : null};
-    const games = {}; Object.entries((state.gameBest||{})[t.id] || {}).forEach(([g, stars])=>{ games[g] = {s: stars, n: gl.filter(x=>x.game===g).length}; });
-    const acts = {}; try{ practiceList(t.id).forEach(x=>{ const r = activityRatio(t.id, x.id); if(r!=null) acts[x.id] = Math.round(r*100); }); }catch(e){}
+    const games = {}; Object.entries((state.gameBest||{})[t.id] || {}).forEach(([g, stars])=>{ const L = gl.filter(x=>x.game===g); games[g] = {s: stars, n: L.length, c: L.reduce((a,x)=>a+(x.correct||0),0), t: L.reduce((a,x)=>a+(x.total||0),0), at: L.length ? L[L.length-1].at : null}; });
+    const acts = {}, actd = {}; try{ practiceList(t.id).forEach(x=>{ const r = activityRatio(t.id, x.id); if(r!=null){ acts[x.id] = Math.round(r*100); const q = ((state.practiceScores||{})[t.id]||{})[x.id]; actd[x.id] = q ? [q.correct||0, q.total||0, q.n||1, q.at||null] : null; } }); }catch(e){}
+    let pn = 0; try{ pn = practiceList(t.id).length; }catch(e){}
     if(p.done || sec.learn || sec.game || sec.practice || sec.review || pt || gt || us || dc || st || Object.keys(games).length || Object.keys(acts).length)
-      topics.push({id:t.id, learned:p.done, total:p.total, mastered:p.mastered, sec, acc, games, acts});
+      topics.push({id:t.id, learned:p.done, total:p.total, mastered:p.mastered, sec, acc, games, acts, actd, pn});
   });
   const L = state.gameLog || [];
   const c = L.reduce((a,x)=>a+x.correct,0), t = L.reduce((a,x)=>a+x.total,0);
@@ -7597,7 +7599,7 @@ function showCloudLogin(why){
       try{ cred = await CLOUD.auth.signInWithEmailAndPassword(email, pass); }
       catch(e){
         if(e.code==='auth/network-request-failed' || e.code==='auth/too-many-requests') throw e;
-        try{ cred = await CLOUD.auth.createUserWithEmailAndPassword(email, pass); isNew = true; }
+        try{ if(!window.IVY_ALLOW_SELF_SIGNUP){ err.style.color = ''; err.textContent = 'Web chỉ dành cho học viên IVY: em đăng nhập bằng tài khoản cô cấp (tên đăng nhập + mật khẩu trên phiếu). Nếu chưa có, em nhờ cô cấp nhé.'; btn.disabled = false; return; } cred = await CLOUD.auth.createUserWithEmailAndPassword(email, pass); isNew = true; }
         catch(e2){
           if(e2.code==='auth/email-already-in-use'){ err.style.color = ''; err.textContent = 'Tên này trong lớp đã có tài khoản và mã PIN chưa đúng. Em nhập lại PIN, hoặc nhờ cô đặt lại.'; btn.disabled = false; return; }
           throw e2;
@@ -45808,6 +45810,8 @@ Regarding the other countries, the amount of waste in Poland rose slightly from 
    bài tập → unit → kỹ năng → tổng. Mỗi trang gán SCX.units / SCX.tasks.
    ===================================================================== */
 var SCX = window.SCX || {units: ()=>[], tasks: ()=>[]};
+SCX.acts = SCX.acts || (tid=> (typeof ASGCAT!=='undefined' && ASGCAT.acts && ASGCAT.acts[tid]) ? ASGCAT.acts[tid] : (typeof practiceList==='function' ? practiceList(tid).map(x=>({id:x.id, title:x.title||x.name||x.id})) : []));
+SCX.games = SCX.games || (()=> (typeof ASGCAT!=='undefined' && ASGCAT.games) ? ASGCAT.games : (typeof AR_MODES!=='undefined' ? AR_MODES.map(g=>({id:g.id, title:g.title, icon:g.icon})) : []));
 const SC = (function(){
   const SK = [
     {g:'L', label:'Listening',        icon:'🎧', col:'#257de0', items:['learn','game','practice','review','pre','post','test']},
@@ -45832,10 +45836,23 @@ const SC = (function(){
     const tl = ((s&&s.tlog)||{})[tid], x = tl && tl.x ? tl.x[actOf(g,k)] : null;
     o.min = x ? x.m||0 : 0;
     if(k==='learn' || k==='review'){ o.done = tp ? Math.round((tp.sec||{})[k]||0) : 0; return o; }
-    if(k==='game'){ o.done = tp ? Math.round((tp.sec||{}).game||0) : 0; o.score = tp && tp.acc && tp.acc.gm!=null ? tp.acc.gm/10 : null;
-      o.n = tp ? Object.values(tp.games||{}).reduce((a,y)=>a+(y.n||0),0) : 0; return o; }
-    if(k==='practice'){ o.done = tp ? Math.round((tp.sec||{}).practice||0) : 0;
-      o.score = tp && tp.acc ? avg([tp.acc.pr, tp.acc.us, tp.acc.dc, tp.acc.st].map(v=>v==null?null:v/10)) : null; return o; }
+    if(k==='game'){
+      // Game: % hoàn thành = % số từ của unit đã luyện qua game; từng game: số câu đúng / số câu đã chơi
+      o.done = tp ? Math.round((tp.sec||{}).game||0) : 0; o.acc = tp && tp.acc && tp.acc.gm!=null ? tp.acc.gm : null;
+      o.score = (tp && (o.done || o.acc!=null)) ? o.done/10 : null;
+      const G = (tp && tp.games) || {}; o.n = Object.values(G).reduce((a,y)=>a+(y.n||0),0);
+      o.sub = SCX.games().map(g=>{ const x = G[g.id]; return x ? {t:`${g.icon||''} ${g.title}`, c:x.c, tot:x.t, pct: x.t ? x.c/x.t*100 : null, stars:x.s, tries:x.n||1, at:x.at} : {t:`${g.icon||''} ${g.title}`}; });
+      return o; }
+    if(k==='practice'){
+      // Practice: mỗi dạng bài có % đạt riêng (câu đúng / tổng câu); % hoàn thành Practice = tổng % các dạng / số dạng bài của unit
+      o.done = tp ? Math.round((tp.sec||{}).practice||0) : 0;
+      o.acc = tp && tp.acc ? avg([tp.acc.pr, tp.acc.us, tp.acc.dc, tp.acc.st]) : null;
+      o.score = (tp && (o.done || o.acc!=null)) ? o.done/10 : null;
+      const A = (tp && tp.acts) || {}, D = (tp && tp.actd) || {};
+      o.sub = SCX.acts(tid).map(a=>{ const v = A[a.id], d = D[a.id];
+        return v!=null ? {t:a.title, c: d ? d[0] : null, tot: d ? d[1] : null, pct:v, tries: d ? d[2] : null, at: d ? d[3] : null} : {t:a.title}; });
+      o.nDone = o.sub.filter(x=>x.pct!=null).length;
+      return o; }
     if(k==='shadow'){ const v = tp && tp.acts && tp.acts.shadow!=null ? tp.acts.shadow : 0; o.done = v; o.has = /^PRE-S/.test(tid); return o; }
     const R = rdOf(s);
     if(k==='test'){
@@ -45941,36 +45958,50 @@ const SC = (function(){
     }
     const u = K.units.find(x=>x.tid===nav.tid);
     const uName = unitName ? unitName(u.tid) : u.tid;
-    // Tỉ trọng cố định: mọi phần CÓ CHẤM ĐIỂM của unit chia đều 100%; bài con trong một phần chia đều phần đó.
     const SCORED = ['game','practice','pre','post','test'];
     const parts = u.items.filter(i=> SCORED.includes(i.k));
     const W = parts.length ? 100/parts.length : 0;
     const f1 = v=> (Math.round(v*10)/10).toString().replace('.',',');
     const dt = at=> at ? new Date(at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '–';
+    const pc = v=> v==null ? '<span class="muted">–</span>' : `<span class="sc-pc ${cls(v)}">${Math.round(v)}%</span>`;
     let total = 0; const rows = [];
     parts.forEach(i=>{
-      const subs = (i.sub && i.sub.length) ? i.sub : [{t: i.k==='game' ? 'Các game của unit' : i.k==='practice' ? 'Các bài Practice của unit' : i.label, pct: i.score!=null ? i.score*10 : null, n:i.n, done:i.done}];
+      if(i.k==='practice' || i.k==='game'){
+        const nAll = (i.sub||[]).length, nDone = (i.sub||[]).filter(x=>x.pct!=null || x.tries).length;
+        if(i.k==='practice' && nAll) i.done = Math.round((i.sub||[]).reduce((t,x)=>t+(x.pct||0),0)/nAll*10)/10;
+        const got = i.done/100*W; total += got;
+        rows.push(`<tr class="sc-part"><td class="sc-n"><b>${i.label}</b><div class="sc-sub">${i.k==='practice' ? `đã làm ${nDone}/${nAll} dạng bài` : `đã chơi ${nDone}/${nAll} game`}</div></td>
+          <td><b>Hoàn thành ${i.done}%</b><div class="sc-sub">${i.k==='practice' ? '= tổng % đạt các dạng ÷ '+nAll+' dạng' : '= % số từ của unit đã luyện qua game'}</div></td><td>${pc(i.done)}</td>
+          <td>${f1(W)}%</td><td><b>+${f1(got)}%</b></td><td>${i.n||'–'}</td><td></td></tr>`);
+        (i.sub||[]).forEach(x=>{
+          const res = x.c!=null && x.tot ? `<b>${x.c}/${x.tot}</b> câu đúng` : x.pct!=null ? 'đã làm' : x.tries ? 'đã chơi' : '<span class="muted">chưa làm</span>';
+          const w = i.k==='practice' && nAll ? W/nAll : null;
+          rows.push(`<tr><td class="sc-n sc-in">${x.t}${x.stars!=null?` <span title="sao cao nhất">${'⭐'.repeat(Math.max(0,Math.min(3,x.stars)))}</span>`:''}</td><td>${res}</td><td>${pc(x.pct)}</td>
+            <td>${w!=null ? f1(w)+'%' : '<span class="muted" title="Game tính theo % từ đã luyện, không chia theo từng game">·</span>'}</td><td>${w!=null ? (x.pct!=null ? '+'+f1(x.pct/100*w)+'%' : '0%') : ''}</td>
+            <td>${x.tries||'–'}</td><td>${dt(x.at)}</td></tr>`);
+        });
+        return;
+      }
+      const subs = (i.sub && i.sub.length) ? i.sub : [{t:i.label}];
       const w = W/subs.length;
-      subs.forEach((x, j)=>{
-        const pct = x.pct!=null ? x.pct : (x.sc!=null && x.tot ? x.sc/x.tot*100 : null);
-        const got = pct!=null ? pct/100*w : 0; total += got;
-        const raw = x.sc!=null ? `<b>${x.sc}/${x.tot}</b> câu đúng` : pct!=null ? `đúng <b>${Math.round(pct)}%</b> các lượt` : '';
-        rows.push(`<tr><td class="sc-n">${j===0?`<b>${i.label}</b>`:''}<div style="font-weight:400;font-size:12.5px;color:#4b4438">${x.t||''}</div></td>
-          <td>${pct!=null ? raw : '<span class="muted">chưa làm</span>'}</td>
-          ${pct!=null ? cell({done: x.done!=null ? x.done : 100, score:pct/10}) : '<td class="sc-c e">–</td>'}
-          <td>${f1(w)}%</td><td>${pct!=null ? `<b>+${f1(got)}%</b>` : '0%'}</td>
-          <td>${x.tries ? x.tries : (x.n||'–')}${x.best!=null&&x.best>x.sc?`<div style="font-size:11px">cao nhất ${x.best}/${x.tot}</div>`:''}</td><td>${dt(x.at)}${x.viol?` <span title="rời trang khi làm bài">⚠️ ${x.viol}</span>`:''}</td></tr>`);
+      rows.push(`<tr class="sc-part"><td class="sc-n"><b>${i.label}</b><div class="sc-sub">${subs.length>1 ? subs.length+' bài, mỗi bài '+f1(w)+'%' : ''}</div></td><td>${i.done ? 'đã làm '+i.done+'%' : '<span class="muted">chưa làm</span>'}</td><td></td><td>${f1(W)}%</td><td></td><td></td><td></td></tr>`);
+      subs.forEach(x=>{
+        const pct = x.sc!=null && x.tot ? x.sc/x.tot*100 : null, got = pct!=null ? pct/100*w : 0; total += got;
+        rows.push(`<tr><td class="sc-n sc-in">${x.t||''}</td><td>${pct!=null ? `<b>${x.sc}/${x.tot}</b> câu đúng` : '<span class="muted">chưa làm</span>'}</td><td>${pc(pct)}</td>
+          <td>${f1(w)}%</td><td>${pct!=null ? '+'+f1(got)+'%' : '0%'}</td><td>${x.tries||'–'}${x.best!=null&&x.best>x.sc?`<div style="font-size:11px">cao nhất ${x.best}/${x.tot}</div>`:''}</td><td>${dt(x.at)}${x.viol?` <span title="rời trang khi làm bài">⚠️ ${x.viol}</span>`:''}</td></tr>`);
       });
     });
     const prog = u.items.filter(i=> !SCORED.includes(i.k));
-    return `<div class="sc-kpi"><div><b>${f1(total/10)}</b><span>điểm unit /10<br><small>tính cả bài chưa làm (= 0)</small></span></div>
-        <div><b>${u.score!=null?f1(u.score):'–'}</b><span>điểm TB các phần đã làm /10</span></div><div><b>${u.done}%</b><span>hoàn thành unit</span></div><div><b>${Math.round(u.min)} phút</b><span>thời gian học</span></div></div>
-      <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Bài tập · ${uName}</th><th>Kết quả</th><th>Điểm bài<br>(thang 10)</th><th>Chiếm % điểm unit</th><th>Đóng góp vào unit</th><th>Lượt</th><th>Làm lúc</th></tr></thead>
+    return `<style>.sc-pc{display:inline-block;min-width:44px;border-radius:7px;padding:2px 6px;font-weight:800}.sc-pc.g{background:#e3f6e8;color:#11642c}.sc-pc.b{background:#e6f0fd;color:#1a4f8f}.sc-pc.y{background:#fff6d6;color:#7a5a00}.sc-pc.r{background:#fde8e6;color:#9b1c13}.sc-pc.e{color:#999}
+        .sc-part td{background:#faf6ef!important}.sc-sub{font-weight:400;font-size:12px;color:#6b6457}.sc-in{padding-left:22px!important;font-weight:400!important}</style>
+      <div class="sc-kpi"><div><b>${f1(total)}%</b><span>hoàn thành unit (có chấm điểm)<br><small>= ${f1(total/10)}/10 · bài chưa làm tính 0</small></span></div>
+        <div><b>${u.done}%</b><span>hoàn thành chung<br><small>gồm cả Learn, Review</small></span></div><div><b>${Math.round(u.min)} phút</b><span>thời gian học unit</span></div></div>
+      <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Bài tập · ${uName}</th><th>Kết quả</th><th>% đạt của bài</th><th>Chiếm % unit</th><th>Đóng góp vào unit</th><th>Lượt</th><th>Làm lúc</th></tr></thead>
       <tbody>${rows.join('') || '<tr><td colspan="7" class="muted">Unit này chưa có bài chấm điểm.</td></tr>'}
-      <tr><td class="sc-n"><b>Tổng unit</b></td><td></td><td></td><td><b>100%</b></td><td><b>${f1(total)}%</b> = ${f1(total/10)}/10</td><td colspan="2"></td></tr></tbody></table></div>
-      ${prog.length ? `<h4 style="margin:14px 0 6px">Phần chỉ tính tiến độ (không chấm điểm)</h4><div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Phần</th><th>Hoàn thành</th><th>Lượt</th><th>Thời gian</th></tr></thead><tbody>
-        ${prog.map(i=>`<tr><td class="sc-n">${i.label}</td>${cell({done:i.done, score:null})}<td>${i.n||'–'}</td><td>${Math.round(i.min)} phút</td></tr>`).join('')}</tbody></table></div>` : ''}
-      <p class="sc-legend"><b>Cách tính:</b> unit có ${parts.length} phần chấm điểm (${parts.map(i=>i.label).join(', ')}), mỗi phần chiếm <b>${f1(W)}%</b> điểm unit; nếu một phần có nhiều bài thì các bài chia đều phần đó. <b>Đóng góp</b> = điểm % của bài × tỉ trọng. Pre/Post/Vocab Test tính <b>lần làm đầu tiên</b>; Game/Practice tính % đúng trung bình các lượt.</p>`;
+      <tr class="sc-part"><td class="sc-n"><b>Tổng unit</b></td><td></td><td></td><td><b>100%</b></td><td><b>${f1(total)}%</b></td><td colspan="2"></td></tr></tbody></table></div>
+      ${prog.length ? `<h4 style="margin:14px 0 6px">Phần chỉ tính tiến độ (không chấm điểm)</h4><div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Phần</th><th>Hoàn thành</th><th>Nghĩa là</th></tr></thead><tbody>
+        ${prog.map(i=>`<tr><td class="sc-n">${i.label}</td><td>${pc(i.done)}</td><td style="text-align:left">${i.k==='learn'?'% số từ của unit em đã học qua thẻ từ':i.k==='review'?'% số từ em đã thuộc (ôn đúng nhiều lần)':i.k==='shadow'?'% câu Shadowing đã luyện':''}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <p class="sc-legend"><b>Cách đọc:</b> mỗi dòng là một bài; <b>% đạt của bài</b> = số câu đúng ÷ số câu của bài đó. Unit có ${parts.length} phần chấm điểm (${parts.map(i=>i.label).join(', ')}), mỗi phần chiếm <b>${f1(W)}%</b>. Practice chia đều cho các dạng bài (dạng chưa làm = 0%). Game tính theo % số từ đã luyện qua game; từng game chỉ để xem em chơi đúng bao nhiêu. Pre/Post/Vocab Test tính <b>lần làm đầu tiên</b>.</p>`;
   }
   function crumbs(nav, rootLabel, unitName){
     const c = [`<a data-sgo='{}'>${rootLabel}</a>`];
@@ -47859,6 +47890,93 @@ window.wt1Count = ()=> WT1_BANK.length + ' đề';
     const go = (skill, sec)=>{ try{ navSel = Object.assign(navSel||{}, {level:'pre', skill, sec}); storage.set && storage.set('nav', navSel); renderLevelNav(); renderTopicGrid(); document.getElementById('topicGrid').scrollIntoView({behavior:'smooth'}); }catch(err){} };
     if(/Đề Task 1/.test(txt)) go('writing','wt1'); else if(/Thi Speaking/.test(txt)) go('speaking','final'); else if(/Cam \d/.test(txt)) go(/Reading P/.test(txt)?'reading':'listening','cam');
   }, true);
+})();
+
+/* ===== Chỉ học viên có tài khoản cô cấp mới xem được nội dung ===== */
+(function(){
+  const st = document.createElement('style');
+  st.textContent = `body.ivy-locked #topicScreen, body.ivy-locked #topicWorkspace, body.ivy-locked #ivyBack{display:none!important}
+  #ivyGate{display:none;max-width:560px;margin:40px auto;background:#fff;border-radius:20px;padding:28px 26px;text-align:center;box-shadow:0 10px 30px #0001;border:1px solid #eee}
+  body.ivy-locked #ivyGate{display:block}#ivyGate h2{margin:6px 0 8px;font-size:22px}#ivyGate p{color:#4b5563;line-height:1.6;margin:6px 0}
+  #ivyGate button{margin-top:14px;border:0;background:#BB0000;color:#fff;font:700 16px/1 inherit;font-family:inherit;padding:14px 22px;border-radius:999px;cursor:pointer}`;
+  document.head.appendChild(st);
+  const g = document.createElement('div'); g.id = 'ivyGate';
+  g.innerHTML = `<div style="font-size:44px">🔒</div><h2>IVY Word Quest – dành riêng cho học viên IVY</h2>
+    <p>Nội dung học (từ vựng, đề luyện, bài mẫu) chỉ mở cho tài khoản <b>cô giáo cấp</b>.</p><p>Em đăng nhập bằng <b>mã lớp</b>, <b>tên đăng nhập</b> và <b>mật khẩu</b> trên phiếu cô phát.</p>
+    <button type="button" id="ivyGateBtn">🔑 Đăng nhập</button><p style="font-size:13px;margin-top:14px">Chưa có tài khoản? Em liên hệ cô giáo IVY để được cấp.</p>`;
+  const place = ()=>{ const ts = document.getElementById('topicScreen'); if(ts && !g.isConnected) ts.parentNode.insertBefore(g, ts); };
+  const isTeacher = ()=>{ try{ const u = CLOUD && CLOUD.auth && CLOUD.auth.currentUser; return !!(u && u.email && !/@hocsinh\./.test(u.email)); }catch(e){ return false; } };
+  const loggedIn = ()=> typeof currentStudent!=='undefined' && currentStudent && (currentStudent.cloud || (currentStudent.id==='giao-vien__xem-thu' && isTeacher()));
+  const sync = ()=>{ place(); document.body.classList.toggle('ivy-locked', !loggedIn()); };
+  document.addEventListener('click', e=>{ if(e.target && e.target.id==='ivyGateBtn'){ try{ showCloudLogin(); }catch(err){ const ov = document.getElementById('loginOverlay'); if(ov) ov.classList.add('show'); } } });
+  sync(); setInterval(sync, 800);
+  if(typeof enterGuest==='function'){ const _eg = enterGuest; enterGuest = function(){ const r = _eg.apply(this, arguments); sync(); return r; }; }
+})();
+
+/* ===== HỌC SINH: ⭐ sao thưởng theo % hoàn thành bài cô giao ===== */
+(function(){
+  if(typeof PERSIST_KEYS!=='undefined' && !PERSIST_KEYS.includes('asgBest')) PERSIST_KEYS.push('asgBest');
+  const DEF = [{min:60, s:1},{min:80, s:2},{min:90, s:3}];
+  const tiers = ()=>{ const c = (window.rwCls && rwCls()) || {}; return (c.starTiers && c.starTiers.length) ? c.starTiers : DEF; };
+  const starsOf = p=>{ let n = 0; tiers().slice().sort((a,b)=>a.min-b.min).forEach(t=>{ if(p >= t.min) n = t.s; }); return n; };
+  window.ivyStarsOf = starsOf;
+  // Ghi % cao nhất em đạt TRƯỚC HẠN của từng bài (để cô tính sao kể cả khi cô mở trang sau hạn)
+  function track(){
+    try{
+      if(!currentStudent || !currentStudent.cloud || typeof CLOUD==='undefined' || !(CLOUD.assignments||[]).length) return;
+      const B = state.asgBest || (state.asgBest = {}), today = localDateStr(); let ch = false;
+      CLOUD.assignments.forEach(a=>{ if(a.due && a.due < today) return; const p = assignmentProgress(a), o = B[a.id];
+        if(!o || p > o.p){ B[a.id] = {p, at: Date.now()}; ch = true; } });
+      if(ch){ saveProgress(); cloudSchedulePush && cloudSchedulePush(); }
+    }catch(e){}
+  }
+  setInterval(track, 30000); setTimeout(track, 5000);
+  if(typeof progressSummary==='function'){ const _ps = progressSummary; progressSummary = function(){ const s = _ps.apply(this, arguments); try{ s.asgBest = state.asgBest || {}; }catch(e){} return s; }; }
+  // gắn huy hiệu sao vào danh sách bài cô giao
+  setInterval(()=>{
+    try{
+      const rows = document.querySelectorAll('.hh-asg-row'); if(!rows.length || typeof CLOUD==='undefined') return;
+      const A = CLOUD.assignments || [];
+      rows.forEach((r, i)=>{ const a = A[i]; if(!a) return; const best = Math.max(((state.asgBest||{})[a.id]||{}).p||0, a.due && a.due < localDateStr() ? 0 : assignmentProgress(a)), n = starsOf(best);
+        let b = r.querySelector('.ivy-st'); if(!b){ b = document.createElement('div'); b.className = 'ivy-st'; b.style.cssText = 'font-size:13px;margin-top:4px;color:#8a5a00'; (r.querySelector('.grow')||r).appendChild(b); }
+        const nxt = tiers().slice().sort((x,y)=>x.min-y.min).find(t=> best < t.min);
+        b.innerHTML = (n ? `${'⭐'.repeat(n)} <b>${n} sao</b>` : '☆ chưa có sao') + (nxt ? ` · đạt <b>${nxt.min}%</b> để được ${nxt.s} sao` : ' · tối đa rồi, giỏi lắm!'); });
+    }catch(e){}
+  }, 1500);
+})();
+
+/* ===== HỌC SINH: ghi % bài cô giao theo từng ngày + nhắc 17h · 21h · 23h ===== */
+(function(){
+  if(typeof PERSIST_KEYS!=='undefined'){ ['asgDay','remShown'].forEach(k=>{ if(!PERSIST_KEYS.includes(k)) PERSIST_KEYS.push(k); }); }
+  const SLOTS = [17, 21, 23];
+  const pending = ()=>{ const td = localDateStr(); return (CLOUD.assignments||[]).filter(a=> !a.due || a.due >= td).map(a=>({a, p: assignmentProgress(a)})).filter(x=> x.p < 80); };
+  function dayLog(){
+    try{
+      if(!currentStudent || !currentStudent.cloud || typeof CLOUD==='undefined' || !(CLOUD.assignments||[]).length) return;
+      const td = localDateStr(), D = state.asgDay || (state.asgDay = {}), d = D[td] || (D[td] = {}); let ch = false;
+      CLOUD.assignments.forEach(a=>{ if(a.due && a.due < td) return; const p = assignmentProgress(a); if(d[a.id]!==p){ d[a.id] = p; ch = true; } });
+      Object.keys(D).sort().slice(0, -14).forEach(k=> delete D[k]);
+      if(ch){ saveProgress(); cloudSchedulePush && cloudSchedulePush(); }
+    }catch(e){}
+  }
+  function remind(){
+    try{
+      if(!currentStudent || !currentStudent.cloud || typeof CLOUD==='undefined') return;
+      const now = new Date(), h = now.getHours(), td = localDateStr(), slot = SLOTS.filter(x=> h >= x).pop(); if(slot==null) return;
+      const R = state.remShown || (state.remShown = {}), key = td+'|'+slot; if(R[key]) return;
+      const L = pending(); R[key] = 1; Object.keys(R).filter(k=> k.slice(0,10) < td).forEach(k=> delete R[k]); saveProgress();
+      if(!L.length) return;
+      const dueToday = L.filter(x=> x.a.due===td).length;
+      const msg = `⏰ <b>${slot}h – nhắc bài cô giao</b><br>Em còn <b>${L.length} bài</b> chưa đạt 80%${dueToday?` (${dueToday} bài hết hạn hôm nay)`:''}: ${L.slice(0,3).map(x=>`${escHtml(x.a.title||asgItems(x.a).map(asgItemName).join(', ')).slice(0,40)} (${x.p}%)`).join(' · ')}${slot===23?'<br>Còn 1 tiếng nữa là hết ngày, em cố hoàn thành nhé!':''}`;
+      const t = document.createElement('div'); t.className = 'rw-toast'; t.innerHTML = msg + '<div style="margin-top:6px;font-size:12px;opacity:.8">Bấm để đóng</div>'; t.style.cursor = 'pointer'; t.onclick = ()=> t.remove(); document.body.appendChild(t);
+      setTimeout(()=> t.classList.add('on'), 20); setTimeout(()=>{ t.classList.remove('on'); setTimeout(()=>t.remove(), 400); }, 20000);
+      try{ if('Notification' in window && Notification.permission==='granted') new Notification(`IVY – nhắc bài lúc ${slot}h`, {body: `Em còn ${L.length} bài cô giao chưa hoàn thành.`}); }catch(e){}
+    }catch(e){}
+  }
+  setInterval(()=>{ dayLog(); remind(); }, 60000); setTimeout(()=>{ dayLog(); remind(); }, 8000);
+  // xin quyền thông báo khi em bấm vào trang lần đầu (chỉ hỏi 1 lần)
+  document.addEventListener('click', ()=>{ try{ if('Notification' in window && Notification.permission==='default' && currentStudent && currentStudent.cloud && !storage.get('ivy_np')){ storage.set('ivy_np', 1); Notification.requestPermission(); } }catch(e){} }, {once:true});
+  if(typeof progressSummary==='function'){ const _ps = progressSummary; progressSummary = function(){ const s = _ps.apply(this, arguments); try{ s.asgDay = state.asgDay || {}; }catch(e){} return s; }; }
 })();
 
 </script>
