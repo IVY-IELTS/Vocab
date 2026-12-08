@@ -45490,6 +45490,7 @@ const WT2F_BANK = [{"id": "FIN1", "topic": "EDUCATION", "topicVi": "Giáo dục"
     shadow:     {label:'Shadowing',        icon:'🎙️'},
     part1:      {label:'Part 1 theo chủ đề', icon:'🎯'},
     final:      {label:'Thi cuối khóa',    icon:'🎓'},
+    ai:         {label:'Luyện nói với AI', icon:'🤖'},
     wt1:        {label:'Luyện đề Task 1',  icon:'✍️'},
     wt2:        {label:'Luyện đề Task 2',  icon:'📝'},
     wt2f:       {label:'Đề Task 2 cuối khóa', icon:'🏁'},
@@ -45498,7 +45499,7 @@ const WT2F_BANK = [{"id": "FIN1", "topic": "EDUCATION", "topicVi": "Giáo dục"
   const SKILL_SECS = {
     listening: ['vocab','prelisten','postlisten','part1','test','cam'],
     reading:   ['vocab','preread','postread','test','cam'],
-    speaking:  ['vocab','shadow','test','final'],
+    speaking:  ['vocab','shadow','ai','test','final'],
     writing:   ['vocab','test','wt1','wt2','wt2f']
   };
   const SKILL_NAME = {listening:'Listening', reading:'Reading', speaking:'Speaking', writing:'Writing'};
@@ -45519,7 +45520,8 @@ const WT2F_BANK = [{"id": "FIN1", "topic": "EDUCATION", "topicVi": "Giáo dục"
     if(sec==='test') return units(sk).filter(t=>rtData(t.id,'test').length).length + ' bài';
     if(sec==='shadow') return units(sk).filter(t=>typeof shAvail==='function' && shAvail(t.id)).length + ' unit';
     if(sec==='part1') return camTopics().length + ' chủ đề';
-    if(sec==='final') return 'Part 1·2·3';
+    if(sec==='final') return '12 đề';
+    if(sec==='ai'){ try{ const B = aispBank(); return (B[1].length+B[2].length+B[3].length)+' câu'; }catch(e){ return 'Part 1·2·3'; } }
     if(sec==='wt1') return (typeof WT1_BANK!=='undefined' ? WT1_BANK.length : 0)+' đề';
     if(sec==='wt2f') return (typeof WT2F_BANK!=='undefined' ? WT2F_BANK.length : 0)+' đề';
     if(sec==='wt2') return (typeof WT2_BANK!=='undefined' ? WT2_BANK.length : 0)+' đề';
@@ -45568,7 +45570,8 @@ const WT2F_BANK = [{"id": "FIN1", "topic": "EDUCATION", "topicVi": "Giáo dục"
       postlisten: 'Làm sau khi nghe và chữa bài trên lớp: chép chính tả, ôn từ khóa của bài nghe.',
       test: 'Bài kiểm tra từ vựng của từng unit. Mỗi câu có giờ riêng; rời trang 3 lần là bài tự nộp. Chỉ lần làm đầu tiên được tính điểm.',
       shadow: 'Nghe và nói theo câu trả lời mẫu Speaking Part 1, 2, 3 của từng unit. Web chấm độ khớp lời nói của em.',
-      final: 'Bài thi Speaking cuối khóa như phòng thi thật: câu hỏi Part 1, 2, 3 chọn ngẫu nhiên từ 12 unit, máy đọc câu hỏi, em trả lời và được quay video. Máy ước tính band theo 4 tiêu chí IELTS, cô chấm chính thức qua video.',
+      final: 'Bài thi Speaking cuối khóa như phòng thi thật: 12 đề cố định, mỗi đề Part 1 (7 câu, 3 chủ đề), Part 2 (cue card) và Part 3. Em xem đề rồi chọn đề để thi; máy đọc câu hỏi, em trả lời và được quay video. Máy ước tính band, cô chấm chính thức.',
+      ai: 'Luyện nói 1–1 với trợ lý AI: chọn câu hỏi Part 1, 2, 3 theo chủ đề, ghi âm câu trả lời, máy chép lại lời em, chấm 4 tiêu chí, sửa lỗi, gợi ý từ nâng cấp và cho nghe câu trả lời mẫu.',
       part1: 'Luyện nghe IELTS Listening Part 1 theo chủ đề, lấy từ các đề Cambridge IELTS 8–16: nghe bài, chép chính tả từ khóa, luyện số và đánh vần, làm đề luyện thi. Bên dưới là từ vựng Part 1 theo từng chủ đề.',
       cam: navSel.skill==='listening' ? 'Các đề Listening Cambridge IELTS 10–19, xếp theo lộ trình phù hợp lớp Pre. Mỗi đề có ý chính & cấu trúc, học từ vựng (Learn · Game · Practice · Review · Test), đề IVY luyện cùng chủ đề và link đề gốc.' : 'Các bài đọc Cambridge IELTS 10–19, xếp theo độ khó và theo unit trong sách. Mỗi đề có ý chính & cấu trúc, học từ vựng (Learn · Game · Practice · Review · Test), đề IVY 40 câu luyện cùng chủ đề và link đề gốc.'
     })[sec] || '';
@@ -45624,6 +45627,7 @@ const WT2F_BANK = [{"id": "FIN1", "topic": "EDUCATION", "topicVi": "Giáo dục"
     if(sec==='wt1'){ grid.classList.remove('rt-hub-grid'); if(typeof wt1RenderInto==='function') wt1RenderInto(grid); return; }
     if(sec==='wt2f'){ grid.classList.remove('rt-hub-grid'); if(typeof wt2fRenderInto==='function') wt2fRenderInto(grid); return; }
     if(sec==='wt2'){ grid.classList.remove('rt-hub-grid'); if(typeof wt2RenderInto==='function') wt2RenderInto(grid); return; }
+    if(sec==='ai'){ grid.classList.remove('rt-hub-grid'); if(typeof aispRenderInto==='function') aispRenderInto(grid); return; }
     if(sec==='final'){ grid.classList.remove('rt-hub-grid'); if(typeof spxRenderInto==='function') spxRenderInto(grid); return; }
     if(sec==='part1'){
       grid.classList.remove('rt-hub-grid');
@@ -48526,6 +48530,417 @@ window.addEventListener('wt1-upd', ()=>{ clearTimeout(W.ut); W.ut = setTimeout((
 try{ if(typeof navSel!=='undefined' && navSel.level==='pre' && navSel.skill==='writing' && navSel.sec==='wt2f'){ if(typeof renderLevelNav==='function') renderLevelNav(); if(typeof renderTopicGrid==='function') renderTopicGrid(); } }catch(e){}
 })();
 
+/* =====================================================================
+   🤖 LUYỆN NÓI VỚI AI · LEVEL PRE
+   Câu hỏi Part 1 – 2 – 3 lấy từ 12 unit Speaking (SHADOW) kèm câu trả lời mẫu của IVY.
+   Nhận giọng nói: Web Speech API của trình duyệt (miễn phí). Chấm: bộ quy tắc chạy ngay trên máy.
+   ===================================================================== */
+(function(){
+if(typeof PERSIST_KEYS!=='undefined' && !PERSIST_KEYS.includes('aisp')) PERSIST_KEYS.push('aisp');
+const st = ()=> state.aisp || (state.aisp = {});
+const REC = window.SpeechRecognition || window.webkitSpeechRecognition;
+const E = s=> String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const W = s=> String(s||'').toLowerCase().replace(/’/g,"'").match(/[a-z']+/g) || [];
+const half = v=> Math.max(2, Math.min(8, Math.round(v*2)/2));
+const uName = id=>{ const t = (typeof TOPICS!=='undefined') && TOPICS.find(x=>x.id===id); return t ? t.name : id; };
+const uWords = id=>{ const t = (typeof TOPICS!=='undefined') && TOPICS.find(x=>x.id===id); return t ? t.words : []; };
+const hash = s=>{ let h = 7; for(const c of String(s).toLowerCase().replace(/[^a-z]/g,'')) h = (h*31 + c.charCodeAt(0)) | 0; return (h>>>0).toString(36); };
+const today = ()=>{ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const LIM = {1:45, 2:120, 3:75}, TARGET = {1:[25,55], 2:[120,220], 3:[40,85]};
+const PART_NAME = {1:'Part 1 · Hỏi đáp ngắn', 2:'Part 2 · Cue card', 3:'Part 3 · Thảo luận'};
+
+/* ---------------- ngân hàng câu hỏi ---------------- */
+let QB = null;
+function bank(){
+  if(QB) return QB; QB = {1:[], 2:[], 3:[]}; const seen = new Set();
+  if(typeof SHADOW==='undefined') return QB;
+  Object.keys(SHADOW).forEach(u=>{
+    const S = SHADOW[u], ex = S.exam || {};
+    const add = (part, q, a, extra)=>{ if(!q) return; const k = part + '|' + q.trim().toLowerCase(); if(seen.has(k)) return; seen.add(k);
+      QB[part].push(Object.assign({id: part + '-' + hash(q), part, u, topic: uName(u), q: q.trim(), a: a || []}, extra || {})); };
+    (ex.p1||[]).concat(S.p1||[]).forEach(x=> add(1, x.q, x.a));
+    [ex.p2, S.p2].forEach(x=> x && add(2, x.cue || x.q, x.a, {points: x.points || []}));
+    (ex.p3||[]).concat(S.p3||[]).forEach(x=> add(3, x.q, x.a));
+  });
+  return QB;
+}
+const allQ = ()=>{ const B = bank(); return B[1].concat(B[2], B[3]); };
+const QOF = id=> allQ().find(q=>q.id===id);
+
+/* ---------------- chấm điểm 1 câu trả lời ---------------- */
+const MARK = /\b(because|so|but|however|also|for example|for instance|first(?:ly)?|second(?:ly)?|finally|actually|on the other hand|in my opinion|personally|besides|moreover|although|that's why|as a result|as well|such as|apart from that|on top of that|to be honest)\b/g;
+const SUB = /\b(because|although|though|if|when|while|which|who|whose|where|since|unless|so that|as soon as|that)\b/g;
+const STOP = new Set('a an the and or but of to in on at for with about from by as is are was were be been do does did you your yours i me my we our they their he she it its this that these those what which who whom how why when where there here have has had can could would should will shall may might must not no yes any some much many more most very really often usually like think tell describe explain kind kinds type types people person thing things way ways'.split(' '));
+const ERR = [
+  [/\bi(?: am|'m| was) (agree|disagree)\b/g, m=> m.replace(/(?: am|'m| was)/,''), 'agree/disagree là động từ, không dùng với am/is'],
+  [/\b(people|children|they|we|my parents|my friends) (is|was|has|does|likes|goes|wants|lives|works)\b/g, m=> m.replace(/ (\w+)$/, (x,v)=> ' ' + ({is:'are', was:'were', has:'have', does:'do'}[v] || v.replace(/s$/,''))), 'chủ ngữ số nhiều → động từ không thêm -s / dùng are, were, have, do'],
+  [/\b(he|she|it|my (?:mother|mom|mum|father|dad|brother|sister|friend|grandma|grandmother|grandpa|grandfather|teacher|city|hometown)) (have|do|go|like|want|live|work|play|need|make|study|enjoy|love|watch|look|cook|teach)\b/g, m=> m.replace(/ (\w+)$/, (x,v)=> ' ' + ({have:'has', do:'does', go:'goes', study:'studies', watch:'watches', teach:'teaches'}[v] || v + 's')), 'chủ ngữ số ít → động từ thêm -s/-es (he likes, she has…)'],
+  [/\bmore (\w+er)\b/g, m=> m.replace(/^more /,''), 'không dùng more với tính từ đã thêm -er'],
+  [/\b(can|could|should|must|will|would|may|might) to\b/g, m=> m.replace(/ to$/,''), 'sau động từ khuyết thiếu không có "to"'],
+  [/\bvery (like|love|enjoy|want|hate)\b/g, m=> m.replace('very','really'), 'không nói "very like" → dùng "really like" / "like … very much"'],
+  [/\b(a|an) (information|advice|furniture|homework|news|equipment|luggage)\b/g, m=> m.replace(/^(a|an) /,'some '), 'danh từ không đếm được, không dùng a/an'],
+  [/\b(informations|advices|furnitures|homeworks|equipments|luggages)\b/g, m=> m.slice(0,-1), 'danh từ không đếm được, không thêm -s'],
+  [/\b(doesn't|don't|didn't) (has|likes|goes|does|went|had|wanted)\b/g, m=> m.replace(/ (\w+)$/, (x,v)=> ' ' + ({has:'have', likes:'like', goes:'go', does:'do', went:'go', had:'have', wanted:'want'}[v])), 'sau don\'t/doesn\'t/didn\'t dùng động từ nguyên mẫu'],
+  [/\bi'm (like|love|want|live|go|think|enjoy|study|work|have)\b/g, m=> m.replace("i'm ",'i '), 'thừa "am": I like / I live…, không nói "I\'m like"'],
+  [/\bwhen i was (child|kid|student|teenager)\b/g, m=> m.replace('was ','was a '), 'thiếu mạo từ: when I was a child'],
+  [/\b(go|went|going|come|came|get|got) to home\b/g, m=> m.replace(' to home',' home'), 'go home / come home (không có "to")'],
+  [/\benjoy to (\w+)/g, m=> m.replace(/enjoy to (\w+)/, (x,v)=> 'enjoy ' + v.replace(/e$/,'') + 'ing'), 'enjoy + V-ing (enjoy reading)'],
+  [/\b(make|makes|made) (me|us|him|her|them|people) to\b/g, m=> m.replace(/ to$/,''), 'make somebody + động từ nguyên mẫu (make me feel)'],
+  [/\bin the weekend\b/g, ()=> 'at the weekend', 'at the weekend / on weekends'],
+  [/\bdiscuss about\b/g, ()=> 'discuss', 'discuss không đi với about'],
+  [/\b(is|are|was|were) (live|work|study|go|like|want|play)\b/g, m=> m.replace(/^\w+ /,''), 'thừa động từ to be trước động từ thường'],
+  [/\bthe most (\w+est)\b/g, m=> m.replace('the most ','the '), 'không dùng most với tính từ đã thêm -est'],
+];
+const UPG = [
+  [/\bvery good\b/, 'excellent / fantastic'], [/\bvery bad\b/, 'terrible / awful'], [/\bvery big\b/, 'huge / enormous'], [/\bvery small\b/, 'tiny'],
+  [/\bvery happy\b/, 'delighted / over the moon'], [/\bvery tired\b/, 'exhausted'], [/\bvery interesting\b/, 'fascinating'], [/\bvery important\b/, 'essential / crucial'],
+  [/\bvery beautiful\b/, 'stunning / breathtaking'], [/\bvery boring\b/, 'dull / tedious'], [/\bvery busy\b/, 'snowed under / rushed off my feet'], [/\bvery cheap\b/, 'affordable / reasonably priced'],
+  [/\bvery expensive\b/, 'pricey / costly'], [/\bvery delicious\b/, 'mouth-watering'], [/\bvery crowded\b/, 'packed'], [/\bvery hot\b/, 'boiling'], [/\bvery cold\b/, 'freezing'],
+  [/\ba lot of\b/, 'plenty of / a great number of'], [/\bi like\b/, "I'm really into / I'm keen on"], [/\bi think\b/, 'Personally, I believe / In my opinion'],
+  [/\bi don't like\b/, "I'm not a big fan of / I can't stand"], [/\bnice\b/, 'lovely / pleasant'], [/\bmany\b/, 'a wide range of / numerous'], [/\bfun\b/, 'enjoyable / entertaining'],
+  [/\bsad\b/, 'upset / down'], [/\bhappy\b/, 'cheerful / glad'], [/\bgood for\b/, 'beneficial for'], [/\bhelp me relax\b/, 'help me unwind / let my hair down'],
+];
+function grade(q, tx, secs, conf, gaps){
+  const w = W(tx), n = w.length, low = ' ' + w.join(' ') + ' ', T = TARGET[q.part];
+  const speak = Math.max(1, secs || 1), wpm = Math.min(170, n / (speak/60));
+  const lenR = Math.min(1, n / T[1]);
+  const mk = (low.match(MARK)||[]).length;
+  let FC = 3 + (wpm>=115?1.5:wpm>=90?1:wpm>=65?0.5:0) + lenR*2.5 + (mk>=4?1:mk>=2?0.5:0) - ((gaps||0)>2?0.5:0);
+  const types = new Set(w).size, G = n ? types/Math.sqrt(n) : 0, adv = n ? w.filter(x=>x.length>=8).length/n*100 : 0;
+  const vocab = uWords(q.u).map(x=>x.word.toLowerCase().replace(/\(.*?\)/g,'').replace(/\bsb\b|\bsth\b|\bsomething\b|\bsomeone\b/g,'').trim()).filter(x=>x.length>3);
+  const vHit = [...new Set(vocab.filter(x=> low.includes(' ' + x + ' ') || (x.split(' ').length>1 && low.includes(' ' + x.split(' ')[0] + ' ') && low.includes(' ' + x.split(' ').slice(-1)[0] + ' '))))];
+  let LR = 3.5 + (G>=6.5?1.5:G>=5.5?1:G>=4.5?0.5:0) + (adv>=6?1:adv>=3?0.5:0) + (vHit.length>=3?1:vHit.length>=1?0.5:0);
+  const sub = n ? (low.match(SUB)||[]).length / n * 100 : 0;
+  const kinds = [/\b(was|were|did|went|had|\w+ed)\b/, /\b(will|going to|would like|'ll)\b/, /\b(have|has|i've|we've) (been|\w+ed|got|done|seen|made|had|taken|eaten)\b/].filter(r=>r.test(low)).length;
+  /* lỗi ngữ pháp */
+  const errs = [];
+  ERR.forEach(([re, fix, why])=>{ re.lastIndex = 0; let m; while((m = re.exec(low))){ errs.push({t: m[0].trim(), fix: fix ? fix(m[0].trim()) : '', why}); if(errs.length > 12) break; } });
+  let GRA = 3.5 + (sub>=6?1.5:sub>=3?1:sub>=1.5?0.5:0) + (kinds>=3?1:kinds>=2?0.5:0) - Math.min(1.5, errs.length*0.5);
+  const P = conf ? 3.5 + (conf>=0.9?2.5:conf>=0.85?2:conf>=0.8?1.5:conf>=0.7?1:0.5) : null;
+  /* đúng câu hỏi? */
+  const qk = [...new Set(W(q.q).filter(x=> x.length>2 && !STOP.has(x)))];
+  const rel = qk.filter(x=> low.includes(' ' + x.slice(0, Math.max(4, x.length-2))) ).length;
+  const notes = [];
+  if(n < T[0]*0.5){ FC = Math.min(FC, 4); LR = Math.min(LR, 4); GRA = Math.min(GRA, 4.5); }
+  else if(n < T[0]){ FC = Math.min(FC, 5); LR = Math.min(LR, 5.5); GRA = Math.min(GRA, 5.5); }
+  if(qk.length && !rel && n > 10){ FC = Math.min(FC, 5); LR = Math.min(LR, 5); notes.push(['warn', `Câu trả lời chưa nhắc tới ý chính của câu hỏi (${qk.slice(0,3).join(', ')}). Em kiểm tra lại đã trả lời đúng câu hỏi chưa nhé.`]); }
+  const B = {FC: half(FC), LR: half(LR), GRA: half(GRA), P: P==null ? null : half(P)};
+  const v = [B.FC, B.LR, B.GRA, B.P].filter(x=>x!=null); B.ov = Math.floor(v.reduce((a,b)=>a+b,0)/v.length*2 + 0.5)/2;
+  /* nhận xét cấu trúc */
+  const first = w.slice(0, 7).join(' ');
+  const yn = /^(do|does|did|are|is|was|were|have|has|would|can|could|will|should)\b/i.test(q.q.trim());
+  if(q.part===1){
+    if(yn) notes.push(/\b(yes|yeah|no|not really|definitely|absolutely|of course|sure|i do|i don't|i am|i'm|i did|i didn't|i have|i would|i'd|kind of|sort of|it depends|i guess|actually|well)\b/.test(first) ? ['ok','Em trả lời thẳng vào câu hỏi ngay câu đầu.'] : ['warn','Câu hỏi Yes/No: nên mở đầu bằng câu trả lời trực tiếp (Yes, I do / Not really / Absolutely…) rồi mới giải thích.']);
+    else notes.push(qk.some(x=> W(tx).slice(0,14).includes(x)) || n<6 ? ['ok','Câu đầu đã trả lời đúng trọng tâm câu hỏi.'] : ['tip','Mở đầu nên lặp lại ý của câu hỏi để trả lời thẳng (VD: "What I enjoy most is…").']);
+  }
+  const hasReason = /\b(because|since|as|the reason|that's why|so that|due to)\b/.test(low), hasEx = /\b(for example|for instance|such as|like when|once|last (week|month|year|summer|weekend|time)|when i was)\b/.test(low);
+  notes.push(hasReason ? ['ok','Có nêu lý do (because / since / the reason is…).'] : ['warn','Chưa có lý do. Thêm 1 câu "because…" để giải thích.']);
+  if(q.part!==2) notes.push(hasEx ? ['ok','Có ví dụ cụ thể – rất tốt.'] : ['tip','Thêm 1 ví dụ ngắn (For example, last weekend I…) để câu trả lời dài và tự nhiên hơn.']);
+  if(q.part===3){
+    notes.push(/\b(in my opinion|personally|i believe|i think|from my point of view|i'd say|it seems to me)\b/.test(low) ? ['ok','Có nêu quan điểm cá nhân.'] : ['tip','Part 3 nên nêu quan điểm: "Personally, I believe…" / "From my point of view…".']);
+    notes.push(/\b(however|on the other hand|but|although|whereas|while)\b/.test(low) ? ['ok','Có so sánh / nhìn từ hai phía.'] : ['tip','Thêm một ý trái chiều (However, … / On the other hand, …) để câu trả lời sâu hơn.']);
+  }
+  if(q.part===2 && (q.points||[]).length){
+    const cov = q.points.map(p=>{ const k = W(p).filter(x=> x.length>3 && !STOP.has(x) && !['should','explain','long','often'].includes(x)); return {p, ok: !k.length || k.some(x=> low.includes(' ' + x.slice(0, Math.max(4, x.length-2))))}; });
+    const c = cov.filter(x=>x.ok).length;
+    notes.push(c===cov.length ? ['ok', `Đã nói đủ ${c}/${cov.length} gợi ý trên cue card.`] : ['warn', `Mới nói ${c}/${cov.length} gợi ý. Còn thiếu: ${cov.filter(x=>!x.ok).map(x=>'“'+x.p+'”').join(', ')}.`]);
+    if(secs < 60) notes.push(['warn','Part 2 nên nói từ 1 phút 30 đến 2 phút. Em nói hơi ngắn.']);
+  }
+  if(n < T[0]) notes.push(['warn', `Câu trả lời mới ${n} từ – ${q.part===1?'Part 1 nên nói 2–4 câu (khoảng 30–50 từ)':q.part===2?'Part 2 cần khoảng 150–200 từ':'Part 3 nên nói khoảng 50–80 từ'}.`]);
+  else notes.push(['ok', `Độ dài tốt: ${n} từ.`]);
+  if(vHit.length) notes.push(['ok', `Dùng được từ vựng của unit: ${vHit.slice(0,6).join(', ')}.`]);
+  else notes.push(['tip', 'Thử dùng 1–2 từ trong mục “Từ vựng chủ đề” bên phải.']);
+  /* giống bài mẫu */
+  const grams = s=>{ const x = W(s), g = new Set(); for(let i=0;i+4<=x.length;i++) g.add(x.slice(i,i+4).join(' ')); return g; };
+  const g1 = grams(tx), g2 = grams((q.a||[]).join(' ')); let same = 0; g1.forEach(x=>{ if(g2.has(x)) same++; });
+  const copy = g1.size ? same/g1.size : 0;
+  if(copy >= 0.5) notes.push(['tip', `Em nói giống bài mẫu khoảng ${Math.round(copy*100)}%. Luyện theo mẫu là tốt, nhưng khi thi hãy nói bằng ý và trải nghiệm của em.`]);
+  const ups = UPG.filter(([re])=> re.test(low)).slice(0, 6).map(([re, to])=> ({from: low.match(re)[0].trim(), to}));
+  return {B, n, secs: Math.round(speak), wpm: Math.round(wpm), mk, errs, ups, notes, vHit, copy: Math.round(copy*100)};
+}
+
+/* ---------------- giọng đọc ---------------- */
+let VOICE = null;
+const pickV = ()=>{ try{ const V = speechSynthesis.getVoices(); VOICE = V.find(v=>/en-GB/i.test(v.lang) && /female|libby|sonia|serena|kate/i.test(v.name)) || V.find(v=>/en-GB/i.test(v.lang)) || V.find(v=>/^en/i.test(v.lang)) || null; }catch(e){} };
+try{ pickV(); speechSynthesis.addEventListener('voiceschanged', pickV); }catch(e){}
+function say(text, rate, cb){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; if(VOICE) u.voice = VOICE; u.rate = rate || 0.92; if(cb) u.onend = cb; speechSynthesis.speak(u); }catch(e){ cb && cb(); } }
+
+/* ---------------- trạng thái giao diện ---------------- */
+const A = {part:1, hide:false, s:'', view:null, seq:null, side:'ai', lvl:'full', host:null, run:null};
+const done = id=> st()[id];
+function bandCol(b){ return b>=6.5 ? '#0f9d58' : b>=5.5 ? '#2e7dd7' : b>=4.5 ? '#e08a00' : '#d93025'; }
+function css(){
+  if(document.getElementById('aiCss')) return;
+  const s = document.createElement('style'); s.id = 'aiCss';
+  s.textContent = `.ai-root{grid-column:1/-1;width:100%;font-size:15px;color:#1f2a44}
+  .ai-hero{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:14px}@media(max-width:900px){.ai-hero{grid-template-columns:1fr}}
+  .ai-hc{background:#fff;border:1.5px solid #ece6f7;border-radius:20px;padding:18px 20px}
+  .ai-hc h2{margin:0 0 6px;font-size:24px}.ai-hc p{margin:0;color:#5b6475;line-height:1.55}
+  .ai-k{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.ai-k div{background:#f6f2ff;border-radius:14px;padding:8px 14px;min-width:84px}.ai-k b{display:block;font-size:22px;color:#6d28d9}.ai-k small{color:#6b6480}
+  .ai-hm{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:3px;margin-top:8px}.ai-hm i{border-radius:3px;background:#eceef2}.ai-hm i.l1{background:#b6efc8}.ai-hm i.l2{background:#4fd17e}.ai-hm i.l3{background:#16a34a}.ai-hm i.l4{background:#7c3aed}
+  .ai-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+  .ai-pills{display:flex;gap:4px;background:#f1eff6;border-radius:16px;padding:4px}.ai-pills button{border:0;background:none;padding:9px 18px;border-radius:12px;font:inherit;font-weight:600;color:#5b5675;cursor:pointer}.ai-pills button.on{background:#fff;color:#1f2a44;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .ai-tg{border:1.5px solid #e3e0ec;background:#fff;border-radius:14px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}.ai-tg.on{background:#f1e9ff;border-color:#c4a8ff;color:#6d28d9}
+  .ai-srch{flex:1;min-width:180px;border:1.5px solid #e3e0ec;border-radius:14px;padding:10px 14px;font:inherit}
+  .ai-body{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}@media(max-width:820px){.ai-body{grid-template-columns:1fr}.ai-tl{display:none}}
+  .ai-tl{position:sticky;top:70px;display:flex;flex-direction:column;gap:2px;max-height:75vh;overflow:auto}.ai-tl a{padding:9px 12px;border-radius:12px;color:#1f2a44;text-decoration:none;font-weight:500;display:flex;justify-content:space-between;gap:6px}.ai-tl a:hover,.ai-tl a.on{background:#f1e9ff;font-weight:700}.ai-tl small{color:#8a84a0;font-weight:500}
+  .ai-card{background:#fff;border:1.5px solid #ece6f7;border-radius:20px;padding:14px 18px 8px;margin-bottom:16px;scroll-margin-top:80px}.ai-card.on{border-color:#a78bfa}
+  .ai-ch{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #f0edf5;padding-bottom:10px}.ai-ch h3{margin:0;font-size:19px}
+  .ai-go{border:1.5px solid #8b5cf6;color:#6d28d9;background:#fff;border-radius:14px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}.ai-go:hover{background:#f6f2ff}
+  .ai-q{display:flex;align-items:center;gap:14px;padding:13px 6px;border-bottom:1px solid #f4f2f8;cursor:pointer;border-radius:12px}.ai-q:last-child{border-bottom:0}.ai-q:hover{background:#faf8ff}
+  .ai-dot{width:34px;height:34px;border-radius:50%;border:2px solid #ebe8f1;flex:none;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff}
+  .ai-q .t{flex:1;line-height:1.45}.ai-q .t small{display:block;color:#8a84a0;font-size:13px}.ai-q .ar{color:#9a94ad;font-size:20px}
+  .ai-crumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#5b6475;margin:0 0 12px;font-size:14px}.ai-crumb a{color:#6d28d9;cursor:pointer;font-weight:600}
+  .ai-pv{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}@media(max-width:900px){.ai-pv{grid-template-columns:1fr}}
+  .ai-main,.ai-side{background:#fff;border:1.5px solid #ece6f7;border-radius:20px;padding:16px 18px}
+  .ai-qb{background:linear-gradient(135deg,#f6f2ff,#fff);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}.ai-qb h3{margin:0;font-size:20px;line-height:1.4;flex:1}.ai-qb ul{margin:6px 0 0;padding-left:20px;font-size:15px;color:#3b3550}
+  .ai-pl{width:42px;height:42px;border-radius:50%;border:2px solid #2dd4bf;color:#0d9488;background:#fff;cursor:pointer;font-size:16px;flex:none}
+  .ai-stage{min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px 4px;gap:10px}
+  .ai-frog{font-size:44px}.ai-live{font-size:17px;line-height:1.6;color:#1f2a44;max-width:100%}.ai-live i{color:#9a94ad}
+  .ai-tm{font-size:34px;font-weight:800;color:#6d28d9;font-variant-numeric:tabular-nums}
+  .ai-rec{background:#7c3aed;color:#fff;border:0;border-radius:18px;padding:14px 26px;font:inherit;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 5px 0 #5b21b6}.ai-rec:active{transform:translateY(2px);box-shadow:0 3px 0 #5b21b6}.ai-rec.stop{background:#dc2626;box-shadow:0 5px 0 #991b1b}
+  .ai-rec kbd{background:rgba(255,255,255,.25);border-radius:6px;padding:1px 6px;font-size:12px;margin-left:6px}
+  .ai-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #f0edf5;padding-top:12px;flex-wrap:wrap}
+  .ai-wave{display:flex;gap:3px;align-items:center;height:30px}.ai-wave i{width:4px;border-radius:3px;background:#a78bfa;animation:aiw 1s infinite ease-in-out}.ai-wave i:nth-child(2){animation-delay:.15s}.ai-wave i:nth-child(3){animation-delay:.3s}.ai-wave i:nth-child(4){animation-delay:.45s}.ai-wave i:nth-child(5){animation-delay:.6s}
+  @keyframes aiw{0%,100%{height:6px}50%{height:28px}}
+  .ai-res{width:100%;text-align:left}.ai-bands{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin:6px 0 12px}
+  .ai-ov{width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:30px;flex:none}.ai-ov small{font-size:11px;font-weight:600;opacity:.9}
+  .ai-cr{flex:1;min-width:110px;background:#f8f7fb;border-radius:14px;padding:8px 12px}.ai-cr b{font-size:20px}.ai-cr small{display:block;color:#6b6480;font-size:12px}
+  .ai-st{display:flex;gap:14px;flex-wrap:wrap;color:#5b6475;font-size:13.5px;margin-bottom:10px}
+  .ai-tx{background:#f8f7fb;border-radius:14px;padding:12px 14px;line-height:1.7;margin:6px 0 12px}.ai-tx mark{background:#fde2e2;border-bottom:2px solid #dc2626;padding:0 2px;border-radius:3px}.ai-tx mark.u{background:#fff4c2;border-bottom-color:#d4a106}
+  .ai-nt{list-style:none;padding:0;margin:0 0 12px}.ai-nt li{padding:7px 10px;border-radius:10px;margin:4px 0;line-height:1.45}.ai-nt .ok{background:#ecfdf3}.ai-nt .warn{background:#fff4e5}.ai-nt .tip{background:#eef4ff}
+  .ai-fx{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 10px;align-items:center;font-size:14.5px;margin-bottom:12px}.ai-fx .a{color:#b91c1c;text-decoration:line-through}.ai-fx .b{color:#047857;font-weight:700}.ai-fx small{grid-column:1/-1;color:#6b6480;margin-top:-4px}
+  .ai-btns{display:flex;gap:8px;flex-wrap:wrap}.ai-btn{border:1.5px solid #e3e0ec;background:#fff;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}.ai-btn.p{background:#7c3aed;color:#fff;border-color:#7c3aed}
+  .ai-tabs{display:flex;border-bottom:2px solid #f0edf5;margin:-4px 0 12px}.ai-tabs button{flex:1;border:0;background:none;padding:10px 6px;font:inherit;font-weight:700;color:#6b6480;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}.ai-tabs button.on{color:#1f2a44;border-color:#1f2a44}
+  .ai-mod{background:#fff7fb;border:1.5px solid #f7e3ef;border-radius:16px;padding:12px 14px}.ai-mod p{margin:8px 0 0;line-height:1.7}.ai-mod b{color:#1f2a44}
+  .ai-lv{display:flex;gap:12px;justify-content:flex-end}.ai-lv a{cursor:pointer;color:#9a94ad;font-weight:600;font-size:14px}.ai-lv a.on{color:#db2777;border-bottom:2px solid #db2777}
+  .ai-fr{margin-top:12px;background:#f8f7fb;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.55}.ai-fr ol{margin:4px 0 0;padding-left:20px}
+  .ai-vw{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid #f4f2f8}.ai-vw b{color:#6d28d9}.ai-vw small{display:block;color:#6b6480}
+  .ai-sp{width:30px;height:30px;border-radius:50%;border:1.5px solid #c4b5fd;background:#fff;cursor:pointer;flex:none}
+  .ai-pr input{width:100%;box-sizing:border-box;border:1.5px solid #e3e0ec;border-radius:12px;padding:10px 12px;font:inherit}.ai-pr .w{display:inline-block;margin:3px;padding:3px 8px;border-radius:8px;font-weight:700}.ai-pr .w.g{background:#dcfce7;color:#166534}.ai-pr .w.r{background:#fee2e2;color:#991b1b}
+  .ai-nav{display:flex;align-items:center;gap:8px;margin-top:12px;border-top:1px solid #f0edf5;padding-top:10px}.ai-nav button{width:40px;height:40px;border:1.5px solid #d9d5e3;border-radius:12px;background:#fff;cursor:pointer;font-size:18px}.ai-nav span{flex:1;text-align:center;font-size:13.5px;color:#3b3550}
+  .ai-type{width:100%;box-sizing:border-box;min-height:110px;border:1.5px solid #e3e0ec;border-radius:14px;padding:10px 12px;font:inherit}`;
+  document.head.appendChild(s);
+}
+
+/* ---------------- trang danh sách ---------------- */
+function stats(){
+  const S = st(), ids = Object.keys(S).filter(k=>k[0]!=='_'), all = allQ();
+  const bs = ids.map(k=>S[k].b).filter(x=>x!=null), avg = bs.length ? Math.round(bs.reduce((a,b)=>a+b,0)/bs.length*10)/10 : '–';
+  const D = S._days || {}; let streak = 0; const d = new Date(); if(!D[today()]) d.setDate(d.getDate()-1);
+  for(;;){ const k = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); if(D[k]){ streak++; d.setDate(d.getDate()-1); } else break; }
+  return {n: ids.filter(k=> all.some(q=>q.id===k)).length, tot: all.length, avg, streak, D};
+}
+function heat(D){
+  const cells = [], d = new Date(); d.setDate(d.getDate() - 7*12 - d.getDay() + 1);
+  for(let i=0;i<7*13;i++){ const k = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const v = D[k]||0; cells.push(`<i class="${v>=15?'l4':v>=8?'l3':v>=3?'l2':v>0?'l1':''}" title="${k}: ${v} câu"></i>`); d.setDate(d.getDate()+1); if(d > new Date()) break; }
+  return `<div class="ai-hm">${cells.join('')}</div>`;
+}
+window.aispRenderInto = function(el){
+  css(); bank();
+  if(!el.classList.contains('ai-root')){ el.innerHTML = '<div class="ai-root"></div>'; el = el.firstChild; }
+  A.host = el;
+  if(A.view) return practice();
+  const S = st(), T = stats(), L = bank()[A.part];
+  const units = [...new Set(L.map(q=>q.u))];
+  const match = q=> (!A.hide || !S[q.id]) && (!A.s || (q.q + ' ' + q.topic).toLowerCase().includes(A.s.toLowerCase()));
+  el.innerHTML = `<div class="ai-hero"><div class="ai-hc"><h2>🤖 Luyện nói với AI</h2><p>Chọn câu hỏi → bấm <b>Ghi âm</b> và trả lời bằng tiếng Anh → máy nghe, chép lại lời em, chấm <b>4 tiêu chí IELTS</b>, chỉ lỗi ngữ pháp, gợi ý từ nâng cấp và cho em xem <b>câu trả lời mẫu</b>. ${REC ? '' : '<br><b style="color:#b91c1c">Trình duyệt này chưa nhận giọng nói – em dùng Chrome / Edge (máy tính, Android) hoặc Safari (iPhone), hoặc gõ câu trả lời để máy chấm.</b>'}</p>
+      <div class="ai-k"><div><b>${T.n}<small style="font-size:13px">/${T.tot}</small></b><small>câu đã luyện</small></div><div><b>${T.avg}</b><small>band TB</small></div><div><b>${T.streak}🔥</b><small>ngày liên tiếp</small></div></div></div>
+    <div class="ai-hc"><b>Luyện tập 3 tháng gần đây</b>${heat(T.D)}<p style="font-size:12.5px;margin-top:6px">Mỗi ô = 1 ngày · càng đậm luyện càng nhiều câu.</p></div></div>
+    <div class="ai-bar"><div class="ai-pills">${[1,2,3].map(p=>`<button data-p="${p}" class="${A.part===p?'on':''}">Luyện Part ${p}</button>`).join('')}</div>
+      <button class="ai-tg ${A.hide?'on':''}" id="aiHide">${A.hide?'👁️ Hiện câu đã trả lời':'🙈 Ẩn câu đã trả lời'}</button>
+      <input class="ai-srch" id="aiS" placeholder="🔍 Tìm câu hỏi" value="${E(A.s)}"></div>
+    <div class="ai-body"><nav class="ai-tl">${units.map(u=>{ const q = L.filter(x=>x.u===u); return `<a href="#ai-${u}" data-u="${u}">${E(uName(u))}<small>${q.filter(x=>S[x.id]).length}/${q.length}</small></a>`; }).join('')}</nav>
+    <div>${units.map(u=>{ const q = L.filter(x=>x.u===u && match(x)); if(!q.length) return '';
+      return `<div class="ai-card" id="ai-${u}"><div class="ai-ch"><h3>${E(uName(u))}</h3><button class="ai-go" data-seq="${u}">▶ Luyện topic này</button></div>
+        ${q.map(x=>{ const r = S[x.id]; return `<div class="ai-q" data-q="${x.id}"><span class="ai-dot" style="${r?`background:${bandCol(r.b)};border-color:${bandCol(r.b)}`:''}">${r?r.b:''}</span><div class="t">${E(x.q)}${x.points&&x.points.length?`<small>${x.points.map(E).join(' · ')}</small>`:''}${r?`<small>Đã luyện ${r.n} lần · gần nhất ${new Date(r.at).toLocaleDateString('vi-VN')}</small>`:''}</div><span class="ar">›</span></div>`; }).join('')}</div>`; }).join('') || '<p class="muted">Không có câu hỏi phù hợp.</p>'}</div></div>`;
+  el.querySelectorAll('[data-p]').forEach(b=> b.onclick = ()=>{ A.part = +b.dataset.p; aispRenderInto(el); });
+  el.querySelector('#aiHide').onclick = ()=>{ A.hide = !A.hide; aispRenderInto(el); };
+  const sI = el.querySelector('#aiS'); sI.oninput = ()=>{ clearTimeout(A.st); A.st = setTimeout(()=>{ A.s = sI.value; const pos = sI.selectionStart; aispRenderInto(el); const n = A.host.querySelector('#aiS'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }, 250); };
+  el.querySelectorAll('.ai-tl a').forEach(a=> a.onclick = e=>{ e.preventDefault(); const c = document.getElementById('ai-'+a.dataset.u); if(c){ c.scrollIntoView({behavior:'smooth'}); el.querySelectorAll('.ai-card').forEach(x=>x.classList.toggle('on', x===c)); } });
+  el.querySelectorAll('[data-q]').forEach(r=> r.onclick = ()=> open(r.dataset.q, null));
+  el.querySelectorAll('[data-seq]').forEach(b=> b.onclick = ()=>{ const L2 = bank()[A.part].filter(x=>x.u===b.dataset.seq); const first = L2.find(x=>!S[x.id]) || L2[0]; open(first.id, L2.map(x=>x.id)); });
+};
+function open(id, seq){
+  const q = QOF(id); A.view = id; A.seq = seq || bank()[q.part].filter(x=>x.u===q.u).map(x=>x.id); A.res = null; A.side = A.side || 'ai'; A.lvl = 'full';
+  practice(); try{ A.host.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){}
+}
+function back(){ stopRun(true); A.view = null; aispRenderInto(A.host); }
+
+/* ---------------- trang luyện 1 câu ---------------- */
+function boldVocab(text, u){
+  let h = E(text);
+  uWords(u).map(x=>x.word.replace(/\(.*?\)/g,'').replace(/\b(sb|sth|something|someone)\b/g,'').trim()).filter(x=>x.length>3).sort((a,b)=>b.length-a.length).forEach(w=>{
+    const re = new RegExp('\\b(' + w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')\\b', 'i'); h = h.replace(re, '<b>$1</b>'); });
+  return h;
+}
+const FRAME = {
+  1: ['<b>Trả lời thẳng</b>: Yes, I do / Not really / What I like most is…', '<b>Lý do</b>: because… / The main reason is that…', '<b>Ví dụ / chi tiết</b>: For example, … / Last weekend, I…', '<b>Cảm xúc / kết</b>: It makes me feel… / That\'s why I…'],
+  2: ['<b>Mở đầu</b>: I\'d like to talk about… (1 câu)', '<b>Lần lượt từng gợi ý</b> trên cue card, mỗi gợi ý 2–3 câu', '<b>Chi tiết thật</b>: thời gian, địa điểm, người, cảm xúc', '<b>Kết</b>: Overall, … / That\'s why it means a lot to me.'],
+  3: ['<b>Quan điểm</b>: Personally, I believe… / I\'d say…', '<b>Giải thích</b>: This is because… / The main reason is…', '<b>Ví dụ</b>: For instance, in Vietnam… / Take my family as an example…', '<b>Mặt khác</b>: However, … / On the other hand, …'],
+};
+function practice(){
+  const el = A.host, q = QOF(A.view); if(!q){ A.view = null; return aispRenderInto(el); }
+  const r = st()[q.id], i = A.seq.indexOf(q.id), prev = A.seq[i-1], next = A.seq[i+1];
+  el.innerHTML = `<div class="ai-crumb"><a id="aiBack">← Luyện nói với AI</a> › <span>${PART_NAME[q.part]}</span> › <span>${E(q.topic)}</span> ${r?`<span style="margin-left:auto">Điểm tốt nhất: <b style="color:${bandCol(r.best)}">${r.best}</b> · ${r.n} lần</span>`:''}</div>
+    <div class="ai-pv"><div class="ai-main">
+      <div class="ai-qb"><button class="ai-pl" id="aiSayQ" title="Nghe câu hỏi">▶</button><div style="flex:1"><h3>${E(q.q)}</h3>${q.part===2?`<div style="margin-top:4px;color:#3b3550">You should say:</div><ul>${q.points.map(p=>`<li>${E(p)}</li>`).join('')}</ul>`:''}</div></div>
+      <div class="ai-stage" id="aiStage"></div>
+      <div class="ai-foot"><span class="muted" style="font-size:13px">${q.part===2?'1 phút chuẩn bị · nói tối đa 2 phút':`Nói tối đa ${LIM[q.part]} giây`}${REC?'':' · trình duyệt chưa nhận giọng nói: gõ câu trả lời'}</span><span id="aiCtl"></span></div>
+    </div>
+    <div class="ai-side"><div class="ai-tabs">${[['ai','🤖 Trợ lý AI'],['voc','📚 Từ vựng'],['pr','🗣️ Phát âm']].map(([k,l])=>`<button data-sd="${k}" class="${A.side===k?'on':''}">${l}</button>`).join('')}</div><div id="aiSide"></div>
+      <div class="ai-nav"><button id="aiPrev" ${prev?'':'disabled'}>‹</button><span>${E(q.topic)} · câu ${i+1}/${A.seq.length}</span><button id="aiNext" ${next?'':'disabled'}>›</button></div></div></div>`;
+  el.querySelector('#aiBack').onclick = back;
+  el.querySelector('#aiSayQ').onclick = ()=> say(q.part===2 ? q.q + '. You should say: ' + q.points.join('. ') : q.q);
+  el.querySelector('#aiPrev').onclick = ()=>{ if(prev){ stopRun(true); A.view = prev; A.res = null; practice(); } };
+  el.querySelector('#aiNext').onclick = ()=>{ if(next){ stopRun(true); A.view = next; A.res = null; practice(); } };
+  el.querySelectorAll('[data-sd]').forEach(b=> b.onclick = ()=>{ A.side = b.dataset.sd; el.querySelectorAll('[data-sd]').forEach(x=>x.classList.toggle('on', x===b)); side(q); });
+  side(q);
+  if(A.res && A.res.id===q.id) showResult(q, A.res); else idle(q);
+}
+function side(q){
+  const B = A.host.querySelector('#aiSide'); if(!B) return;
+  if(A.side==='ai'){
+    const full = (q.a||[]).join(' '), short = (q.a||[]).slice(0, q.part===2 ? 6 : 2).join(' ');
+    const txt = A.lvl==='short' ? short : full;
+    B.innerHTML = `<div style="font-weight:600;margin-bottom:6px">Câu trả lời mẫu</div><div class="ai-mod"><div style="display:flex;justify-content:space-between;align-items:center"><button class="ai-pl" id="aiSayA" title="Nghe mẫu">▶</button><div class="ai-lv"><a data-lv="full" class="${A.lvl==='full'?'on':''}">Mẫu đầy đủ</a><a data-lv="short" class="${A.lvl==='short'?'on':''}">Ngắn gọn</a></div></div>
+      <p>${boldVocab(txt, q.u) || '<i>Chưa có câu mẫu.</i>'}</p><div class="muted" style="font-size:12.5px;margin-top:8px">Chữ <b>đậm</b> = từ vựng của unit. Nghe mẫu, rồi tự trả lời bằng ý của em.</div></div>
+      <div class="ai-fr"><b>🧩 Khung trả lời ${q.part===1?'Part 1':q.part===2?'Part 2':'Part 3'}</b><ol>${FRAME[q.part].map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
+    B.querySelector('#aiSayA').onclick = ()=> say(txt, 0.9);
+    B.querySelectorAll('[data-lv]').forEach(a=> a.onclick = ()=>{ A.lvl = a.dataset.lv; side(q); });
+  } else if(A.side==='voc'){
+    const V = uWords(q.u);
+    B.innerHTML = `<div class="muted" style="font-size:13px;margin-bottom:4px">Từ vựng unit <b>${E(q.topic)}</b> – dùng 1–2 từ trong câu trả lời để được cộng điểm từ vựng.</div><div style="max-height:430px;overflow:auto">${V.map((w,k)=>`<div class="ai-vw"><button class="ai-sp" data-vs="${k}">🔊</button><div><b>${E(w.word)}</b> <span class="muted">${E(w.ipa||'')}</span> – ${E(w.viet||'')}<small>${E(w.example||'')}</small></div></div>`).join('') || '<p class="muted">Chưa có từ vựng.</p>'}</div>`;
+    B.querySelectorAll('[data-vs]').forEach(b=> b.onclick = ()=>{ const w = V[+b.dataset.vs]; say(w.word + '. ' + (w.example||''), 0.85); });
+  } else {
+    B.innerHTML = `<div class="ai-pr"><div class="muted" style="font-size:13px;margin-bottom:6px">Gõ từ hoặc cụm từ, nghe máy đọc, rồi bấm 🎙️ đọc theo – máy so từng từ.</div>
+      <input id="aiPw" placeholder="VD: keen on photography" value="${E(A.pw||'')}"><div class="ai-btns" style="margin:8px 0"><button class="ai-btn" id="aiPs">🔊 Nghe</button><button class="ai-btn p" id="aiPm" ${REC?'':'disabled'}>🎙️ Đọc thử</button></div><div id="aiPo"></div>
+      <div class="muted" style="font-size:12.5px;margin-top:10px">Gợi ý: ${uWords(q.u).slice(0,8).map(w=>`<a href="#" data-pw="${E(w.word)}">${E(w.word)}</a>`).join(' · ')}</div></div>`;
+    const I = B.querySelector('#aiPw'); I.oninput = ()=> A.pw = I.value;
+    B.querySelectorAll('[data-pw]').forEach(a=> a.onclick = e=>{ e.preventDefault(); I.value = A.pw = a.dataset.pw; });
+    B.querySelector('#aiPs').onclick = ()=> I.value.trim() && say(I.value.trim(), 0.8);
+    B.querySelector('#aiPm').onclick = ()=>{ const tg = I.value.trim(); if(!tg || !REC) return; const O = B.querySelector('#aiPo'); O.innerHTML = '🎙️ Em đọc nhé…';
+      try{ const r = new REC(); r.lang = 'en-GB'; r.interimResults = false; r.maxAlternatives = 5;
+        r.onresult = e=>{ const alts = [...e.results[0]].map(x=>x.transcript), tw = W(tg); let best = null, bs = -1;
+          alts.forEach(a=>{ const aw = W(a); const sc = tw.filter(x=>aw.includes(x)).length; if(sc>bs){ bs = sc; best = aw; } });
+          const pct = Math.round(bs / Math.max(1, tw.length) * 100);
+          O.innerHTML = `<div>${tw.map(x=>`<span class="w ${best.includes(x)?'g':'r'}">${E(x)}</span>`).join('')}</div><div style="margin-top:6px"><b style="color:${pct>=80?'#047857':pct>=50?'#b45309':'#b91c1c'}">${pct}%</b> · máy nghe được: “${E(alts[0])}”</div>${pct<100?'<div class="muted" style="font-size:12.5px">Từ màu đỏ máy chưa nghe rõ – bấm 🔊 nghe lại và đọc chậm, rõ âm cuối.</div>':''}`; };
+        r.onerror = e=>{ O.innerHTML = e.error==='not-allowed' ? 'Em cần cho phép dùng micro.' : 'Máy chưa nghe được, em thử lại nhé.'; };
+        r.start(); }catch(e){ O.textContent = 'Không bật được micro.'; } };
+  }
+}
+function idle(q){
+  const S = A.host.querySelector('#aiStage'), C = A.host.querySelector('#aiCtl');
+  S.innerHTML = `<div class="ai-frog">🐸</div><div>Nhấn <b style="color:#7c3aed">Ghi âm ngay</b> ở dưới để trả lời câu hỏi${q.part===2?' (máy cho em <b>1 phút chuẩn bị</b> trước)':''}.</div>
+    ${REC ? '' : `<textarea class="ai-type" id="aiType" placeholder="Gõ câu trả lời của em bằng tiếng Anh…"></textarea>`}`;
+  C.innerHTML = REC ? `<button class="ai-rec" id="aiRec">🎙️ Ghi âm ngay<kbd>Space</kbd></button>` : `<button class="ai-rec" id="aiTypeGo">✅ Chấm câu trả lời</button>`;
+  if(REC) C.querySelector('#aiRec').onclick = ()=> q.part===2 ? prep(q) : record(q);
+  else C.querySelector('#aiTypeGo').onclick = ()=>{ const t = A.host.querySelector('#aiType').value.trim(); if(!t) return; finishWith(q, t, Math.max(10, W(t).length/1.8), 0, 0, null); };
+}
+function prep(q){
+  const S = A.host.querySelector('#aiStage'), C = A.host.querySelector('#aiCtl'); let left = 60;
+  S.innerHTML = `<div style="font-weight:700">⏳ Thời gian chuẩn bị</div><div class="ai-tm" id="aiPt">1:00</div><textarea class="ai-type" placeholder="Ghi chú nhanh vài từ khóa (không bắt buộc)…">${E(A.note||'')}</textarea>`;
+  S.querySelector('textarea').oninput = e=> A.note = e.target.value;
+  C.innerHTML = `<button class="ai-rec" id="aiSkip">▶ Nói luôn</button>`;
+  const go = ()=>{ clearInterval(A.pt); record(q); };
+  C.querySelector('#aiSkip').onclick = go;
+  A.pt = setInterval(()=>{ left--; const t = A.host.querySelector('#aiPt'); if(t) t.textContent = '0:' + String(left).padStart(2,'0'); if(left<=0) go(); }, 1000);
+}
+function stopRun(cancel){
+  clearInterval(A.pt); const R = A.run; if(!R) return; R.cancel = !!cancel; R.ended = true;
+  clearInterval(R.tick); try{ R.rec && R.rec.stop(); }catch(e){} try{ R.mr && R.mr.state!=='inactive' && R.mr.stop(); }catch(e){} try{ R.stream && R.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+  if(cancel) A.run = null;
+}
+async function record(q){
+  const S = A.host.querySelector('#aiStage'), C = A.host.querySelector('#aiCtl');
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const R = A.run = {tx:'', confs:[], first:0, last:0, gaps:0, t0: Date.now(), left: LIM[q.part], ended:false, chunks:[]};
+  try{ R.stream = await navigator.mediaDevices.getUserMedia({audio:true}); R.mr = new MediaRecorder(R.stream); R.mr.ondataavailable = e=> e.data.size && R.chunks.push(e.data); R.mr.start(); }catch(e){ R.stream = null; }
+  S.innerHTML = `<div class="ai-wave"><i></i><i></i><i></i><i></i><i></i></div><div class="ai-tm" id="aiLeft">${R.left}</div><div class="ai-live" id="aiLive"><i>Máy đang nghe… em nói đi nhé.</i></div>`;
+  C.innerHTML = `<button class="ai-rec stop" id="aiStop">⏹ Dừng & chấm<kbd>Space</kbd></button>`;
+  C.querySelector('#aiStop').onclick = ()=> end(q);
+  const startRec = ()=>{ if(R.ended) return; try{ const r = new REC(); R.rec = r; r.lang = 'en-GB'; r.continuous = true; r.interimResults = true;
+    r.onresult = e=>{ const now = Date.now(); if(!R.first) R.first = now; if(R.last && now - R.last > 3000) R.gaps++; R.last = now; let interim = '';
+      for(let k=e.resultIndex;k<e.results.length;k++){ const x = e.results[k]; if(x.isFinal){ R.tx += ' ' + x[0].transcript; if(x[0].confidence) R.confs.push(x[0].confidence); } else interim += x[0].transcript; }
+      const L = A.host && A.host.querySelector('#aiLive'); if(L) L.textContent = (R.tx + ' ' + interim).trim(); };
+    r.onerror = e=>{ if(e.error==='not-allowed'){ R.denied = true; end(q); } };
+    r.onend = ()=>{ if(!R.ended) setTimeout(startRec, 120); };
+    r.start(); }catch(e){} };
+  startRec();
+  R.tick = setInterval(()=>{ R.left--; try{ dlLastInput = Date.now(); }catch(e){} const t = A.host && A.host.querySelector('#aiLeft'); if(t) t.textContent = R.left; if(R.left<=0) end(q); }, 1000);
+}
+function end(q){
+  const R = A.run; if(!R || R.ended) return; stopRun(false);
+  const S = A.host.querySelector('#aiStage'); if(S) S.innerHTML = '<div class="ai-frog">⏳</div><div>Máy đang chấm…</div>';
+  setTimeout(()=>{
+    if(R.cancel) return; A.run = null;
+    const tx = R.tx.trim(), nW = W(tx).length, span = R.first ? Math.max(1, (R.last - R.first)/1000 + 1.5) : (Date.now()-R.t0)/1000;
+    const secs = Math.max(span, nW / 3);   // không quá 180 từ/phút
+    const conf = R.confs.length ? R.confs.reduce((a,b)=>a+b,0)/R.confs.length : 0;
+    const url = R.chunks.length ? URL.createObjectURL(new Blob(R.chunks, {type: (R.mr && R.mr.mimeType) || 'audio/webm'})) : null;
+    if(R.denied) return S && (S.innerHTML = '<div class="ai-frog">🎙️</div><div>Em cần <b>cho phép dùng micro</b> (biểu tượng ổ khóa cạnh địa chỉ web) rồi thử lại.</div>', idleCtl(q));
+    if(!tx) return S && (S.innerHTML = '<div class="ai-frog">🤔</div><div>Máy chưa nghe được em nói. Em kiểm tra micro, nói to và rõ hơn rồi thử lại nhé.</div>', idleCtl(q));
+    finishWith(q, tx, secs, conf, R.gaps, url);
+  }, 900);
+}
+function idleCtl(q){ const C = A.host.querySelector('#aiCtl'); C.innerHTML = `<button class="ai-rec" id="aiRec">🎙️ Ghi âm lại<kbd>Space</kbd></button>`; C.querySelector('#aiRec').onclick = ()=> q.part===2 ? prep(q) : record(q); }
+function finishWith(q, tx, secs, conf, gaps, url){
+  const g = grade(q, tx, secs, conf, gaps);
+  const S = st(), o = S[q.id] || {n:0, best:0};
+  S[q.id] = {b: g.B.ov, best: Math.max(o.best||0, g.B.ov), n: (o.n||0)+1, at: Date.now(), w: g.n, sec: g.secs, B: g.B, tx: tx.slice(0, 900)};
+  const D = S._days || (S._days = {}); D[today()] = (D[today()]||0) + 1;
+  Object.keys(D).sort().slice(0, -120).forEach(k=> delete D[k]);
+  try{ saveProgress(); cloudSchedulePush(400); }catch(e){}
+  try{ window.dispatchEvent(new Event('ivy-progress')); }catch(e){}
+  A.res = {id: q.id, tx, g, url};
+  practice();
+}
+function showResult(q, res){
+  const S = A.host.querySelector('#aiStage'), C = A.host.querySelector('#aiCtl'), g = res.g, B = g.B;
+  let h = E(res.tx);
+  g.errs.forEach(e=>{ const re = new RegExp('\\b(' + e.t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['’]") + ')\\b', 'i'); h = h.replace(re, `<mark title="${E(e.why)}">$1</mark>`); });
+  g.ups.forEach(u=>{ const re = new RegExp('\\b(' + u.from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')\\b(?![^<]*>)', 'i'); h = h.replace(re, `<mark class="u" title="Nâng cấp: ${E(u.to)}">$1</mark>`); });
+  const crit = [['FC','Trôi chảy & mạch lạc'],['LR','Từ vựng'],['GRA','Ngữ pháp'],['P','Phát âm']];
+  S.innerHTML = `<div class="ai-res">
+    <div class="ai-bands"><div class="ai-ov" style="background:${bandCol(B.ov)}">${B.ov}<small>Band ước tính</small></div>${crit.map(([k,l])=>`<div class="ai-cr"><b style="color:${B[k]!=null?bandCol(B[k]):'#999'}">${B[k]!=null?B[k]:'–'}</b><small>${l}</small></div>`).join('')}</div>
+    <div class="ai-st"><span>🗣️ ${g.n} từ</span><span>⏱️ ${g.secs} giây</span><span>⚡ ${g.wpm} từ/phút</span><span>🔗 ${g.mk} từ nối</span>${g.vHit.length?`<span>📚 ${g.vHit.length} từ của unit</span>`:''}</div>
+    <div style="font-weight:700">Máy nghe em nói:</div><div class="ai-tx">${h}</div>
+    ${res.url?`<audio controls src="${res.url}" style="width:100%;margin:-4px 0 10px"></audio>`:''}
+    ${g.errs.length?`<div style="font-weight:700;margin-bottom:4px">✏️ Sửa lỗi</div><div class="ai-fx">${g.errs.map(e=>`<span class="a">${E(e.t)}</span><span>→</span><span class="b">${E(e.fix||'(xem gợi ý)')}</span><small>${E(e.why)}</small>`).join('')}</div>`:''}
+    ${g.ups.length?`<div style="font-weight:700;margin-bottom:4px">🚀 Nâng cấp từ vựng</div><div class="ai-fx">${g.ups.map(u=>`<span>${E(u.from)}</span><span>→</span><span class="b">${E(u.to)}</span>`).join('')}</div>`:''}
+    <div style="font-weight:700;margin-bottom:4px">💬 Nhận xét</div><ul class="ai-nt">${g.notes.map(([t,m])=>`<li class="${t}">${t==='ok'?'✅':t==='warn'?'⚠️':'💡'} ${E(m)}</li>`).join('')}</ul>
+    <div class="muted" style="font-size:12px">Band do máy ước tính từ lời em nói (độ dài, tốc độ, từ nối, từ vựng, câu phức, lỗi thường gặp, độ rõ giọng). Đây là điểm tham khảo để luyện tập, không thay cho điểm giám khảo.</div></div>`;
+  const next = A.seq[A.seq.indexOf(q.id)+1];
+  C.innerHTML = `<span class="ai-btns"><button class="ai-btn" id="aiAgain">🔁 Trả lời lại</button>${next?`<button class="ai-btn p" id="aiGoN">Câu tiếp ›</button>`:`<button class="ai-btn p" id="aiGoB">✓ Xong topic</button>`}</span>`;
+  C.querySelector('#aiAgain').onclick = ()=>{ A.res = null; practice(); };
+  if(next) C.querySelector('#aiGoN').onclick = ()=>{ A.view = next; A.res = null; practice(); };
+  else C.querySelector('#aiGoB').onclick = back;
+}
+/* phím Space để ghi âm / dừng */
+document.addEventListener('keydown', e=>{
+  if(e.code!=='Space' || !A.view || !A.host || !document.body.contains(A.host) || A.host.offsetParent===null) return;
+  if(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test((e.target||{}).tagName||'')) return;
+  const b = A.host.querySelector('#aiStop') || A.host.querySelector('#aiRec'); if(b){ e.preventDefault(); b.click(); }
+});
+window.aispGrade = grade; window.aispBank = bank;
+
+/* ---------------- gửi tóm tắt cho cô ---------------- */
+if(typeof progressSummary==='function'){
+  const _ps = progressSummary;
+  progressSummary = function(){ const s = _ps.apply(this, arguments);
+    try{ const S = st(), all = allQ(), ids = Object.keys(S).filter(k=>k[0]!=='_' && all.some(q=>q.id===k));
+      const bs = ids.map(k=>S[k].b), u = {}, ut = {}, p = {1:0,2:0,3:0};
+      all.forEach(q=>{ ut[q.u] = (ut[q.u]||0)+1; if(S[q.id]){ u[q.u] = (u[q.u]||0)+1; p[q.part]++; } });
+      const D = S._days || {}, d14 = {}; Object.keys(D).sort().slice(-14).forEach(k=> d14[k] = D[k]);
+      const r = ids.map(k=>({k, x:S[k]})).sort((a,b)=>b.x.at-a.x.at).slice(0, 12).map(({k,x})=>{ const q = all.find(z=>z.id===k); return {q: q.q.slice(0,140), p: q.part, u: q.u, b: x.b, best: x.best, n: x.n, at: x.at, tx: (x.tx||'').slice(0, 400)}; });
+      s.aisp = {n: ids.length, tot: all.length, att: ids.reduce((a,k)=>a+(S[k].n||0),0), avg: bs.length ? Math.round(bs.reduce((a,b)=>a+b,0)/bs.length*10)/10 : null, p, u, ut, d: d14, r};
+    }catch(e){}
+    return s; };
+}
+window.addEventListener('wt1-upd', ()=>{});
+try{ if(typeof navSel!=='undefined' && navSel.level==='pre' && navSel.skill==='speaking' && navSel.sec==='ai'){ if(typeof renderLevelNav==='function') renderLevelNav(); if(typeof renderTopicGrid==='function') renderTopicGrid(); } }catch(e){}
+})();
+
 /* ===== Nút "← Quay lại" nổi – luôn có ở mọi trang con (trang học sinh) ===== */
 (function(){
   const st = document.createElement('style');
@@ -48555,12 +48970,13 @@ try{ if(typeof navSel!=='undefined' && navSel.level==='pre' && navSel.skill==='w
 /* ===== HỌC SINH: bài cô giao gồm cả đề Writing Task 1, thi Speaking, đề Cam ===== */
 (function(){
   if(typeof asgItemName!=='function' || typeof assignmentDetail!=='function') return;
-  const glob = it=> /^(wt1:|wt2:|wt2f:|cam:|spx$)/.test(it);
+  const glob = it=> /^(wt1:|wt2:|wt2f:|ai:|cam:|spx$)/.test(it);
   const _n = asgItemName;
   asgItemName = function(it){
     if(it.startsWith('wt1:')){ const q = (typeof WT1_BANK!=='undefined' ? WT1_BANK : []).find(x=>x.id===it.slice(4)); return '✍️ Đề Task 1: ' + (q ? q.name : it.slice(4)); }
     if(it.startsWith('wt2f:')){ const q = (typeof WT2F_BANK!=='undefined' ? WT2F_BANK : []).find(x=>x.id===it.slice(5)); return '🏁 Task 2 cuối khóa: ' + (q ? q.name : it.slice(5)); }
     if(it.startsWith('wt2:')){ const q = (typeof WT2_BANK!=='undefined' ? WT2_BANK : []).find(x=>x.id===it.slice(4)); return '📝 Đề Task 2: ' + (q ? q.name : it.slice(4)); }
+    if(it.startsWith('ai:')){ const t = (typeof TOPICS!=='undefined' ? TOPICS : []).find(x=>x.id===it.slice(3)); return '🤖 Luyện nói AI: ' + (t ? t.name : it.slice(3)); }
     if(it==='spx') return '🎤 Thi Speaking';
     if(it.startsWith('cam:')){ const [k, sk, p] = it.slice(4).split('|'); return `📘 Cam ${k} ${sk==='r'?'Reading P':'Listening Part '}${p}`; }
     return _n(it);
@@ -48575,6 +48991,7 @@ try{ if(typeof navSel!=='undefined' && navSel.level==='pre' && navSel.skill==='w
       if(it.startsWith('wt1:')) v = (state.wt1||{})[it.slice(4)] ? 100 : 0;
       else if(it.startsWith('wt2f:')) v = (state.wt2f||{})[it.slice(5)] ? 100 : 0;
       else if(it.startsWith('wt2:')) v = (state.wt2||{})[it.slice(4)] ? 100 : 0;
+      else if(it.startsWith('ai:')){ try{ const B = aispBank(), u = it.slice(3), L = B[1].concat(B[2],B[3]).filter(q=>q.u===u), S = state.aisp||{}; v = L.length ? Math.round(L.filter(q=>S[q.id]).length / L.length * 100) : 0; }catch(e){ v = 0; } }
       else if(it==='spx') v = (state.spx||[]).some(x=> !made || x.at >= made) ? 100 : 0;
       else if(it.startsWith('cam:')){ const o = (state.camRes||{})[it.slice(4)]; v = o && o.best ? 100 : 0; }
       out.push({it, name: asgItemName(it), v});
@@ -48586,7 +49003,7 @@ try{ if(typeof navSel!=='undefined' && navSel.level==='pre' && navSel.skill==='w
     const b = e.target.closest && e.target.closest('[data-open=""]'); if(!b) return;
     const row = b.closest('.hh-asg-row'); const txt = row ? row.textContent : '';
     const go = (skill, sec)=>{ try{ navSel = Object.assign(navSel||{}, {level:'pre', skill, sec}); storage.set && storage.set('nav', navSel); renderLevelNav(); renderTopicGrid(); document.getElementById('topicGrid').scrollIntoView({behavior:'smooth'}); }catch(err){} };
-    if(/Task 2 cuối khóa/.test(txt)) go('writing','wt2f'); else if(/Đề Task 2/.test(txt)) go('writing','wt2'); else if(/Đề Task 1/.test(txt)) go('writing','wt1'); else if(/Thi Speaking/.test(txt)) go('speaking','final'); else if(/Cam \d/.test(txt)) go(/Reading P/.test(txt)?'reading':'listening','cam');
+    if(/Luyện nói AI/.test(txt)) go('speaking','ai'); else if(/Task 2 cuối khóa/.test(txt)) go('writing','wt2f'); else if(/Đề Task 2/.test(txt)) go('writing','wt2'); else if(/Đề Task 1/.test(txt)) go('writing','wt1'); else if(/Thi Speaking/.test(txt)) go('speaking','final'); else if(/Cam \d/.test(txt)) go(/Reading P/.test(txt)?'reading':'listening','cam');
   }, true);
 })();
 

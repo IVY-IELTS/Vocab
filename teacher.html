@@ -1394,7 +1394,7 @@ const TABS2 = [
   {id:'settings', label:'⚙️ Cài đặt'}
 ];
 const SUBS = {
-  report:   [['dayrep','🌙 Báo cáo cuối ngày'],['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['cam','🎯 Đề IVY Cam'],['spx','🎤 Thi Speaking'],['wt1','✍️ Writing Task 1'],['wt2','📝 Writing Task 2'],['wt2f','🏁 Task 2 cuối khóa'],['rdres','📝 Bài làm Reading'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']],
+  report:   [['dayrep','🌙 Báo cáo cuối ngày'],['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['cam','🎯 Đề IVY Cam'],['spx','🎤 Thi Speaking'],['wt1','✍️ Writing Task 1'],['wt2','📝 Writing Task 2'],['wt2f','🏁 Task 2 cuối khóa'],['aisp','🤖 Luyện nói AI'],['rdres','📝 Bài làm Reading'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']],
   assign:   [['unlock','🔓 Mở khóa bài'],['new','📌 Giao bài mới']],
   rw:       [['stars','⭐ Sao thưởng & tổng kết tháng'],['rw','🎁 Xu, quà & lời nhắn']],
   people:   [['list','👩‍🎓 Danh sách học sinh'],['acc','🔑 Tài khoản & mã']],
@@ -1435,6 +1435,7 @@ render = function(){
     if(sub==='wt1') return renderWt1();
     if(sub==='wt2') return renderWt2();
     if(sub==='wt2f') return renderWt2f();
+    if(sub==='aisp') return renderAisp();
     if(sub==='rdres') return renderReading();
     if(sub==='dayrep') return renderDayRep();
     if(sub==='stats') return renderStats();
@@ -3196,7 +3197,7 @@ function renderWt2(){
   P.innerHTML = `<div class="card"><h3 style="margin-top:0">✍️ Luyện đề Writing Task 2</h3>
     <div style="background:#fff7ec;border:1.5px solid #f1c27d;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.6;margin-bottom:10px">
       <b>Cách mở dàn ý / câu mẫu cho học sinh:</b> tích ô <b>📝 Dàn ý</b> hoặc <b>📄 Câu mẫu</b> ở dòng đề muốn mở (bỏ tích = khóa lại). Chỉ áp dụng cho lớp <b>${esc(T.cls.name||T.cls.code)}</b> đang chọn. Học sinh thấy ngay khi đang mở web, không cần tải lại.<br>
-      Học sinh vào <b>Pre-IELTS → Writing → 📝 Luyện đề Task 2</b>, chọn đề, chọn <b>Luyện tự do</b> hoặc <b>Luyện như đi thi (20 phút)</b>.</div>
+      Học sinh vào <b>Pre-IELTS → Writing → 📝 Luyện đề Task 2</b>, chọn đề, chọn <b>Luyện tự do</b> hoặc <b>Luyện như đi thi (40 phút)</b>.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" data-all="o|1">📝 Mở dàn ý tất cả đề</button><button class="btn ghost" data-all="o|0">🔒 Khóa dàn ý tất cả</button><button class="btn" data-all="s|1">📄 Mở câu mẫu tất cả đề</button><button class="btn ghost" data-all="s|0">🔒 Khóa câu mẫu tất cả</button></div>
     <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Đề</th><th>Đã nộp</th><th>📝 Dàn ý</th><th>📄 Câu mẫu</th></tr></thead><tbody>
     ${WT2_BANK.map(q=>{ const o = O[q.id]||{}, n = subs.filter(s=>s.id===q.id).length;
@@ -3271,7 +3272,7 @@ function renderWt2f(){
   P.innerHTML = `<div class="card"><h3 style="margin-top:0">✍️ Luyện đề Writing Task 2 cuối khóa</h3>
     <div style="background:#fff7ec;border:1.5px solid #f1c27d;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.6;margin-bottom:10px">
       <b>Cách mở dàn ý / câu mẫu cho học sinh:</b> tích ô <b>📝 Dàn ý</b> hoặc <b>📄 Câu mẫu</b> ở dòng đề muốn mở (bỏ tích = khóa lại). Chỉ áp dụng cho lớp <b>${esc(T.cls.name||T.cls.code)}</b> đang chọn. Học sinh thấy ngay khi đang mở web, không cần tải lại.<br>
-      Học sinh vào <b>Pre-IELTS → Writing → 📝 Luyện đề Task 2</b>, chọn đề, chọn <b>Luyện tự do</b> hoặc <b>Luyện như đi thi (20 phút)</b>.</div>
+      Học sinh vào <b>Pre-IELTS → Writing → 📝 Luyện đề Task 2</b>, chọn đề, chọn <b>Luyện tự do</b> hoặc <b>Luyện như đi thi (40 phút)</b>.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" data-all="o|1">📝 Mở dàn ý tất cả đề</button><button class="btn ghost" data-all="o|0">🔒 Khóa dàn ý tất cả</button><button class="btn" data-all="s|1">📄 Mở câu mẫu tất cả đề</button><button class="btn ghost" data-all="s|0">🔒 Khóa câu mẫu tất cả</button></div>
     <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Đề</th><th>Đã nộp</th><th>📝 Dàn ý</th><th>📄 Câu mẫu</th></tr></thead><tbody>
     ${WT2F_BANK.map(q=>{ const o = O[q.id]||{}, n = subs.filter(s=>s.id===q.id).length;
@@ -3331,6 +3332,32 @@ function wt2fGradeDlg(p, id, r, g){
       m.remove(); renderWt2f(); toastT('Đã gửi điểm cho học sinh');
     }catch(e){ alert('Chưa lưu được: '+(e.message||e)); }
   };
+}
+
+/* ===== GIÁO VIÊN: 🤖 Luyện nói với AI – theo dõi học sinh ===== */
+function renderAisp(){
+  SC.css();
+  const P = $('panel'), ppl = people();
+  const bc = b=> b==null ? '#999' : b>=6.5 ? '#0f9d58' : b>=5.5 ? '#2e7dd7' : b>=4.5 ? '#e08a00' : '#d93025';
+  const d7 = (()=>{ const o = []; const d = new Date(); for(let i=0;i<7;i++){ o.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')); d.setDate(d.getDate()-1); } return o; })();
+  const rows = ppl.map(p=>{ const a = bkSum(p).aisp || null; return {p, a}; }).sort((x,y)=> ((y.a||{}).n||0) - ((x.a||{}).n||0));
+  const act = rows.filter(r=> r.a && r.a.n).length;
+  const unitN = u=>{ const c = (typeof CATALOG!=='undefined' ? CATALOG : []).find(c=>c.id===u); return c ? c.label.replace(/^.*· */,'') : u; };
+  P.innerHTML = `<div class="card"><h3 style="margin-top:0">🤖 Luyện nói với AI</h3>
+    <div style="background:#f6f2ff;border:1.5px solid #d9c9ff;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.6;margin-bottom:10px">
+      Học sinh vào <b>Pre-IELTS → Speaking → 🤖 Luyện nói với AI</b>, chọn câu hỏi Part 1/2/3 theo unit, ghi âm câu trả lời. Máy chép lại lời nói, ước tính band 4 tiêu chí, chỉ lỗi và cho nghe câu mẫu.
+      Band ở đây là <b>điểm máy ước tính để luyện tập</b>. Muốn giao cả topic: <b>Giao bài mới → Speaking → 🤖 Luyện nói AI</b>.</div>
+    <p><b>${act}</b>/${ppl.length} học sinh đã luyện.</p>
+    <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th><th>Câu đã luyện</th><th>Lượt</th><th>Band TB</th><th>P1 · P2 · P3</th><th>Số câu 7 ngày</th><th>Gần nhất</th><th></th></tr></thead><tbody>
+    ${rows.map(({p,a},k)=>{ if(!a || !a.n) return `<tr><td class="sc-n">${esc(p.name)}</td><td colspan="7" class="muted">Chưa luyện</td></tr>`;
+      const wk = d7.reduce((s,d)=> s + ((a.d||{})[d]||0), 0), last = (a.r||[])[0];
+      return `<tr><td class="sc-n">${esc(p.name)}</td><td><b>${a.n}</b>/${a.tot}</td><td>${a.att||a.n}</td><td><b style="color:${bc(a.avg)}">${a.avg??'–'}</b></td><td>${a.p[1]} · ${a.p[2]} · ${a.p[3]}</td><td>${wk}</td><td>${last?new Date(last.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–'}</td><td><button class="btn small ghost" data-ax="${k}">Xem câu trả lời</button></td></tr>
+        <tr data-ar="${k}" style="display:none"><td colspan="8" style="background:#faf8ff;text-align:left">
+          <div style="font-size:13px;margin-bottom:6px">Theo unit: ${Object.keys(a.ut||{}).filter(u=>(a.u||{})[u]).map(u=>`${esc(unitN(u))} <b>${a.u[u]}/${a.ut[u]}</b>`).join(' · ') || '–'}</div>
+          ${(a.r||[]).map(x=>`<div style="border-top:1px solid #eee;padding:6px 0"><b style="color:${bc(x.b)}">${x.b}</b> <span class="muted">Part ${x.p} · ${new Date(x.at).toLocaleString('vi-VN')} · ${x.n} lần · tốt nhất ${x.best}</span><div><b>${esc(x.q)}</b></div><div style="font-style:italic;color:#444">“${esc(x.tx)}”</div></div>`).join('')}
+        </td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
+  P.querySelectorAll('[data-ax]').forEach(b=> b.onclick = ()=>{ const r = P.querySelector(`[data-ar="${b.dataset.ax}"]`); r.style.display = r.style.display==='none' ? '' : 'none'; });
 }
 
 /* ===== GIÁO VIÊN: 🔓 Mở khóa bài – một chỗ cho mọi kỹ năng ===== */
@@ -3444,13 +3471,14 @@ const ASG_SK = [
   {g:'C', label:'📘 Đề Cam (IVY)', grp:null},
   {g:'I', label:'🎓 IELTS chủ đề', grp:'IELTS · Chủ đề'}
 ];
-const asgGlobal = it=> /^(wt1:|wt2:|wt2f:|cam:|spx$)/.test(it);
+const asgGlobal = it=> /^(wt1:|wt2:|wt2f:|ai:|cam:|spx$)/.test(it);
 (function(){
   const _n = asgItemName;
   asgItemName = function(it){
     if(it.startsWith('wt1:')){ const q = (typeof WT1_BANK!=='undefined' ? WT1_BANK : []).find(x=>x.id===it.slice(4)); return '✍️ Đề Task 1: ' + (q ? q.name : it.slice(4)); }
     if(it.startsWith('wt2f:')){ const q = (typeof WT2F_BANK!=='undefined' ? WT2F_BANK : []).find(x=>x.id===it.slice(5)); return '🏁 Task 2 cuối khóa: ' + (q ? q.name : it.slice(5)); }
     if(it.startsWith('wt2:')){ const q = (typeof WT2_BANK!=='undefined' ? WT2_BANK : []).find(x=>x.id===it.slice(4)); return '📝 Đề Task 2: ' + (q ? q.name : it.slice(4)); }
+    if(it.startsWith('ai:')){ const c = CATALOG.find(x=>x.id===it.slice(3)); return '🤖 Luyện nói AI: ' + (c ? c.label.replace(/^.*· */,'') : it.slice(3)); }
     if(it==='spx') return '🎤 Thi Speaking (Part 1·2·3)';
     if(it.startsWith('cam:')){ const [k, sk, p] = it.slice(4).split('|'); return `📘 Cam ${k} ${sk==='r'?'Reading Passage':'Listening Part'} ${p}`; }
     return _n(it);
@@ -3465,6 +3493,7 @@ const asgGlobal = it=> /^(wt1:|wt2:|wt2f:|cam:|spx$)/.test(it);
       if(it.startsWith('wt1:')){ const r = (S.wt1||{})[it.slice(4)]; v = r ? 100 : 0; }
       else if(it.startsWith('wt2f:')){ const r = (S.wt2f||{})[it.slice(5)]; v = r ? 100 : 0; }
       else if(it.startsWith('wt2:')){ const r = (S.wt2||{})[it.slice(4)]; v = r ? 100 : 0; }
+      else if(it.startsWith('ai:')){ const a = S.aisp||{}, u = it.slice(3); v = (a.ut||{})[u] ? Math.round(((a.u||{})[u]||0) / a.ut[u] * 100) : 0; }
       else if(it==='spx') v = (S.spx||[]).some(x=> !made || x.at >= made) ? 100 : 0;
       else if(it.startsWith('cam:')){ const o = (S.cam||{})[it.slice(4)]; v = o && o.b ? 100 : 0; }
       base.push({it, name: asgItemName(it), v});
@@ -3476,7 +3505,7 @@ function renderAssign(){
   const A = T.asg = T.asg || {g:'L', ids:new Set(), items:new Set(['learn']), glob:new Set(), camK:''};
   const tdy = today();
   const unitsOf = g=> CATALOG.filter(c=> c.group===(ASG_SK.find(x=>x.g===g)||{}).grp);
-  const cnt = g=> g==='C' ? [...A.glob].filter(x=>x.startsWith('cam:')).length : unitsOf(g).filter(u=>A.ids.has(u.id)).length + (g==='W' ? [...A.glob].filter(x=>/^wt(1|2|2f):/.test(x)).length : 0) + (g==='S' && A.glob.has('spx') ? 1 : 0);
+  const cnt = g=> g==='C' ? [...A.glob].filter(x=>x.startsWith('cam:')).length : unitsOf(g).filter(u=>A.ids.has(u.id)).length + (g==='W' ? [...A.glob].filter(x=>/^wt(1|2|2f):/.test(x)).length : 0) + (g==='S' ? [...A.glob].filter(x=> x==='spx' || x.startsWith('ai:')).length : 0);
   const sel = [...A.ids];
   const has = re=> sel.some(id=> re.test(id));
   const acts = new Map(); sel.forEach(id=> ((ASGCAT.acts||{})[id]||[]).forEach(a=>{ if(!acts.has(a.id)) acts.set(a.id, a.title); }));
@@ -3496,6 +3525,7 @@ function renderAssign(){
     if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">✍️ Luyện đề Writing Task 1 <span class="muted" style="font-weight:400;font-size:13px">– em nộp bài là tính hoàn thành</span></h4><div class="chips">${(typeof WT1_BANK!=='undefined'?WT1_BANK:[]).map(q=>gk('wt1:'+q.id, `${q.group} · ${esc(q.name)}`)).join('')}</div>`;
     if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">🏁 Đề Writing Task 2 cuối khóa</h4><div class="chips">${(typeof WT2F_BANK!=='undefined'?WT2F_BANK:[]).map(q=>gk('wt2f:'+q.id, esc(q.name))).join('')}</div>`;
     if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">📝 Luyện đề Writing Task 2</h4>${[...new Set((typeof WT2_BANK!=='undefined'?WT2_BANK:[]).map(q=>q.topic))].map(tp=>`<details><summary><b>${esc((WT2_BANK.find(q=>q.topic===tp)||{}).topicVi)}</b> <span class="muted">(${WT2_BANK.filter(q=>q.topic===tp).length} đề)</span></summary><div class="chips">${WT2_BANK.filter(q=>q.topic===tp).map(q=>gk('wt2:'+q.id, `${esc(q.type.split(' (')[0])} · ${esc(q.name)}`)).join('')}</div></details>`).join('')}`;
+    if(A.g==='S') skBody += `<h4 style="margin:12px 0 4px">🤖 Luyện nói AI (theo topic – % = số câu đã trả lời trong unit)</h4><div class="chips">${unitsOf('S').map(u=>gk('ai:'+u.id, esc((u.label||u.id).replace(/^.*· */,'')))).join('')}</div>`;
     if(A.g==='S') skBody += `<h4 style="margin:12px 0 4px">🎤 Thi Speaking</h4><div class="chips">${gk('spx', 'Thi Speaking Part 1·2·3 (em làm 1 lượt sau khi cô giao)')}</div>`;
   }
   $('panel').innerHTML = `<style>
