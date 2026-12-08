@@ -8385,7 +8385,7 @@ function rtRenderHub(){
 <script>
 /* ===================== Nhật ký luyện tập theo ngày & kỹ năng ===================== */
 // state.dayLog = { 'YYYY-MM-DD': { <skill>: {m: giây học thật, a: lượt làm bài, c: điểm đúng, t: điểm tối đa, x: XP} }, _seen:{...} }
-// Thời gian chỉ được tính khi: đang mở một unit, trang đang hiển thị, và học sinh có thao tác trong 60 giây gần nhất.
+// Thời gian học thật: xem ghi chú ở đồng hồ bên dưới (dlActiveNow).
 const DL_TICK = 15;
 let dlLastInput = 0;
 ['pointerdown','keydown','touchstart','wheel','input'].forEach(ev=> document.addEventListener(ev, ()=>{ dlLastInput = Date.now(); }, {capture:true, passive:true}));
@@ -8445,14 +8445,40 @@ if(typeof addXp === 'function'){
     return _ax.apply(this, arguments);
   };
 }
+// Đồng hồ học thật (cập nhật 12/2026): đếm mỗi 5 giây, CHỈ khi
+//  1) trang đang hiển thị VÀ cửa sổ đang được chọn (không tính khi chuyển tab/ứng dụng khác),
+//  2) học sinh vừa thao tác trong 45 giây (bấm, gõ, cuộn, chạm) – HOẶC đang phát audio bài nghe –
+//     HOẶC đang đọc bài/viết bài dài (cho tối đa 2 phút không thao tác),
+//  3) đang mở một bài học (unit, đề Cam, thi Speaking, luyện đề Writing, ôn tập) – lướt menu không tính.
+// Treo máy quá các mốc trên thì đồng hồ dừng ngay.
+const DL_STEP = 5; let dlPrev = Date.now();
+function dlVis(sel){ const e = document.querySelector(sel); return !!(e && (e.offsetParent!==null || getComputedStyle(e).position==='fixed') && getComputedStyle(e).display!=='none'); }
+function dlModuleSkill(){
+  try{
+    if(dlVis('#reviewOverlay') && document.getElementById('reviewOverlay').style.display!=='none') return 'review';
+    if(dlVis('#spxOv')) return 'speaking';
+    if(dlVis('.wt-ed') || dlVis('.wt-res') || dlVis('.wt-ol') || dlVis('.wt-sample') || dlVis('.wt-up')) return 'writing';
+    if(dlVis('#cxBody') || dlVis('#cxAudio')) return (typeof navSel!=='undefined' && navSel.skill==='reading') ? 'reading' : 'part1';
+  }catch(e){}
+  return null;
+}
+function dlLongRead(){ return dlVis('#cxBody') || dlVis('.wt-ed') || dlVis('.rt-pass') || dlVis('.rt-passage') || dlVis('#spxOv'); }
+function dlActiveNow(){
+  if(!currentStudent || document.visibilityState !== 'visible') return false;
+  if(typeof document.hasFocus==='function' && !document.hasFocus()) return false;
+  const idle = Date.now() - dlLastInput;
+  if(typeof lsAudioNow==='function' && lsAudioNow() && idle < 10*60000) return true;
+  if(idle <= 45000) return true;
+  return idle <= 120000 && dlLongRead();
+}
 setInterval(()=>{
   try{
-    if(!currentStudent || document.visibilityState !== 'visible') return;
-    if(Date.now() - dlLastInput > 60000) return;
-    const sk = dlCurrentSkill(); if(!sk) return;
-    dlCell(dlDay(), sk).m += DL_TICK;
+    const now = Date.now(), dt = Math.min(DL_STEP*2, Math.max(0, (now - dlPrev)/1000)); dlPrev = now;
+    if(!dlActiveNow()) return;
+    const sk = dlCurrentSkill() || dlModuleSkill(); if(!sk) return;
+    dlCell(dlDay(), sk).m += dt;
   }catch(e){}
-}, DL_TICK*1000);
+}, DL_STEP*1000);
 setInterval(()=>{ try{ dlScan(); }catch(e){} }, 20000);
 
 // Gửi 60 ngày gần nhất lên cho cô.
@@ -45911,16 +45937,40 @@ const SC = (function(){
       return `${legend()}<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Unit</th><th>Cả unit</th>${keys.map(k=>`<th>${itLabel(nav.g,k)}</th>`).join('')}<th>Thời gian</th><th>Lượt</th></tr></thead><tbody>
         ${K.units.map(u=>`<tr><td class="sc-n"><a data-sgo='${JSON.stringify({g:nav.g, tid:u.tid})}'>${unitName ? unitName(u.tid) : u.name}</a></td>${cell(u, `data-sgo='${JSON.stringify({g:nav.g, tid:u.tid})}'`)}
           ${keys.map(k=>{ const i = u.items.find(x=>x.k===k); return i ? cell(i, `data-sgo='${JSON.stringify({g:nav.g, tid:u.tid})}'`, tipOf(i)) : '<td class="sc-c e">·</td>'; }).join('')}<td>${Math.round(u.min)} phút</td><td>${u.att||'–'}</td></tr>`).join('')}
-        </tbody></table></div>`;
+        </tbody></table></div><p class="sc-legend">Điểm ${sk.label} = trung bình các unit đã có điểm; mỗi unit có tỉ trọng như nhau (${K.units.length} unit → mỗi unit <b>${Math.round(1000/Math.max(1,K.units.length))/10}%</b>). Bấm tên unit để xem điểm từng bài và tỉ trọng của bài.</p>`;
     }
     const u = K.units.find(x=>x.tid===nav.tid);
-    const rows = [];
-    u.items.forEach(i=>{
-      if(i.sub && i.sub.length) i.sub.forEach(x=> rows.push(`<tr><td class="sc-n">${i.label}<div style="font-weight:400;font-size:12px;color:#6b6457">${x.t||''}</div></td>${x.sc!=null ? cell({done:100, score:x.ten}) : cell(null)}<td>${x.sc!=null?x.sc+'/'+x.tot:'–'}</td><td>${x.best!=null?x.best+'/'+x.tot:'–'}</td><td>${x.tries||'–'}</td><td>${x.at?new Date(x.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–'}</td><td>${x.viol?'⚠️ '+x.viol:''}</td></tr>`));
-      else rows.push(`<tr><td class="sc-n">${i.label}</td>${cell(i)}<td colspan="2">${i.score!=null ? 'đúng '+Math.round(i.score*10)+'%' : 'hoàn thành '+i.done+'%'}</td><td>${i.n||'–'}</td><td>${Math.round(i.min)} phút</td><td></td></tr>`);
+    const uName = unitName ? unitName(u.tid) : u.tid;
+    // Tỉ trọng cố định: mọi phần CÓ CHẤM ĐIỂM của unit chia đều 100%; bài con trong một phần chia đều phần đó.
+    const SCORED = ['game','practice','pre','post','test'];
+    const parts = u.items.filter(i=> SCORED.includes(i.k));
+    const W = parts.length ? 100/parts.length : 0;
+    const f1 = v=> (Math.round(v*10)/10).toString().replace('.',',');
+    const dt = at=> at ? new Date(at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '–';
+    let total = 0; const rows = [];
+    parts.forEach(i=>{
+      const subs = (i.sub && i.sub.length) ? i.sub : [{t: i.k==='game' ? 'Các game của unit' : i.k==='practice' ? 'Các bài Practice của unit' : i.label, pct: i.score!=null ? i.score*10 : null, n:i.n, done:i.done}];
+      const w = W/subs.length;
+      subs.forEach((x, j)=>{
+        const pct = x.pct!=null ? x.pct : (x.sc!=null && x.tot ? x.sc/x.tot*100 : null);
+        const got = pct!=null ? pct/100*w : 0; total += got;
+        const raw = x.sc!=null ? `<b>${x.sc}/${x.tot}</b> câu đúng` : pct!=null ? `đúng <b>${Math.round(pct)}%</b> các lượt` : '';
+        rows.push(`<tr><td class="sc-n">${j===0?`<b>${i.label}</b>`:''}<div style="font-weight:400;font-size:12.5px;color:#4b4438">${x.t||''}</div></td>
+          <td>${pct!=null ? raw : '<span class="muted">chưa làm</span>'}</td>
+          ${pct!=null ? cell({done: x.done!=null ? x.done : 100, score:pct/10}) : '<td class="sc-c e">–</td>'}
+          <td>${f1(w)}%</td><td>${pct!=null ? `<b>+${f1(got)}%</b>` : '0%'}</td>
+          <td>${x.tries ? x.tries : (x.n||'–')}${x.best!=null&&x.best>x.sc?`<div style="font-size:11px">cao nhất ${x.best}/${x.tot}</div>`:''}</td><td>${dt(x.at)}${x.viol?` <span title="rời trang khi làm bài">⚠️ ${x.viol}</span>`:''}</td></tr>`);
+      });
     });
-    return `${legend()}<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Bài tập</th><th>Điểm</th><th>Lần đầu</th><th>Cao nhất</th><th>Lượt</th><th>Ngày làm / thời gian</th><th>Ghi chú</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
-      <p class="sc-legend">Pre/Post/Vocab Test: điểm tính theo <b>lần làm đầu tiên</b> (lần gửi cô). Learn/Game/Practice/Review: % hoàn thành và % đúng của các lượt đã làm.</p>`;
+    const prog = u.items.filter(i=> !SCORED.includes(i.k));
+    return `<div class="sc-kpi"><div><b>${f1(total/10)}</b><span>điểm unit /10<br><small>tính cả bài chưa làm (= 0)</small></span></div>
+        <div><b>${u.score!=null?f1(u.score):'–'}</b><span>điểm TB các phần đã làm /10</span></div><div><b>${u.done}%</b><span>hoàn thành unit</span></div><div><b>${Math.round(u.min)} phút</b><span>thời gian học</span></div></div>
+      <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Bài tập · ${uName}</th><th>Kết quả</th><th>Điểm bài<br>(thang 10)</th><th>Chiếm % điểm unit</th><th>Đóng góp vào unit</th><th>Lượt</th><th>Làm lúc</th></tr></thead>
+      <tbody>${rows.join('') || '<tr><td colspan="7" class="muted">Unit này chưa có bài chấm điểm.</td></tr>'}
+      <tr><td class="sc-n"><b>Tổng unit</b></td><td></td><td></td><td><b>100%</b></td><td><b>${f1(total)}%</b> = ${f1(total/10)}/10</td><td colspan="2"></td></tr></tbody></table></div>
+      ${prog.length ? `<h4 style="margin:14px 0 6px">Phần chỉ tính tiến độ (không chấm điểm)</h4><div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Phần</th><th>Hoàn thành</th><th>Lượt</th><th>Thời gian</th></tr></thead><tbody>
+        ${prog.map(i=>`<tr><td class="sc-n">${i.label}</td>${cell({done:i.done, score:null})}<td>${i.n||'–'}</td><td>${Math.round(i.min)} phút</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <p class="sc-legend"><b>Cách tính:</b> unit có ${parts.length} phần chấm điểm (${parts.map(i=>i.label).join(', ')}), mỗi phần chiếm <b>${f1(W)}%</b> điểm unit; nếu một phần có nhiều bài thì các bài chia đều phần đó. <b>Đóng góp</b> = điểm % của bài × tỉ trọng. Pre/Post/Vocab Test tính <b>lần làm đầu tiên</b>; Game/Practice tính % đúng trung bình các lượt.</p>`;
   }
   function crumbs(nav, rootLabel, unitName){
     const c = [`<a data-sgo='{}'>${rootLabel}</a>`];
@@ -47749,6 +47799,66 @@ if(typeof progressSummary==='function'){
 window.addEventListener('wt1-upd', ()=>{ clearTimeout(W.ut); W.ut = setTimeout(()=>{ if(!W.host || !document.body.contains(W.host) || W.host.offsetParent===null) return; if(W.view && W.tab==='write') return; if(W.view) drawView(); else wt1RenderInto(W.host); }, 300); });
 try{ if(typeof navSel!=='undefined' && navSel.level==='pre' && navSel.skill==='writing' && navSel.sec==='wt1'){ if(typeof renderLevelNav==='function') renderLevelNav(); if(typeof renderTopicGrid==='function') renderTopicGrid(); } }catch(e){}
 window.wt1Count = ()=> WT1_BANK.length + ' đề';
+})();
+
+/* ===== Nút "← Quay lại" nổi – luôn có ở mọi trang con (trang học sinh) ===== */
+(function(){
+  const st = document.createElement('style');
+  st.textContent = `#ivyBack{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:none;align-items:center;gap:6px;border:0;border-radius:999px;
+    background:#1f2a44;color:#fff;font:700 14.5px/1 inherit;font-family:inherit;padding:11px 16px 11px 13px;box-shadow:0 6px 18px #0003;cursor:pointer}
+    #ivyBack:hover{background:#BB0000}@media(max-width:600px){#ivyBack{left:10px;bottom:10px;padding:10px 13px;font-size:13.5px}}`;
+  document.head.appendChild(st);
+  const btn = document.createElement('button'); btn.id = 'ivyBack'; btn.type = 'button'; btn.innerHTML = '← Quay lại'; btn.title = 'Quay lại trang trước';
+  const add = ()=> document.body && !document.getElementById('ivyBack') && document.body.appendChild(btn);
+  if(document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  const vis = el=>{ if(!el || !el.isConnected) return false; const cs = getComputedStyle(el); if(cs.display==='none' || cs.visibility==='hidden') return false; const r = el.getBoundingClientRect(); return r.width>0 && r.height>0; };
+  const BACKRE = /^\s*(←|✕|×|❮|Đóng|Thoát|Quay lại|Về danh sách|Danh sách đề)/i;
+  function overlay(){
+    const L = [...document.body.children].filter(e=> e!==btn && vis(e) && getComputedStyle(e).position==='fixed' && e.offsetWidth > innerWidth*0.5 && e.offsetHeight > innerHeight*0.5);
+    return L.length ? L[L.length-1] : null;
+  }
+  function target(){
+    const ov = overlay();
+    if(ov){ if(ov.id==='loginOverlay') return null; return [...ov.querySelectorAll('button, a, .crumb, [role=button]')].find(x=> vis(x) && BACKRE.test(x.textContent||'')) || null; }
+    for(const sel of ['#wtBack', '#backToGrid', '#cxBack', '#backToTopics']){ const el = document.querySelector(sel); if(vis(el)) return el; }
+    return [...document.querySelectorAll('.back-link, .crumb.show')].find(vis) || null;
+  }
+  setInterval(()=>{ try{ btn.style.display = target() ? 'flex' : 'none'; }catch(e){} }, 600);
+  btn.onclick = ()=>{ const t = target(); if(t){ t.click(); setTimeout(()=> window.scrollTo({top:0, behavior:'smooth'}), 50); } };
+})();
+
+/* ===== HỌC SINH: bài cô giao gồm cả đề Writing Task 1, thi Speaking, đề Cam ===== */
+(function(){
+  if(typeof asgItemName!=='function' || typeof assignmentDetail!=='function') return;
+  const glob = it=> /^(wt1:|cam:|spx$)/.test(it);
+  const _n = asgItemName;
+  asgItemName = function(it){
+    if(it.startsWith('wt1:')){ const q = (typeof WT1_BANK!=='undefined' ? WT1_BANK : []).find(x=>x.id===it.slice(4)); return '✍️ Đề Task 1: ' + (q ? q.name : it.slice(4)); }
+    if(it==='spx') return '🎤 Thi Speaking';
+    if(it.startsWith('cam:')){ const [k, sk, p] = it.slice(4).split('|'); return `📘 Cam ${k} ${sk==='r'?'Reading P':'Listening Part '}${p}`; }
+    return _n(it);
+  };
+  const _d = assignmentDetail;
+  assignmentDetail = function(a){
+    const unit = asgItems(a).filter(it=> !glob(it));
+    const out = (a.topicIds||[]).length && unit.length ? _d(Object.assign({}, a, {items: unit})) : [];
+    const made = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : (a.createdAt && a.createdAt.seconds ? a.createdAt.seconds*1000 : 0);
+    asgItems(a).filter(glob).forEach(it=>{
+      let v = 0;
+      if(it.startsWith('wt1:')) v = (state.wt1||{})[it.slice(4)] ? 100 : 0;
+      else if(it==='spx') v = (state.spx||[]).some(x=> !made || x.at >= made) ? 100 : 0;
+      else if(it.startsWith('cam:')){ const o = (state.camRes||{})[it.slice(4)]; v = o && o.best ? 100 : 0; }
+      out.push({it, name: asgItemName(it), v});
+    });
+    return out;
+  };
+  // nút "Làm bài" cho bài không theo unit: mở đúng mục
+  document.addEventListener('click', e=>{
+    const b = e.target.closest && e.target.closest('[data-open=""]'); if(!b) return;
+    const row = b.closest('.hh-asg-row'); const txt = row ? row.textContent : '';
+    const go = (skill, sec)=>{ try{ navSel = Object.assign(navSel||{}, {level:'pre', skill, sec}); storage.set && storage.set('nav', navSel); renderLevelNav(); renderTopicGrid(); document.getElementById('topicGrid').scrollIntoView({behavior:'smooth'}); }catch(err){} };
+    if(/Đề Task 1/.test(txt)) go('writing','wt1'); else if(/Thi Speaking/.test(txt)) go('speaking','final'); else if(/Cam \d/.test(txt)) go(/Reading P/.test(txt)?'reading':'listening','cam');
+  }, true);
 })();
 
 </script>
