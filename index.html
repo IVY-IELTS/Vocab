@@ -47535,60 +47535,151 @@ function css(){
   .wt-up{background:#fff;border:1.5px solid #E4E8EE;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14.5px;line-height:1.6}.wt-up .a{color:#9a3412;text-decoration:line-through;text-decoration-color:#f08c8c}.wt-up .b{color:#0b6b2e;font-weight:600}
   .wt-sample{background:#fff;border-radius:12px;border:1.5px solid #E4E8EE;padding:14px 16px;white-space:pre-wrap;line-height:1.8;font-size:15px}
   .wt-fb{background:#eef8ff;border:1.5px solid #9cc8f0;border-radius:12px;padding:10px 14px;margin:10px 0}`;
+  s.textContent += `
+  .wt-root{grid-column:1/-1;min-width:0;width:100%;display:block}
+  .wt-root .wc-box svg{max-height:320px;width:100%}
+  .wt-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;background:linear-gradient(120deg,#fff7ef,#fff);border:1.5px solid #f1dcc8;border-radius:18px;padding:16px 20px;margin-bottom:12px}
+  .wt-hero h2{margin:2px 0 6px;font-size:21px;color:#22304A}.wt-hero p{margin:0;color:#4b5563;font-size:14.5px;line-height:1.55;max-width:720px}
+  .wt-hero-k{font-size:11.5px;letter-spacing:.12em;font-weight:800;color:#c2410c}.wt-hero-n{text-align:center;background:#fff;border-radius:14px;padding:8px 16px;border:1.5px solid #f1dcc8;font-size:15px;color:#6b7787}
+  .wt-hero-n b{display:block;font-size:28px;color:#c2410c}.wt-hero-n small{display:block;font-size:12px}
+  .wt-filter{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.wt-filter button{border:1.5px solid #E4E8EE;background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer;color:#33404f}
+  .wt-filter button.on{background:#22304A;color:#fff;border-color:#22304A}.wt-filter small{opacity:.7;margin-left:2px}
+  .wt-card{border-top:5px solid var(--tc)!important;transition:transform .12s,box-shadow .12s}.wt-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0001}
+  .wt-card-top{display:flex;justify-content:space-between;align-items:center}.wt-card .ty{background:var(--tc)!important}
+  .wt-bd{background:#e4f7e8;color:#0b8a3a;font-weight:800;font-size:12.5px;border-radius:8px;padding:2px 8px}.wt-new{background:#F1F3F6;color:#6b7787;font-size:12.5px;border-radius:8px;padding:2px 8px}
+  .wt-card b{font-size:15.5px;line-height:1.35}.wt-card-f{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.wt-card-f span{font-size:12px;background:#F6F7F9;border-radius:7px;padding:2px 7px;color:#4b5563}
+  .wt-ty{color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:3px 8px;letter-spacing:.06em}
+  .wt-tabs.locked button[disabled]{opacity:.35}
+  .wt-task span{display:block;font-style:normal;font-size:11px;letter-spacing:.12em;color:#c2410c;font-weight:800;margin-bottom:3px}
+  .wt-fold{margin:10px 0}.wt-fold>summary{cursor:pointer;font-weight:700;color:#22304A;padding:6px 0}
+  .wt-modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.wt-modes{grid-template-columns:1fr}}
+  .wt-mode{text-align:left;border:2px solid #cfe9d6;background:#f3fbf5;border-radius:16px;padding:16px 18px;cursor:pointer;font:inherit;color:#22304A}
+  .wt-mode:hover{border-color:#11a83a}.wt-mode.exam{border-color:#f5c9b8;background:#fff5f1}.wt-mode.exam:hover{border-color:#c2410c}
+  .wt-mode .ic{font-size:30px;display:block}.wt-mode b{font-size:17px}.wt-mode ul{margin:8px 0 0;padding-left:18px;color:#4b5563;font-size:14px;line-height:1.6}
+  .wt-split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px;align-items:start}
+  .wt-split.exam{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}@media(max-width:900px){.wt-split,.wt-split.exam{grid-template-columns:1fr}}
+  .wt-split.exam .wt-left{position:sticky;top:70px}
+  .wt-ed{background:#fff;border:1.5px solid #E4E8EE;border-radius:16px;padding:12px;margin-top:10px}.wt-split.exam .wt-ed{margin-top:0}
+  .wt-ed-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .wt-pill{background:#e4f7e8;color:#0b8a3a;font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px}.wt-pill.exam{background:#ffe9e0;color:#c2410c}
+  .wt-clock{font-variant-numeric:tabular-nums;font-weight:800;color:#33404f;font-size:16px}.wt-clock.big{font-size:26px;color:#22304A}.wt-clock.warn{color:#d40000;animation:wtb 1s infinite}
+  @keyframes wtb{50%{opacity:.45}}
+  .wt-ed .wt-ta{border:none;background:#fbfbfc;min-height:420px;border-radius:10px}.wt-ed .wt-ta:focus{background:#fff;outline:2px solid #f5c9b8}
+  .wt-wbar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px;color:#6b7787}.wt-wprog{flex:1;height:8px;background:#EEF0F3;border-radius:99px;overflow:hidden}
+  .wt-wprog i{display:block;height:100%;background:#f2a600;border-radius:99px;transition:width .2s}.wt-wprog i.ok{background:#11a83a}.wt-wbar b.ok{color:#0b8a3a}.wt-wbar b.no{color:#c2410c}
+  .wt-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .wt-side{position:sticky;top:70px;background:#fff;border:1.5px solid #E4E8EE;border-radius:16px;overflow:hidden;max-height:calc(100vh - 90px);display:flex;flex-direction:column}
+  .wt-side-t{display:flex;background:#F6F7F9;border-bottom:1.5px solid #E4E8EE}.wt-side-t button{flex:1;border:0;background:none;padding:10px 6px;font-weight:700;cursor:pointer;color:#4b5563;font-size:13.5px}
+  .wt-side-t button.on{background:#fff;color:#c2410c;box-shadow:inset 0 -3px 0 #c2410c}.wt-side-b{padding:12px 14px;overflow:auto;font-size:13.8px;line-height:1.55}
+  .wt-side-h{margin:0 0 8px;color:#22304A;font-size:14.5px}.wt-tp{border-left:4px solid #f5c9b8;background:#fffaf6;border-radius:8px;padding:7px 10px;margin:0 0 8px}
+  .wt-tp b{display:block;color:#c2410c;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+  .wt-side-b .wt-ol h3{font-size:15px}.wt-side-b .wt-ol h4{font-size:14px}`;
   document.head.appendChild(s);
 }
 function chartHtml(p){
   const c = p.chart; const body = c.type==='line' ? wcLine(c) : c.type==='bar' ? wcBar(c) : c.type==='pie' ? wcPie(c) : wcTable(c);
   return `<div class="wc-box" style="margin-top:10px">${body}${c.approx?'<p class="wc-note">Biểu đồ vẽ lại từ đề; một số số liệu đọc gần đúng từ hình gốc.</p>':''}</div>`;
 }
+const TYC = {Line:'#257de0', Bar:'#f47230', Pie:'#00a383', Table:'#a87900'};
 window.wt1RenderInto = function(el){
-  css(); W.host = el;
+  css(); if(!el.classList.contains('wt-root')){ el.innerHTML = '<div class="wt-root"></div>'; el = el.firstChild; } W.host = el;
   if(W.view) return drawView();
-  const S = st(), groups = ['Line','Bar','Pie','Table'], VN = {Line:'📈 Biểu đồ đường (Line)', Bar:'📊 Biểu đồ cột (Bar)', Pie:'🥧 Biểu đồ tròn (Pie)', Table:'📋 Bảng (Table)'};
-  el.innerHTML = `<div class="nv-intro" style="margin-bottom:6px">Chọn một đề, viết bài trên web (ít nhất 150 từ, khoảng 20 phút). Bấm <b>Nộp bài</b> để được chấm theo 4 tiêu chí IELTS: Task Achievement, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy, kèm sửa lỗi và gợi ý nâng cấp. <b>Dàn ý gợi ý</b> và <b>bài mẫu</b> sẽ mở khi cô cho phép.</div>
-    ${groups.map(g=>{ const L = WT1_BANK.filter(p=>p.group===g); if(!L.length) return ''; return `<h3 class="wt-h">${VN[g]}</h3><div class="wt-grid">${L.map(p=>{ const r = S[p.id], tg = tGrade(p.id), o = opened(p.id);
-      return `<div class="wt-card" data-id="${p.id}"><span class="ty ${g}">${g.toUpperCase()}</span><b>${esc(p.name)}</b>
-        <small>${r ? `Đã nộp ${r.n||1} lần · máy chấm <span class="wt-band">${r.res.overall}</span>${tg?` · cô chấm <span class="wt-band">${tg.ov}</span>`:''}` : 'Chưa làm'}</small>
-        <small>${o.o?'📝 Dàn ý đã mở':'🔒 Dàn ý chưa mở'}${o.s?' · 📄 Có bài mẫu':''}</small></div>`; }).join('')}</div>`; }).join('')}`;
-  el.querySelectorAll('.wt-card').forEach(c=> c.onclick = ()=>{ W.view = c.dataset.id; W.tab = st()[W.view] ? 'result' : 'write'; W.filter = 'all'; drawView(); window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 80); });
+  const S = st(), groups = ['Line','Bar','Pie','Table'], VN = {Line:'📈 Biểu đồ đường', Bar:'📊 Biểu đồ cột', Pie:'🥧 Biểu đồ tròn', Table:'📋 Bảng số liệu'};
+  W.gf = W.gf || 'all';
+  const done = WT1_BANK.filter(p=>S[p.id]).length;
+  el.innerHTML = `<div class="wt-hero"><div><div class="wt-hero-k">PRE-IELTS · WRITING TASK 1</div><h2>✍️ Luyện đề Writing Task 1</h2>
+      <p>Chọn đề → chọn <b>🌱 Luyện tự do</b> (có template bên cạnh, không giới hạn giờ) hoặc <b>⏱️ Luyện như đi thi</b> (20 phút) → nộp bài để máy chấm 4 tiêu chí, sửa lỗi và gợi ý nâng cấp.</p></div>
+      <div class="wt-hero-n"><b>${done}</b>/${WT1_BANK.length}<small>đề đã làm</small></div></div>
+    <div class="wt-filter">${[['all','Tất cả']].concat(groups.map(g=>[g, VN[g]])).map(([k,l])=>`<button data-g="${k}" class="${W.gf===k?'on':''}">${l} <small>${k==='all'?WT1_BANK.length:WT1_BANK.filter(p=>p.group===k).length}</small></button>`).join('')}</div>
+    <div class="wt-grid">${WT1_BANK.filter(p=> W.gf==='all' || p.group===W.gf).map(p=>{ const r = S[p.id], tg = tGrade(p.id), o = opened(p.id);
+      return `<div class="wt-card" data-id="${p.id}" style="--tc:${TYC[p.group]}"><div class="wt-card-top"><span class="ty">${p.group.toUpperCase()}</span>${r ? `<span class="wt-bd">Band ${r.res.overall}</span>` : `<span class="wt-new">Chưa làm</span>`}</div>
+        <b>${esc(p.name)}</b>
+        <div class="wt-card-f"><span>${o.o?'📝 Có dàn ý':'🔒 Dàn ý'}</span><span>${o.s?'📄 Có bài mẫu':'🔒 Bài mẫu'}</span>${tg?`<span>👩‍🏫 Cô chấm ${tg.ov}</span>`:''}${r&&r.n>1?`<span>Nộp ${r.n} lần</span>`:''}</div></div>`; }).join('')}</div>`;
+  el.querySelectorAll('.wt-filter button').forEach(b=> b.onclick = ()=>{ W.gf = b.dataset.g; wt1RenderInto(el); });
+  el.querySelectorAll('.wt-card').forEach(c=> c.onclick = ()=>{ W.view = c.dataset.id; W.tab = st()[W.view] ? 'result' : 'write'; W.mode = null; W.filter = 'all'; drawView(); window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 80); });
 };
+function leaveExam(){ return !W.exam || confirm('Em đang làm bài thi. Thoát bây giờ thì bài sẽ được lưu nháp và không tính giờ. Thoát?'); }
 function drawView(){
   const el = W.host, p = P(W.view), S = st(), r = S[p.id], o = opened(p.id), tg = tGrade(p.id);
-  const tabs = [['write','✍️ Viết bài'],['outline', (o.o?'📝':'🔒')+' Dàn ý gợi ý'],['tpl','🧩 Template & mẫu câu'],['result','📊 Kết quả & sửa lỗi'],['up','🚀 Gợi ý nâng cấp'],['sample',(o.s?'📄':'🔒')+' Bài mẫu']];
-  el.innerHTML = `<div class="wt-top"><button class="back-link" id="wtBack">← Danh sách đề</button><h2>${esc(p.name)}</h2></div>
-    <div class="wt-task">${esc(p.task)} Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.</div>
-    ${chartHtml(p)}
-    <div class="wt-tabs">${tabs.map(([k,l])=>`<button data-t="${k}" class="${W.tab===k?'on':''}" ${(k==='result'||k==='up')&&!r?'disabled':''}>${l}</button>`).join('')}</div>
+  const tabs = [['write','✍️ Viết bài'],['outline', (o.o?'📝':'🔒')+' Dàn ý gợi ý'],['result','📊 Kết quả & sửa lỗi'],['up','🚀 Gợi ý nâng cấp'],['sample',(o.s?'📄':'🔒')+' Bài mẫu']];
+  el.innerHTML = `<div class="wt-top"><button class="back-link" id="wtBack">← Danh sách đề</button><span class="wt-ty" style="background:${TYC[p.group]}">${p.group.toUpperCase()}</span><h2>${esc(p.name)}</h2></div>
+    <div class="wt-tabs${W.exam?' locked':''}">${tabs.map(([k,l])=>`<button data-t="${k}" class="${W.tab===k?'on':''}" ${((k==='result'||k==='up')&&!r) || (W.exam && k!=='write') ?'disabled':''}>${l}</button>`).join('')}</div>
     <div id="wtBody"></div>`;
-  el.querySelector('#wtBack').onclick = ()=>{ W.view = null; clearInterval(W.timer); wt1RenderInto(el); };
+  el.querySelector('#wtBack').onclick = ()=>{ if(!leaveExam()) return; stopTimer(); W.view = null; W.mode = null; wt1RenderInto(el); };
   el.querySelectorAll('.wt-tabs button').forEach(b=> b.onclick = ()=>{ if(b.disabled) return; W.tab = b.dataset.t; drawView(); });
   const B = el.querySelector('#wtBody');
-  if(W.tab==='write') return drawWrite(B, p, r);
-  if(W.tab==='outline') return drawOutline(B, p, o.o);
-  if(W.tab==='tpl') return drawTpl(B, p);
-  if(W.tab==='result') return drawResult(B, p, r, tg);
-  if(W.tab==='up') return drawUp(B, p, r);
-  if(W.tab==='sample') return drawSample(B, p, o.s, r);
+  const taskBox = `<div class="wt-task"><span>WRITING TASK 1</span>${esc(p.task)} Summarise the information by selecting and reporting the main features, and make comparisons where relevant. <b>Write at least 150 words.</b></div>`;
+  if(W.tab==='write') return drawWrite(B, p, r, taskBox);
+  B.innerHTML = `<details class="wt-fold"><summary>Xem lại đề bài và biểu đồ</summary>${taskBox}${chartHtml(p)}</details><div id="wtIn"></div>`;
+  const I = B.querySelector('#wtIn');
+  if(W.tab==='outline') return drawOutline(I, p, o.o);
+  if(W.tab==='result') return drawResult(I, p, r, tg);
+  if(W.tab==='up') return drawUp(I, p, r);
+  if(W.tab==='sample') return drawSample(I, p, o.s, r);
 }
-function drawWrite(B, p, r){
+function stopTimer(){ clearInterval(W.timer); W.timer = null; W.exam = false; W.t0 = null; }
+const fmtT = s=> String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function drawWrite(B, p, r, taskBox){
   const draft = (st()._draft||{})[p.id];
-  B.innerHTML = `<textarea class="wt-ta" id="wtTa" spellcheck="false" placeholder="Viết bài của em ở đây. Xuống dòng để tách đoạn: Mở bài · Overview · Body 1 · Body 2.">${esc(draft!=null ? draft : (r ? r.text : ''))}</textarea>
-    <div class="wt-meta"><span>Số từ: <b id="wtWc">0</b>/150 · Thời gian: <b id="wtTm">00:00</b> / 20:00</span>
-    <span><button class="ar-btn ghost" id="wtClr">Xóa</button> <button class="ar-btn" id="wtGo">📤 Nộp bài để chấm</button></span></div>`;
-  const ta = B.querySelector('#wtTa'), wc = B.querySelector('#wtWc'), tm = B.querySelector('#wtTm');
-  const upd = ()=>{ const n = wordsOf(ta.value).length; wc.textContent = n; wc.className = n>=150?'ok':'no'; (st()._draft = st()._draft||{})[p.id] = ta.value; };
-  upd(); ta.oninput = ()=>{ if(!W.t0) W.t0 = Date.now(); upd(); try{ saveProgress(); }catch(e){} };
-  clearInterval(W.timer); W.timer = setInterval(()=>{ if(!document.body.contains(tm)) return clearInterval(W.timer); if(!W.t0) return; const s = Math.floor((Date.now()-W.t0)/1000); tm.textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); tm.style.color = s>1200 ? '#c33' : ''; }, 1000);
-  B.querySelector('#wtClr').onclick = ()=>{ if(confirm('Xóa toàn bộ bài đang viết?')){ ta.value=''; upd(); } };
-  B.querySelector('#wtGo').onclick = ()=>{
-    const text = ta.value.trim(); if(wordsOf(text).length < 40) return alert('Bài quá ngắn để chấm (cần ít nhất 40 từ; bài thi cần 150 từ).');
+  if(!W.mode){
+    B.innerHTML = `${taskBox}${chartHtml(p)}
+      <h3 class="wt-h" style="margin-top:16px">Em muốn luyện theo cách nào?</h3>
+      <div class="wt-modes">
+        <button class="wt-mode" data-m="free"><span class="ic">🌱</span><b>Luyện viết tự do</b><ul><li>Không giới hạn thời gian</li><li>Template & mẫu câu hiện ngay bên cạnh</li><li>Xem dàn ý gợi ý (khi cô đã mở)</li><li>Tự động lưu nháp</li></ul></button>
+        <button class="wt-mode exam" data-m="exam"><span class="ic">⏱️</span><b>Luyện như đi thi</b><ul><li>Đếm ngược 20 phút</li><li>Không xem template, dàn ý, bài mẫu</li><li>Hết giờ máy tự nộp bài</li><li>Biết mình viết kịp trong giờ thi chưa</li></ul></button>
+      </div>
+      ${draft ? `<p class="muted" style="font-size:13.5px">💾 Em có bài nháp ${wordsOf(draft).length} từ – chọn chế độ để viết tiếp.</p>` : ''}`;
+    B.querySelectorAll('.wt-mode').forEach(b=> b.onclick = ()=>{
+      if(b.dataset.m==='exam' && !confirm('Bắt đầu thi: em có 20 phút, không xem được template và dàn ý. Hết giờ bài tự nộp. Bắt đầu?')) return;
+      W.mode = b.dataset.m; W.exam = W.mode==='exam'; W.t0 = Date.now(); drawView(); });
+    return;
+  }
+  const exam = W.mode==='exam', LIM = 20*60;
+  const editor = `<div class="wt-ed"><div class="wt-ed-h"><span class="wt-pill ${exam?'exam':''}">${exam?'⏱️ Chế độ thi':'🌱 Luyện tự do'}</span><span class="wt-clock${exam?' big':''}" id="wtTm">${exam?fmtT(LIM):'00:00'}</span></div>
+      <textarea class="wt-ta" id="wtTa" spellcheck="false" placeholder="Viết bài của em ở đây, xuống dòng giữa các đoạn:&#10;&#10;1. Mở bài – paraphrase đề&#10;2. Overview – Overall, …&#10;3. Body 1&#10;4. Body 2">${esc(draft!=null ? draft : (r ? r.text : ''))}</textarea>
+      <div class="wt-wbar"><div class="wt-wprog"><i id="wtBar"></i></div><span><b id="wtWc">0</b> / 150 từ</span></div>
+      <div class="wt-acts">${exam ? '' : `<button class="ar-btn ghost" id="wtMode">↺ Đổi chế độ</button><button class="ar-btn ghost" id="wtClr">Xóa</button>`}<button class="ar-btn" id="wtGo">📤 Nộp bài để chấm</button></div></div>`;
+  if(exam){
+    B.innerHTML = `<div class="wt-split exam"><div class="wt-left">${taskBox}${chartHtml(p)}</div>${editor}</div>`;
+  } else {
+    B.innerHTML = `<div class="wt-split"><div class="wt-left">${taskBox}<details class="wt-fold" open><summary>Biểu đồ</summary>${chartHtml(p)}</details>${editor}</div>
+      <aside class="wt-side"><div class="wt-side-t">${[['tpl','🧩 Template'],['ol',(opened(p.id).o?'📝':'🔒')+' Dàn ý'],['voc','💬 Mẫu câu']].map(([k,l])=>`<button data-s="${k}" class="${(W.side||'tpl')===k?'on':''}">${l}</button>`).join('')}</div><div class="wt-side-b" id="wtSide"></div></aside></div>`;
+    const drawSide = ()=>{ const k = W.side||'tpl', D = B.querySelector('#wtSide');
+      B.querySelectorAll('.wt-side-t button').forEach(x=> x.classList.toggle('on', x.dataset.s===k));
+      if(k==='tpl') sideTpl(D, WT1_TPL[p.tpl==='pie'?'pie':'dynamic']);
+      else if(k==='voc') sideTpl(D, WT1_TPL.vocab);
+      else if(opened(p.id).o) drawOutline(D, p, true);
+      else D.innerHTML = `<div class="wt-lock">🔒 <b>Dàn ý gợi ý chưa mở</b><br>Cô sẽ mở khi đến lúc. Em dùng tab <b>🧩 Template</b> để tự lập dàn ý nhé.</div>`; };
+    B.querySelectorAll('.wt-side-t button').forEach(b=> b.onclick = ()=>{ W.side = b.dataset.s; drawSide(); });
+    drawSide();
+  }
+  const ta = B.querySelector('#wtTa'), wc = B.querySelector('#wtWc'), bar = B.querySelector('#wtBar'), tm = B.querySelector('#wtTm');
+  const upd = ()=>{ const n = wordsOf(ta.value).length; wc.textContent = n; wc.className = n>=150?'ok':'no'; bar.style.width = Math.min(100, n/150*100)+'%'; bar.className = n>=150?'ok':''; (st()._draft = st()._draft||{})[p.id] = ta.value; };
+  upd(); ta.oninput = ()=>{ upd(); clearTimeout(W.sv); W.sv = setTimeout(()=>{ try{ saveProgress(); }catch(e){} }, 800); };
+  const submit = auto=>{
+    const text = ta.value.trim();
+    if(wordsOf(text).length < 40){ if(auto){ stopTimer(); alert('Hết giờ! Bài mới có '+wordsOf(text).length+' từ nên chưa chấm được. Bài đã lưu nháp.'); W.mode = null; drawView(); return; } return alert('Bài quá ngắn để chấm (cần ít nhất 40 từ; bài thi cần 150 từ).'); }
     const res = wt1Grade(text, p), S = st(), prev = S[p.id];
-    S[p.id] = {text, res:{overall:res.overall, bands:res.bands, words:res.words}, at:Date.now(), n:(prev&&prev.n||0)+1, min: W.t0 ? Math.round((Date.now()-W.t0)/60000) : null};
+    S[p.id] = {text, res:{overall:res.overall, bands:res.bands, words:res.words}, at:Date.now(), n:(prev&&prev.n||0)+1, min: W.t0 ? Math.max(1, Math.round((Date.now()-W.t0)/60000)) : null, mode: W.mode};
     if(S._draft) delete S._draft[p.id];
-    W.t0 = null; clearInterval(W.timer);
+    stopTimer(); W.mode = null;
     try{ saveProgress(); cloudSchedulePush(300); }catch(e){}
+    if(auto) alert('Hết 20 phút – bài đã được nộp tự động.');
     W.tab = 'result'; drawView();
   };
+  clearInterval(W.timer); W.timer = setInterval(()=>{
+    if(!document.body.contains(tm)){ clearInterval(W.timer); return; }
+    const s = Math.floor((Date.now()-W.t0)/1000);
+    if(exam){ const left = LIM - s; tm.textContent = fmtT(Math.max(0,left)); tm.classList.toggle('warn', left<=300); if(left<=0) submit(true); }
+    else tm.textContent = fmtT(s);
+  }, 1000);
+  B.querySelector('#wtGo').onclick = ()=>{ if(exam && wordsOf(ta.value).length<150 && !confirm('Bài chưa đủ 150 từ. Vẫn nộp?')) return; submit(false); };
+  const cl = B.querySelector('#wtClr'); if(cl) cl.onclick = ()=>{ if(confirm('Xóa toàn bộ bài đang viết?')){ ta.value=''; upd(); } };
+  const md = B.querySelector('#wtMode'); if(md) md.onclick = ()=>{ stopTimer(); W.mode = null; drawView(); };
+}
+function sideTpl(D, t){
+  D.innerHTML = `<h4 class="wt-side-h">${esc(t.t)}</h4>` + t.rows.map(([a,b])=>`<div class="wt-tp"><b>${esc(a)}</b><div>${esc(b).replace(/ · /g,'<br>• ').replace(/^/, '')}</div></div>`).join('')
+    + `<p class="muted" style="font-size:12px;margin:6px 0 0">Nguồn: sách Writing Task 1 – Pre-IELTS (Unit 1–6).</p>`;
 }
 function drawOutline(B, p, open){
   if(!open) return B.innerHTML = `<div class="wt-lock">🔒 <b>Dàn ý gợi ý chưa mở.</b><br>Cô sẽ mở dàn ý khi đến lúc. Trong lúc chờ, em xem tab <b>🧩 Template & mẫu câu</b> và tự lập dàn ý nhé.</div>`;

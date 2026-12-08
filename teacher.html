@@ -3060,7 +3060,10 @@ function renderWt1(){
   const G = uid=> (((T.rwT||{})[uid]||{}).wt1Grade)||{};
   const nm = id=> (WT1_BANK.find(x=>x.id===id)||{}).name || id;
   P.innerHTML = `<div class="card"><h3 style="margin-top:0">✍️ Luyện đề Writing Task 1</h3>
-    <p class="muted" style="font-size:13px;margin-top:-4px">Học sinh vào <b>Pre-IELTS → Writing → ✍️ Luyện đề Task 1</b>, viết bài trên web và được máy chấm ước tính 4 tiêu chí. <b>Dàn ý</b> và <b>bài mẫu</b> chỉ hiện khi cô bật cho lớp này.</p>
+    <div style="background:#fff7ec;border:1.5px solid #f1c27d;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.6;margin-bottom:10px">
+      <b>Cách mở dàn ý / bài mẫu cho học sinh:</b> tích ô <b>📝 Dàn ý</b> hoặc <b>📄 Bài mẫu</b> ở dòng đề muốn mở (bỏ tích = khóa lại). Chỉ áp dụng cho lớp <b>${esc(T.cls.name||T.cls.code)}</b> đang chọn. Học sinh thấy ngay khi đang mở web, không cần tải lại.<br>
+      Học sinh vào <b>Pre-IELTS → Writing → ✍️ Luyện đề Task 1</b>, chọn đề, chọn <b>Luyện tự do</b> hoặc <b>Luyện như đi thi (20 phút)</b>.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" data-all="o|1">📝 Mở dàn ý tất cả đề</button><button class="btn ghost" data-all="o|0">🔒 Khóa dàn ý tất cả</button><button class="btn" data-all="s|1">📄 Mở bài mẫu tất cả đề</button><button class="btn ghost" data-all="s|0">🔒 Khóa bài mẫu tất cả</button></div>
     <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Đề</th><th>Đã nộp</th><th>📝 Dàn ý</th><th>📄 Bài mẫu</th></tr></thead><tbody>
     ${WT1_BANK.map(q=>{ const o = O[q.id]||{}, n = subs.filter(s=>s.id===q.id).length;
       return `<tr><td class="sc-n"><b>${esc(q.group)}</b> · ${esc(q.name)}</td><td>${n}/${ppl.length}</td>
@@ -3078,6 +3081,12 @@ function renderWt1(){
     const [id, k] = c.dataset.wo.split('|'); const cur = Object.assign({}, (T.cls.wt1Open||{})[id]||{}, {[k]: c.checked});
     try{ await T.db.collection('classes').doc(T.cls.code).set({wt1Open: {[id]: cur}}, {merge:true}); T.cls.wt1Open = Object.assign({}, T.cls.wt1Open||{}, {[id]: cur}); renderWt1(); toastT(c.checked ? 'Đã mở cho học sinh' : 'Đã khóa lại'); }
     catch(e){ c.checked = !c.checked; alert('Chưa lưu được: '+(e.message||e)); }
+  });
+  P.querySelectorAll('[data-all]').forEach(b=> b.onclick = async ()=>{
+    const [k, v] = b.dataset.all.split('|'), on = v==='1', cur = Object.assign({}, T.cls.wt1Open||{});
+    WT1_BANK.forEach(q=>{ cur[q.id] = Object.assign({}, cur[q.id]||{}, {[k]: on}); });
+    try{ await T.db.collection('classes').doc(T.cls.code).set({wt1Open: cur}, {merge:true}); T.cls.wt1Open = cur; renderWt1(); toastT(on ? 'Đã mở cho cả lớp' : 'Đã khóa lại'); }
+    catch(e){ alert('Chưa lưu được: '+(e.message||e)); }
   });
   P.querySelectorAll('[data-wg]').forEach(b=> b.onclick = ()=>{ const [uid, id] = b.dataset.wg.split('|'); const x = subs.find(s=> s.p.uid===uid && s.id===id); if(x) wt1GradeDlg(x.p, id, x.r, G(uid)[id]); });
 }
