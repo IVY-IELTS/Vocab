@@ -8436,7 +8436,7 @@ function dlScan(){
 if(typeof recordActivityResult === 'function'){
   const _rar = recordActivityResult;
   recordActivityResult = function(activityId, correct, total){
-    try{ dlAttempt(dlSkillOf(state.currentTopic), dlDay(), correct||0, total||0); }catch(e){}
+    try{ window.__dlSrc = {k:'p', id: activityId}; dlAttempt(dlSkillOf(state.currentTopic), dlDay(), correct||0, total||0); }catch(e){}
     return _rar.apply(this, arguments);
   };
 }
@@ -8626,9 +8626,13 @@ function shStopAll(){
 function shSave(part, i, score){
   const tid = SH.tid, st = shStore(tid), k = part.key+'-'+i;
   st.best[k] = Math.max(st.best[k]||0, score); st.total = shTotal(tid); st.at = Date.now();
+  /* nhật ký cho cô: mỗi câu hỏi Shadowing 1 dòng/ngày, cập nhật % mới nhất */
+  try{ const AL = state.attLog || (state.attLog = []), day = dlDay(), id = part.label + ': ' + String(part.q||'').slice(0,90);
+    const e = AL.find(x=> x[3]==='sh' && x[1]===tid && x[4]===id && dlDay(x[0])===day), pc = shPartPct(tid, part);
+    if(e){ e[0] = Date.now(); e[5] = pc; } else AL.push([Date.now(), tid, 'shadow', 'sh', id, pc, 100]); }catch(e){}
   const done = part.a.every((_,j)=> st.best[part.key+'-'+j] != null);
   if(done){ const key = part.key+'@'+new Date().toDateString(); st.log = st.log || {};
-    if(!st.log[key]){ st.log[key] = 1; try{ dlAttempt(dlSkillOf(tid), dlDay(), shPartPct(tid, part), 100); }catch(e){} } }
+    if(!st.log[key]){ st.log[key] = 1; try{ window.__dlSrc = {k:'skip'}; dlAttempt(dlSkillOf(tid), dlDay(), shPartPct(tid, part), 100); }catch(e){} } }
   try{ saveProgress(); }catch(e){}
   try{ updateSectionScores(); }catch(e){}
 }
@@ -45747,6 +45751,11 @@ function asgOpenTxt(a){ return a && a.openAt ? a.openAt.split('-').reverse().joi
     const x = dlCell(day, skill+':'+act); x.a++;
     if(t > 0){ x.c += Math.max(0, Math.min(c, t)); x.t += t; }
     const tid = TID || state.currentTopic;
+    /* 📝 nhật ký từng lượt làm bài (cô xem được em làm bài nào, bao nhiêu %) */
+    try{ const src = window.__dlSrc || {}; window.__dlSrc = null;
+      const AL = state.attLog || (state.attLog = []);
+      if(src.k!=='skip') AL.push([src.at || Date.now(), tid || '', act, src.k || 'x', src.id || '', Math.max(0, Math.min(c||0, t||0)), t||0]);
+      if(AL.length > 900) AL.splice(0, AL.length - 900); }catch(e){}
     if(tid){ const L = tlCell(tid, day, act); L.o.a++; L.x.a++; L.d.a++;
       if(t > 0){ const cc = Math.max(0, Math.min(c, t)); L.o.c += cc; L.o.t += t; L.x.c += cc; L.x.t += t; } }
   };
@@ -45758,10 +45767,10 @@ function asgOpenTxt(a){ return a && a.openAt ? a.openAt.split('-').reverse().joi
     const S = dlSeen();
     try{
       const G = state.gameLog || [];
-      for(; S.g < G.length; S.g++){ const x = G[S.g]; if(x && x.at){ FORCE = vAct(x.topic); TID = x.topic; dlAttempt(dlSkillOf(x.topic), dlDay(x.at), x.correct||0, x.total||0); } }
+      for(; S.g < G.length; S.g++){ const x = G[S.g]; if(x && x.at){ FORCE = vAct(x.topic); TID = x.topic; window.__dlSrc = {k:'g', id:x.game||'', at:x.at}; dlAttempt(dlSkillOf(x.topic), dlDay(x.at), x.correct||0, x.total||0); } }
       const R = state.reviewLog || [];
-      for(; S.r < R.length; S.r++){ const x = R[S.r]; if(x && x.at){ FORCE = 'vocab'; TID = x.scope && x.scope!=='all' ? x.scope : '_review'; dlAttempt(x.scope && x.scope!=='all' ? dlSkillOf(x.scope) : 'review', dlDay(x.at), x.correct||0, x.total||0); } }
-      const mark = (key, at, skill, c, t, act, tid)=>{ if(!at || S.k[key]===at) return; S.k[key] = at; FORCE = act; TID = tid; dlAttempt(skill, dlDay(at), c, t); };
+      for(; S.r < R.length; S.r++){ const x = R[S.r]; if(x && x.at){ FORCE = 'vocab'; TID = x.scope && x.scope!=='all' ? x.scope : '_review'; window.__dlSrc = {k:'rv', id:x.mode||'', at:x.at}; dlAttempt(x.scope && x.scope!=='all' ? dlSkillOf(x.scope) : 'review', dlDay(x.at), x.correct||0, x.total||0); } }
+      const mark = (key, at, skill, c, t, act, tid)=>{ if(!at || S.k[key]===at) return; S.k[key] = at; FORCE = act; TID = tid; window.__dlSrc = {k: key.split('|')[0], id: key.split('|').slice(2).join('|'), at}; dlAttempt(skill, dlDay(at), c, t); };
       Object.entries(state.useScores||{}).forEach(([tid,x])=> x && mark('u|'+tid, x.at, dlSkillOf(tid), x.correct||0, x.total||0, vAct(tid), tid));
       Object.entries(state.dictScores||{}).forEach(([tid,x])=> x && mark('d|'+tid, x.at, dlSkillOf(tid), Math.round(x.avg||0), 100, vAct(tid), tid));
       Object.entries(state.sentScores||{}).forEach(([tid,x])=> x && mark('s|'+tid, x.at, dlSkillOf(tid), Math.round(x.avg||0), 100, vAct(tid), tid));
@@ -45789,6 +45798,7 @@ function asgOpenTxt(a){ return a && a.openAt ? a.openAt.split('-').reverse().joi
 /* ---------- gửi nhật ký từng bài cho cô + lưu trên máy ---------- */
 (function(){
   if(typeof PERSIST_KEYS!=='undefined' && !PERSIST_KEYS.includes('topicLog')) PERSIST_KEYS.push('topicLog');
+  if(typeof PERSIST_KEYS!=='undefined' && !PERSIST_KEYS.includes('attLog')) PERSIST_KEYS.push('attLog');
   const r1 = v => Math.round((v||0)/60*10)/10;
   if(typeof progressSummary==='function'){
     const _ps = progressSummary;
@@ -45800,7 +45810,9 @@ function asgOpenTxt(a){ return a && a.openAt ? a.openAt.split('-').reverse().joi
         const d = {}; Object.entries(o.d||{}).forEach(([k,v])=>{ if(k >= cut) d[k] = [r1(v.m), v.a||0]; });
         out[tid] = {m:r1(o.m), a:o.a||0, c:o.c||0, t:o.t||0, x, d};
       });
-      s.tlog = out; return s;
+      s.tlog = out;
+      try{ const cut2 = Date.now() - 45*DAY_MS; s.alog = (state.attLog||[]).filter(x=> x[0] >= cut2).slice(-500); }catch(e){}
+      return s;
     };
   }
 })();

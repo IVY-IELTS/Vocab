@@ -2510,16 +2510,18 @@ const bdSkOf = tid=>{ try{ const g = grSkillOf(tid); if(g) return g; }catch(e){}
 const bdDay = ms=>{ const x = new Date(ms); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
 const bdPct = (c,t)=> t ? Math.round(c/t*100) : null;
 /* Tất cả bài học sinh đã làm trong một ngày: [{g, tid, unit, kind, t, res, pct, n, at}] */
+const BD_ACT = {vocab:'Từ vựng', prelisten:'Pre-Listening', preread:'Pre-Reading', postlisten:'Post-Listening', postread:'Post-Reading', test:'Vocabulary Test', shadow:'Shadowing', cam:'Part 1'};
 function bdItems(s, d){
-  const out = [], on = at=> at && bdDay(at)===d;
+  const out = [], AL = (s && s.alog) || [], A0 = AL.length ? AL[0][0] : Infinity;
+  const on = at=> at && bdDay(at)===d, onOld = at=> on(at) && at < A0;   /* Practice/Game: từ khi có nhật ký từng lượt thì lấy từ nhật ký */
   const add = o=> out.push(o);
   ((s && s.topics) || []).forEach(tp=>{
     const tid = tp.id, g = bdSkOf(tid), unit = bkUnitName(tid);
     let acts = []; try{ acts = SCX.acts(tid) || []; }catch(e){}
-    Object.entries(tp.actd || {}).forEach(([aid, x])=>{ if(!x || !on(x[3])) return; const a = acts.find(y=>y.id===aid);
+    Object.entries(tp.actd || {}).forEach(([aid, x])=>{ if(!x || !onOld(x[3])) return; const a = acts.find(y=>y.id===aid);
       add({g, tid, unit, kind:'✏️ Practice', t: a ? a.title : aid, res: `${x[0]}/${x[1]}`, pct: bdPct(x[0], x[1]), n: x[2]||1, at: x[3]}); });
     let games = []; try{ games = SCX.games() || []; }catch(e){}
-    Object.entries(tp.games || {}).forEach(([gid, x])=>{ if(!x || !on(x.at)) return; const gm = games.find(y=>y.id===gid);
+    Object.entries(tp.games || {}).forEach(([gid, x])=>{ if(!x || !onOld(x.at)) return; const gm = games.find(y=>y.id===gid);
       add({g, tid, unit, kind:'🎮 Game', t: gm ? gm.title : gid, res: x.t ? `${x.c}/${x.t}` : (x.s ? '★'.repeat(x.s) : ''), pct: bdPct(x.c, x.t), n: x.n||1, at: x.at}); });
   });
   Object.values((typeof rdOf==='function' ? rdOf({summary: s || {}}) : {}) || {}).forEach(e=>{ if(!e || !on(e.at)) return; const tid = e.tid || '';
@@ -2532,8 +2534,28 @@ function bdItems(s, d){
       add({g:'W', tid:'', unit: lb, kind:'📝 Bài viết', t: q ? q.name : id, res: x.ov!=null ? 'band '+x.ov : '', pct: null, n: x.n||1, at: x.at, extra: x.w ? x.w+' từ' : ''}); }); });
   ((s && s.spx) || []).forEach(x=>{ if(!x || !on(x.at)) return; const ov = x.est && (x.est.ov ?? x.est.overall);
     add({g:'S', tid:'', unit:'Thi Speaking cuối khóa', kind:'🎤 Thi nói', t: x.test && x.test!=='random' ? 'Đề '+x.test.slice(1) : 'Đề ngẫu nhiên', res: ov!=null ? 'band '+ov : '', pct: null, n:1, at: x.at}); });
+  /* 📝 nhật ký từng lượt (bản cập nhật 09/12): [at, tid, act, loại, id, đúng, tổng] */
+  let acts0 = {}, games0 = []; try{ games0 = SCX.games() || []; }catch(e){}
+  AL.forEach(([at, tid, act, k, id, c, t])=>{ if(!on(at) || k==='r') return;   /* bài đọc đã có ở trên */
+    const g = !tid || tid==='_review' ? 'V' : bdSkOf(tid), unit = tid && tid!=='_review' ? bkUnitName(tid) : 'Ôn tập chung';
+    let kind, name = id;
+    if(k==='p'){ kind = '✏️ Practice'; try{ const L = acts0[tid] || (acts0[tid] = SCX.acts(tid) || []); const a = L.find(y=>y.id===id); if(a) name = a.title; }catch(e){} }
+    else if(k==='g'){ kind = '🎮 Game'; const gm = games0.find(y=>y.id===id); if(gm) name = gm.title; }
+    else if(k==='rv'){ kind = '🔁 Ôn tập'; name = id ? 'Ôn tập · ' + id : 'Ôn tập từ'; }
+    else if(k==='u'){ kind = '✍️ Use – dùng từ'; name = 'Use · ' + unit; }
+    else if(k==='d'){ kind = '🎧 Dictation'; name = 'Dictation · ' + unit; }
+    else if(k==='s'){ kind = '🧩 Sắp xếp câu'; name = 'Sắp xếp câu · ' + unit; }
+    else if(k==='sh'){ kind = '🎙️ Shadowing'; }
+    else { kind = '📌 ' + (BD_ACT[act] || act || 'Bài tập'); name = id || BD_ACT[act] || act; }
+    add({g, tid, unit, kind, t: name || '', res: t ? (k==='sh'||k==='d'||k==='s' ? '' : `${c}/${t}`) : '', pct: t ? bdPct(c, t) : null, n: 1, at}); });
   [['aisp','🤖 Luyện nói AI'], ['aifc','🔮 Speaking Forecast']].forEach(([k, lb])=>{ const a = s && s[k]; if(!a) return;
     (a.r || []).forEach(x=>{ if(!on(x.at)) return; add({g:'S', tid: x.u||'', unit: lb, kind:'🎙️ Part '+x.p, t: x.q, res: x.b!=null ? 'band '+x.b : 'nhận xét', pct: null, n: x.n||1, at: x.at}); }); });
+  /* Ngày cũ (trước khi có nhật ký từng lượt): có phút học mà không có bài → ghi phần đã học + unit theo đồng hồ học */
+  try{ const D = ((s && s.days) || {})[d] || {};
+    BD_SK.forEach(K=>{ if(out.some(x=>x.g===K.g)) return;
+      Object.entries(D).forEach(([key, v])=>{ const [sk, sec] = key.split(':'); if(!sec || !K.day.includes(sk) || !v || (v.m||0) < 1) return;
+        const units = Object.entries((s && s.tlog) || {}).filter(([tid, o])=> bdSkOf(tid)===K.g && o.d && o.d[d] && o.d[d][0] >= 1).map(([tid])=> bkUnitName(tid));
+        add({g: K.g, tid:'', unit: units.join(', ') || '', kind: '⏱️ ' + (BD_ACT[sec] || sec), t: `Luyện ${BD_ACT[sec] || sec} ${Math.round(v.m)} phút` + (v.a ? ` · ${v.a} lượt hoàn thành` : ' · chưa hoàn thành trọn phần nào'), res: v.t ? `đúng ${v.c}/${v.t}` : '', pct: v.t ? bdPct(v.c, v.t) : null, n: v.a||1, at: null, old: true}); }); }); }catch(e){}
   return out.sort((a,b)=> (a.at||0)-(b.at||0));
 }
 /* phút học theo kỹ năng trong ngày (từ đồng hồ học thật) */
