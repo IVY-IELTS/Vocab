@@ -44550,8 +44550,9 @@ CAM_PACK['16-4'] && (CAM_PACK['16-4'].DI = [[{"lab": "Câu 1–3", "g1": [["and 
     const b = o.best; return `<span class="cx-done" title="Đã làm ${o.n} lần">✓ ${b.c}/${b.t}${full && b.band!=null ? ` · band ${b.band}` : ''}</span>`;
   }
   function vocabBtns(k, sk, part){
-    if(typeof CAM_VOCAB==='undefined') return '';
-    const L = sk==='reading' ? 'R' : 'L', has = id => CAM_VOCAB.some(u=>u.id===id);
+    let V = null; try{ V = (typeof CAM_VOCAB!=='undefined') ? CAM_VOCAB : null; }catch(e){ V = null; } // CAM_VOCAB có thể chưa khởi tạo khi trang vừa mở
+    if(!V){ UI.vocabLate = true; return ''; }
+    const L = sk==='reading' ? 'R' : 'L', has = id => V.some(u=>u.id===id);
     if(part!=null){ const id=`CAM-${k}-${L}${part}`; return has(id) ? `<button class="cx-b" data-act="words" data-tid="${id}">🃏 Học từ vựng</button>` : ''; }
     const ps = (sk==='reading'?[1,2,3]:[1,2,3,4]).filter(n=>has(`CAM-${k}-${L}${n}`));
     return ps.length ? `<span class="cx-vw">🃏 Từ vựng: ${ps.map(n=>`<button class="cx-b" data-act="words" data-tid="CAM-${k}-${L}${n}">${sk==='reading'?'Passage':'Part'} ${n}</button>`).join('')}</span>` : '';
@@ -44623,7 +44624,11 @@ CAM_PACK['16-4'] && (CAM_PACK['16-4'].DI = [[{"lab": "Câu 1–3", "g1": [["and 
       if(typeof requireLogin==='function') requireLogin(go, 'Đăng nhập để làm bài'); else go();
     });
   }
-  window.camRenderInto = function(box, sk){ box.classList.add('cx-wrap'); renderList(box, sk); };
+  window.camRenderInto = function(box, sk){
+    box.classList.add('cx-wrap'); UI.vocabLate = false;
+    try{ renderList(box, sk); }catch(e){ box.innerHTML = `<div class="cx-help">Không tải được danh sách đề (${E(e.message)}). Em tải lại trang giúp cô.</div>`; return; }
+    if(UI.vocabLate) setTimeout(()=>{ if(box.isConnected) camRenderInto(box, sk); }, 300);
+  };
 
   /* ---------- khung toàn màn hình ---------- */
   let OV = null, onClose = null;
