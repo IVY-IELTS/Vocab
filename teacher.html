@@ -1393,14 +1393,15 @@ const TABS2 = [
   {id:'people',   label:'🔑 Học sinh & mã'},
   {id:'settings', label:'⚙️ Cài đặt'}
 ];
+const RP_DETAIL = [['dayrep','🌙 Báo cáo cuối ngày'],['week','📆 Báo cáo tuần'],['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['cam','🎯 Đề IVY Cam'],['spx','🎤 Thi Speaking'],['wt1','✍️ Writing Task 1'],['wt2','📝 Writing Task 2'],['wt2f','🏁 Task 2 cuối khóa'],['aisp','🤖 Luyện nói AI'],['aifc','🔮 Speaking Forecast'],['rdres','📝 Bài làm Reading'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']];
 const SUBS = {
-  report:   [['dayrep','🌙 Báo cáo cuối ngày'],['week','📆 Báo cáo tuần'],['sum','📋 Tổng kết'],['day','📅 Theo ngày'],['skill','🎯 Theo kỹ năng'],['grades','🏆 Bảng điểm'],['cam','🎯 Đề IVY Cam'],['spx','🎤 Thi Speaking'],['wt1','✍️ Writing Task 1'],['wt2','📝 Writing Task 2'],['wt2f','🏁 Task 2 cuối khóa'],['aisp','🤖 Luyện nói AI'],['aifc','🔮 Speaking Forecast'],['rdres','📝 Bài làm Reading'],['stats','📊 Thống kê'],['card','📄 Phiếu báo cáo từng em']],
+  report:   [['lms','📊 Kết quả học tập'],['detail','📁 Báo cáo chi tiết']],
   assign:   [['unlock','🔓 Mở khóa bài'],['new','📌 Giao bài mới']],
   rw:       [['stars','⭐ Sao thưởng & tổng kết tháng'],['rw','🎁 Xu, quà & lời nhắn']],
   people:   [['list','👩‍🎓 Danh sách học sinh'],['acc','🔑 Tài khoản & mã']],
   settings: [['cls','⚙️ Lớp này'],['all','🏫 Tất cả các lớp']]
 };
-T.sub = T.sub || {report:'sum', people:'list', settings:'cls'}; T.sub.assign = T.sub.assign || 'unlock'; T.sub.rw = T.sub.rw || 'stars';
+T.sub = T.sub || {report:'lms', people:'list', settings:'cls'}; T.sub.assign = T.sub.assign || 'unlock'; T.sub.rw = T.sub.rw || 'stars';
 T.tab = 'home';
 
 (function setupTabs(){
@@ -1414,6 +1415,7 @@ function goTab(t, sub){ T.tab = t; if(sub) T.sub[t] = sub; $('tabs').querySelect
 render = function(){
   const P = $('panel'), S = $('subtabs');
   const tip = document.getElementById('prTip'); if(tip) tip.style.display = 'none';
+  if(T.tab==='report' && !['lms','detail'].includes(T.sub.report)){ T.sub.det = T.sub.report; T.sub.report = 'detail'; }
   const subs = SUBS[T.tab];
   S.innerHTML = subs && T.cls ? subs.map(([k,l])=>`<button class="gchip${T.sub[T.tab]===k?' on':''}" data-sub="${k}">${l}</button>`).join('') : '';
   S.querySelectorAll('[data-sub]').forEach(b=> b.onclick = ()=>{ T.sub[T.tab] = b.dataset.sub; render(); });
@@ -1428,7 +1430,14 @@ render = function(){
   if(T.tab==='book') return renderBook();
   if(T.tab==='rw') return sub==='rw' ? renderRw() : renderStars();
   if(T.tab==='reading'){ T.tab='report'; T.sub.report='rdres'; return render(); }
+  if(T.tab==='report' && sub==='lms') return renderRp();
   if(T.tab==='report'){
+    const det = T.sub.det = (T.sub.det && RP_DETAIL.some(x=>x[0]===T.sub.det)) ? T.sub.det : 'dayrep';
+    S.insertAdjacentHTML('beforeend', `<label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-weight:600">Chọn báo cáo: <select id="rpDet" style="border:1.5px solid #e2d8c9;border-radius:10px;padding:6px 10px;font:inherit;font-weight:600">${RP_DETAIL.map(([k,l])=>`<option value="${k}" ${k===det?'selected':''}>${l}</option>`).join('')}</select></label>`);
+    $('rpDet').onchange = e=>{ T.sub.det = e.target.value; render(); };
+    return renderDetail(det);
+  }
+  function renderDetail(sub){
     if(sub==='grades') return renderGrades();
     if(sub==='cam') return renderCam();
     if(sub==='spx') return renderSpx();
@@ -1491,7 +1500,7 @@ const PG_SK = [
   {g:'P', label:'Luyện thêm Cam (Part 1)', icon:'📘', col:'#00b894', time:'Giờ nghe', secs:['vocab']},
   {g:'I', label:'IELTS Reading (chủ đề)',  icon:'🎓', col:'#008a17', time:'Giờ đọc',  secs:['vocab']}
 ];
-const PG_SEC = {vocab:'Từ vựng', pre:'Pre-', post:'Post-', test:'Vocabulary Test', shadow:'Shadowing'};
+const PG_SEC = {vocab:'Từ vựng', pre:'Pre-', post:'Post-', test:'Vocabulary Test', shadow:'Shadowing', aisp:'Luyện nói AI', aifc:'Speaking Forecast'};
 function pgSecLabel(sk, sec){ return sec==='pre' ? (sk.g==='L'?'Pre-Listening':'Pre-Reading') : sec==='post' ? (sk.g==='L'?'Post-Listening':'Post-Reading') : PG_SEC[sec]; }
 function pgSk(g){ return PG_SK.find(x=>x.g===g); }
 function pgUnits(g){ return CATALOG.filter(c=> grSkillOf(c.id)===g); }
@@ -2089,7 +2098,7 @@ const SC = (function(){
     {g:'P', label:'Part 1 theo chủ đề', icon:'🎯', col:'#00a383', items:['learn','game','practice','review']},
     {g:'C', label:'Từ vựng đề Cam',   icon:'📘', col:'#1f6fb2', items:['learn','game','practice','review','test']}
   ];
-  const IT = {learn:'Learn', game:'Game', practice:'Practice', review:'Review', pre:'Pre-', post:'Post-', test:'Vocab Test', shadow:'Shadowing'};
+  const IT = {learn:'Learn', game:'Game', practice:'Practice', review:'Review', pre:'Pre-', post:'Post-', test:'Vocab Test', shadow:'Shadowing', aisp:'Luyện nói AI', aifc:'Speaking Forecast'};
   const itLabel = (g, k)=> k==='pre' ? (g==='L'?'Pre-Listening':'Pre-Reading') : k==='post' ? (g==='L'?'Post-Listening':'Post-Reading') : IT[k];
   const avg = a=>{ const v = a.filter(x=>x!=null && !isNaN(x)); return v.length ? v.reduce((p,q)=>p+q,0)/v.length : null; };
   const r1 = v=> v==null ? null : Math.round(v*10)/10;
@@ -4135,6 +4144,277 @@ function renderWeek(){
     data.forEach(x=> x.rows.forEach(r=> det.push([code, x.s.username||'', T.cls.name||T.cls.code, x.s.name||'', WK_DOW[new Date(r.d+'T00:00:00').getDay()], dmy(r.d), r.sk, r.m, r.kl, r.cl, r.who, r.klc, r.clc, r.asg.join('; '), r.items.map(i=>`${i.unit} – ${i.t} (${i.res||''})`).join('; ')])));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'Tổng hợp tuần'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), 'Chi tiết');
     XLSX.writeFile(wb, `BaoCaoTuan_${T.cls.code}_${code}.xlsx`); };
+}
+
+/* ===== GIÁO VIÊN: 📊 Kết quả học tập – 1 màn hình, bấm chọn cách xem (kiểu báo cáo LMS)
+   Xem theo: Cả lớp / Từng học sinh · Thời gian: Ngày / Tuần / Tháng · Kỹ năng: Tất cả / từng kỹ năng ===== */
+const RP_DOW = ['CN','T2','T3','T4','T5','T6','T7'];
+const RP_COL = {L:'#2e7dd7', R:'#0f9d58', S:'#e08a00', W:'#8e44ad', P:'#c0392b', C:'#16a085', V:'#7f8c8d'};
+function rpDays(mode, d){
+  if(mode==='day') return [d];
+  if(mode==='week'){ const x = new Date(d+'T00:00:00'); const mon = drDay(d, -((x.getDay()+6)%7)); return [0,1,2,3,4,5,6].map(i=> drDay(mon, i)); }
+  const first = d.slice(0,8) + '01', out = []; for(let x = first; x.slice(0,7)===d.slice(0,7); x = drDay(x, 1)) out.push(x); return out;
+}
+function rpLabel(mode, days){
+  const f = d=> `${d.slice(8)}/${d.slice(5,7)}`;
+  if(mode==='day') return `${['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][new Date(days[0]+'T00:00:00').getDay()]}, ${f(days[0])}/${days[0].slice(0,4)}`;
+  if(mode==='week') return `Tuần ${f(days[0])} – ${f(days[6])}/${days[6].slice(0,4)}`;
+  return `Tháng ${days[0].slice(5,7)}/${days[0].slice(0,4)}`;
+}
+function rpShift(mode, d, n){ if(mode==='day') return drDay(d, n); if(mode==='week') return drDay(d, 7*n); const x = new Date(d.slice(0,8)+'01T00:00:00'); x.setMonth(x.getMonth()+n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-01'; }
+function rpShort(mode, days){ const f = d=> `${d.slice(8)}/${d.slice(5,7)}`; return mode==='day' ? f(days[0]) : mode==='week' ? `${f(days[0])}–${f(days[6])}` : `T${+days[0].slice(5,7)}/${days[0].slice(2,4)}`; }
+const rpInit = n=> String(n||'?').trim().split(/\s+/).pop().slice(0,1).toUpperCase();
+const RP_AV = ['#f59e0b','#3b82f6','#10b981','#8b5cf6','#ef4444','#14b8a6','#ec4899','#6366f1'];
+function rpAvatars(list){ if(!list.length) return '<b style="color:#0f7a3a">0</b>';
+  return `<span class="rp-av" title="${esc(list.map(s=>s.name).join(', '))}">${list.slice(0,3).map(s=>`<i style="background:${RP_AV[(s.name||'').length % RP_AV.length]}">${esc(rpInit(s.name))}</i>`).join('')}${list.length>3?`<i class="more">+${list.length-3}</i>`:''}</span>`; }
+function rpChg(cur, prev){ if(prev==null || cur==null) return ''; if(!prev) return cur ? '<span class="rp-chg up">mới</span>' : ''; const p = Math.round((cur-prev)/prev*100); return `<span class="rp-chg ${p>=0?'up':'down'}">${p>=0?'↑':'↓'} ${Math.abs(p)}%</span>`; }
+function rpLine(pts){ /* pts: [{lb, v(0-100)|null}] */
+  const W = 520, H = 170, px = 40, py = 24, n = pts.length, X = i=> px + (n>1 ? i*(W-2*px)/(n-1) : (W-2*px)/2), Y = v=> H - py - v/100*(H-2*py);
+  const ok = pts.map((p,i)=>({...p, i})).filter(p=>p.v!=null);
+  const path = ok.map((p,k)=> (k?'L':'M') + X(p.i).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H+20}" style="width:100%;height:auto;background:#f7f7fd;border-radius:12px">
+    ${[0,50,100].map(v=>`<line x1="${px}" x2="${W-px}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e5f0"/><text x="6" y="${Y(v)+4}" font-size="10" fill="#999">${v}%</text>`).join('')}
+    <path d="${path}" fill="none" stroke="#6366f1" stroke-width="2.5"/>
+    ${ok.map(p=>`<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="5" fill="#fff" stroke="#6366f1" stroke-width="2.5"/><text x="${X(p.i)}" y="${Y(p.v)-10}" font-size="12" text-anchor="middle" fill="#333">${p.v}%</text>`).join('')}
+    ${pts.map((p,i)=>`<text x="${X(i)}" y="${H+12}" font-size="11" text-anchor="middle" fill="#666">${esc(p.lb)}</text>`).join('')}</svg>`; }
+const RP_BIN = [['80–100%','#6366f1',80],['60–80%','#059669',60],['40–60%','#f59e0b',40],['20–40%','#fb923c',20],['0–20%','#ef4444',0]];
+function rpDonut(vals, none){ /* vals: điểm 0-100 của từng HV */
+  const cnt = RP_BIN.map(([,,lo],i)=> vals.filter(v=> v>=lo && (i===0 || v < RP_BIN[i-1][2])).length), tot = vals.length;
+  let a = 0; const R = 60, r = 38, cx = 75, cy = 75, seg = [];
+  cnt.forEach((c,i)=>{ if(!c) return; const f = c/tot, a2 = a + f*Math.PI*2, big = f>0.5?1:0;
+    if(f>=0.999) seg.push(`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${RP_BIN[i][1]}" stroke-width="${R-r}"/>`);
+    else { const p = (ang, rad)=> `${(cx+rad*Math.sin(ang)).toFixed(2)} ${(cy-rad*Math.cos(ang)).toFixed(2)}`;
+      seg.push(`<path d="M${p(a,R)} A${R} ${R} 0 ${big} 1 ${p(a2,R)} L${p(a2,r)} A${r} ${r} 0 ${big} 0 ${p(a,r)}Z" fill="${RP_BIN[i][1]}"/>`); }
+    a = a2; });
+  return `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><svg viewBox="0 0 150 150" style="width:160px;height:160px">${tot ? seg.join('') : `<circle cx="75" cy="75" r="49" fill="none" stroke="#eee" stroke-width="22"/>`}<text x="75" y="72" text-anchor="middle" font-size="20" font-weight="800" fill="#1f2a44">${tot}</text><text x="75" y="90" text-anchor="middle" font-size="10" fill="#777">HV có điểm</text></svg>
+    <div style="font-size:13.5px;line-height:1.9">${RP_BIN.map(([l,c],i)=>`<div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${c};margin-right:6px"></span>Điểm ${l}: <b>${cnt[i]}</b> HV${tot&&cnt[i]?` (${Math.round(cnt[i]/tot*100)}%)`:''}</div>`).join('')}${none?`<div class="muted">Chưa có bài chấm điểm: ${none} HV</div>`:''}</div></div>`; }
+const rp10 = v=> v==null ? null : Math.round(v*10)/10;
+/* tổng hợp 1 học sinh trong khoảng ngày, lọc theo kỹ năng */
+function rpStat(s, days, sk){
+  const td = today(), past = days.filter(d=> d <= td);
+  const C0 = T._rpc || (T._rpc = {}), rows = [];
+  past.forEach(d=>{ const k = s.uid + '|' + d; const R = C0[k] || (C0[k] = wkRows(s, [d])); R.forEach(r=>{ if(!sk || r.g===sk) rows.push(r); }); });
+  const m = rows.reduce((a,r)=>a+r.m,0), n = rows.reduce((a,r)=>a+r.n,0);
+  const act = new Set(rows.filter(r=> r.m>=1 || r.n).map(r=>r.d));
+  const cl = rows.map(r=>r.cl).filter(x=>x!=null), C = cl.length ? rp10(cl.reduce((a,b)=>a+b,0)/cl.length) : null;
+  /* bài cô giao có hạn trong khoảng này */
+  const A = T.assignments.filter(a=> asgIsOpen(a)).map(a=> asgEff(a, s.uid)).filter(a=> a.due && a.due >= days[0] && a.due <= days[days.length-1] && (!sk || wkAsgSk(a).includes(sk)));
+  const asg = A.map(a=>{ const over = asgOver(a), cur = asgPct(s, a), atDue = over ? (drPct(s, a, a.due) ?? cur) : cur;
+    return {a, cur, atDue, st: atDue>=80 ? 'ok' : over ? (cur>=80 ? 'late' : 'miss') : (cur>=80 ? 'ok' : 'open')}; });
+  const due = asg.filter(x=> x.st!=='open');
+  const expDays = past.length<=1 ? 1 : Math.max(1, Math.round(past.length*5/7));
+  let K;
+  if(due.length) K = rp10(due.reduce((t,x)=> t + Math.min(100, x.atDue), 0) / due.length / 10);
+  else if(past.length) K = rp10(Math.min(10, m / (20*expDays) * 10));
+  else K = null;
+  /* xếp loại: (khối lượng + chất lượng)/2, học đều mới được xếp cao */
+  let R;
+  if(!past.length) R = {t:'Chưa tới ngày', c:''};
+  else if(!m && !n && !due.length) R = {t:'Chưa học', c:'r'};
+  else if(C==null) R = {t: m>=1 ? 'Chưa có bài chấm điểm' : 'Cần cố gắng', c:'y'};
+  else {
+    const v = ((K??0) + C)/2, L = [{t:'Cần cố gắng', c:'r'},{t:'Trung bình', c:'y'},{t:'Khá', c:'b'},{t:'Tốt', c:'g'},{t:'Xuất sắc', c:'g'}];
+    let i = v>=8.5 ? 4 : v>=7 ? 3 : v>=5.5 ? 2 : v>=4 ? 1 : 0;
+    const ratio = act.size / expDays; if(past.length > 1) i = Math.min(i, ratio>=0.8 ? 4 : ratio>=0.6 ? 3 : ratio>=0.4 ? 2 : 1);
+    R = L[i];
+  }
+  return {rows, m, n, days: act.size, exp: expDays, C, K, asg, due, done: due.filter(x=>x.st==='ok').length, late: due.filter(x=>x.st==='late').length, miss: due.filter(x=>x.st==='miss').length, R};
+}
+function rpCss(){ if(document.getElementById('rpCss')) return; bdCss(); const c = document.createElement('style'); c.id = 'rpCss';
+  c.textContent = `
+  .rp-bar{position:sticky;top:0;z-index:5;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+  .rp-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rp-line>b{min-width:78px;font-size:13px;color:#6b6457;font-weight:700}
+  .rp-seg{display:inline-flex;border:1.5px solid #e2d8c9;border-radius:12px;overflow:hidden}.rp-seg button{border:0;background:#fff;padding:7px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;border-right:1px solid #eee}.rp-seg button:last-child{border-right:0}
+  .rp-seg button.on{background:#1f2a44;color:#fff}
+  .rp-nav{display:inline-flex;align-items:center;gap:6px}.rp-nav button{border:1.5px solid #e2d8c9;background:#fff;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer}.rp-nav span{font-weight:800;min-width:190px;text-align:center;white-space:nowrap}.rp-nav button{white-space:nowrap}
+  .rp-nav input{border:1.5px solid #e2d8c9;border-radius:10px;padding:6px 8px;font:inherit}
+  .rp-sel{border:1.5px solid #e2d8c9;border-radius:10px;padding:7px 10px;font:inherit;font-weight:600;min-width:200px}
+  .rp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+  .rp-k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.rp-k small{display:block;color:#6b6457;font-size:12.5px;font-weight:600}.rp-k b{display:block;font-size:24px;margin-top:2px}.rp-k i{font-style:normal;font-size:12px;color:#888}
+  .rp-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}.rp-card h3{margin:0 0 10px;font-size:16px}
+  .rp-ch{display:flex;align-items:flex-end;gap:6px;height:150px;padding:6px 0 0;border-bottom:1px solid #ddd;overflow-x:auto}
+  .rp-col{flex:1;min-width:16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+  .rp-stk{width:70%;max-width:38px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;background:#f1ece4}
+  .rp-stk i{display:block}.rp-col em{font-style:normal;font-size:11px;color:#555;margin-bottom:2px}
+  .rp-xl{display:flex;gap:6px}.rp-xl span{flex:1;min-width:16px;text-align:center;font-size:11px;color:#777;padding-top:3px}
+  .rp-lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin-top:8px}.rp-lg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:4px}
+  .rp-t{width:100%;border-collapse:collapse;font-size:14px}.rp-t th{font-size:12.5px;color:#6b6457;text-align:left;padding:8px 6px;border-bottom:2px solid #eee;cursor:pointer;white-space:nowrap;user-select:none}
+  .rp-t td{padding:8px 6px;border-bottom:1px solid #f2ede6}.rp-t tbody tr{cursor:pointer}.rp-t tbody tr:hover{background:#faf6f0}.rp-t th.sorted{color:#ffd166}
+  .rp-pill{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:700;font-size:12.5px}.rp-pill.g{background:#e3f6e8;color:#11642c}.rp-pill.b{background:#e6f0fd;color:#1a4f8f}.rp-pill.y{background:#fff6d6;color:#7a5a00}.rp-pill.r{background:#fde8e6;color:#9b1c13}
+  .rp-mini{display:inline-block;width:60px;height:7px;background:#eee;border-radius:9px;vertical-align:middle;margin-right:6px;overflow:hidden}.rp-mini i{display:block;height:100%;background:#2C8443}
+  .rp-act{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .rp-day{border:1px solid #f0e9df;border-radius:12px;margin:8px 0}.rp-day>summary{padding:8px 12px;cursor:pointer;font-weight:700;display:flex;gap:10px;flex-wrap:wrap}.rp-day>summary small{font-weight:500;color:#777}
+  .rp-av{display:inline-flex}.rp-av i{font-style:normal;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff;margin-left:-7px}.rp-av i:first-child{margin-left:0}.rp-av i.more{background:#e5e7eb;color:#374151}
+  .rp-chg{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;margin-top:4px}.rp-chg.up{background:#e3f6e8;color:#11642c}.rp-chg.down{background:#fde8e6;color:#b91c1c;border:1px solid #f5b5ae}
+  .rp-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:900px){.rp-2{grid-template-columns:1fr}}.rp-2 .rp-card{margin:0}
+  .rp-ring{display:inline-flex;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:conic-gradient(var(--c) calc(var(--p)*1%), #eee 0)}.rp-ring b{background:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--c)}
+  .rp-ok{color:#059669;font-size:18px}.rp-no{color:#d1d5db;font-size:18px}.rp-half{color:#f59e0b;font-size:18px}
+  .rp-cmt{background:#f6f9ff;border-left:4px solid #2e7dd7;border-radius:10px;padding:10px 12px;line-height:1.55}`;
+  document.head.appendChild(c); }
+function rpChart(cols){ /* cols: [{lb, parts:[{g,v}], tot, tip}] */
+  if(!cols.some(c=>c.tot>=1)) return '<p class="muted" style="padding:20px 0;text-align:center">Chưa có phút học trong khoảng thời gian này.</p>';
+  const mx = Math.max(1, ...cols.map(c=>c.tot));
+  return `<div class="rp-ch">${cols.map(c=>`<div class="rp-col" title="${esc(c.tip||'')}">${c.tot?`<em>${Math.round(c.tot)}</em>`:''}<div class="rp-stk" style="height:${Math.max(c.tot?3:0, c.tot/mx*100)}%">${c.parts.filter(p=>p.v>0).map(p=>`<i style="height:${p.v/c.tot*100}%;background:${RP_COL[p.g]||'#999'}"></i>`).join('')}</div></div>`).join('')}</div>
+    <div class="rp-xl">${cols.map(c=>`<span>${esc(c.lb)}</span>`).join('')}</div>`;
+}
+const rpLegend = sks=> `<div class="rp-lg">${BD_SK.filter(k=> !sks || sks.includes(k.g)).map(k=>`<span style="--c:${RP_COL[k.g]}">${k.icon} ${k.label}</span>`).join('')}</div>`;
+const rpPill = R=> `<span class="rp-pill ${R.c}">${esc(R.t)}</span>`;
+const rpMini = v=> v==null ? '<span class="muted">–</span>' : `<span class="rp-mini"><i style="width:${Math.min(100, v*10)}%;background:${v>=8?'#2C8443':v>=6.5?'#2e7dd7':v>=5?'#e0a100':'#d93025'}"></i></span><b>${v}</b>`;
+
+function renderRp(){
+  rpCss(); T._rpc = {};
+  const P = $('panel'), td = today();
+  const G = T.rp = T.rp || {who:'all', mode:'week', d: td, sk:'', sort:'name', dir:1};
+  const days = rpDays(G.mode, G.d), studs = T.students.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','vi'));
+  if(G.who!=='all' && !studs.some(s=>s.uid===G.who)) G.who = 'all';
+  const step = G.mode==='day' ? 1 : G.mode==='week' ? 7 : 0;
+  const bar = `<div class="rp-bar">
+    <div class="rp-line"><b>👀 Xem theo</b><div class="rp-seg"><button data-who="all" class="${G.who==='all'?'on':''}">👥 Cả lớp</button><button data-who="one" class="${G.who!=='all'?'on':''}">👤 Từng học sinh</button></div>
+      ${G.who!=='all' || G.pick ? `<select class="rp-sel" id="rpStu" style="width:auto;flex:0 1 300px">${studs.map(s=>`<option value="${esc(s.uid)}" ${s.uid===G.who?'selected':''}>${esc(s.name||'')}</option>`).join('')}</select>` : ''}</div>
+    <div class="rp-line"><b>📅 Thời gian</b><div class="rp-seg">${[['day','Ngày'],['week','Tuần'],['month','Tháng']].map(([k,l])=>`<button data-mode="${k}" class="${G.mode===k?'on':''}">${l}</button>`).join('')}</div>
+      <span class="rp-nav"><button id="rpPrev" title="Trước">‹</button><span>${rpLabel(G.mode, days)}</span><button id="rpNext" title="Sau">›</button><input type="date" id="rpD" value="${G.d}"><button id="rpNow" style="width:auto;padding:0 10px;font-size:13px;font-weight:700">Hôm nay</button></span></div>
+    <div class="rp-line"><b>🎯 Kỹ năng</b><div class="rp-seg" style="flex-wrap:wrap">${[{g:'',icon:'📚',label:'Tất cả'}].concat(BD_SK).map(k=>`<button data-sk="${k.g}" class="${G.sk===k.g?'on':''}">${k.icon} ${k.g?k.label.replace(' theo chủ đề','').replace(' & từ vựng Cam',''):k.label}</button>`).join('')}</div></div>
+  </div>`;
+  const body = G.who==='all' ? rpClass(studs, days, G) : rpStudent(studs.find(s=>s.uid===G.who), days, G);
+  P.innerHTML = bar + body;
+  /* điều khiển */
+  P.querySelectorAll('[data-who]').forEach(b=> b.onclick = ()=>{ if(b.dataset.who==='all'){ G.who = 'all'; } else { G.who = G.lastUid && studs.some(s=>s.uid===G.lastUid) ? G.lastUid : (studs[0]||{}).uid || 'all'; } renderRp(); });
+  if($('rpStu')) $('rpStu').onchange = e=>{ G.who = G.lastUid = e.target.value; renderRp(); };
+  P.querySelectorAll('[data-mode]').forEach(b=> b.onclick = ()=>{ G.mode = b.dataset.mode; renderRp(); });
+  P.querySelectorAll('.rp-bar [data-sk]').forEach(b=> b.onclick = ()=>{ G.sk = b.dataset.sk; renderRp(); });
+  const mv = n=>{ if(step) G.d = drDay(G.d, n*step); else { const x = new Date(G.d.slice(0,8)+'01T00:00:00'); x.setMonth(x.getMonth()+n); G.d = x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-01'; } renderRp(); };
+  $('rpPrev').onclick = ()=> mv(-1); $('rpNext').onclick = ()=> mv(1);
+  $('rpNow').onclick = ()=>{ G.d = td; renderRp(); };
+  $('rpD').onchange = e=>{ if(e.target.value){ G.d = e.target.value; renderRp(); } };
+  P.querySelectorAll('[data-rpsort]').forEach(th=> th.onclick = ()=>{ const k = th.dataset.rpsort; G.dir = G.sort===k ? -G.dir : (k==='name'?1:-1); G.sort = k; renderRp(); });
+  P.querySelectorAll('[data-rpu]').forEach(tr=> tr.onclick = ()=>{ G.who = G.lastUid = tr.dataset.rpu; renderRp(); window.scrollTo(0,0); });
+  P.querySelectorAll('[data-rptab]').forEach(b=> b.onclick = ()=>{ G.tab = b.dataset.rptab; renderRp(); });
+  P.querySelectorAll('[data-rpa]').forEach(tr=> tr.onclick = ()=> rpAsgModal(T.assignments.find(a=>a.id===tr.dataset.rpa)));
+  if($('rpXls')) $('rpXls').onclick = ()=> rpExcel(studs, days, G);
+  if($('rpCopy')) $('rpCopy').onclick = ()=>{ const t = $('rpCmtTxt').innerText; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>{ $('rpCopy').textContent = '✅ Đã sao chép'; }).catch(()=>{ prompt('Sao chép đoạn này:', t); }); };
+}
+
+function rpClass(studs, days, G){
+  const td = today(), past = days.filter(d=> d<=td);
+  const data = studs.map(s=>({s, X: rpStat(s, days, G.sk)}));
+  const key = {name: x=> (x.s.name||''), days: x=> x.X.days, m: x=> x.X.m, n: x=> x.X.n, asg: x=> x.X.due.length ? x.X.done/x.X.due.length : -1, K: x=> x.X.K??-1, C: x=> x.X.C??-1, R: x=> ['Xuất sắc','Tốt','Khá','Trung bình','Cần cố gắng','Chưa có bài chấm điểm','Chưa học'].indexOf(x.X.R.t)*-1}[G.sort] || (x=>x.s.name);
+  data.sort((a,b)=>{ const va = key(a), vb = key(b); return (typeof va==='string' ? va.localeCompare(vb,'vi') : va - vb) * G.dir; });
+  const agg = D=>{ const Cs = D.map(x=>x.X.C).filter(x=>x!=null), due = D.reduce((a,x)=>a+x.X.due.length,0);
+    return {act: D.filter(x=> x.X.m>=1 || x.X.n).length, m: D.reduce((a,x)=>a+x.X.m,0), n: D.reduce((a,x)=>a+x.X.n,0), done: D.reduce((a,x)=>a+x.X.done,0), due, C: Cs.length ? rp10(Cs.reduce((a,b)=>a+b,0)/Cs.length) : null, Cs}; };
+  const now = agg(data), prevDays = rpDays(G.mode, rpShift(G.mode, G.d, -1)).slice(0, past.length < days.length ? Math.max(1, past.length) : undefined), prev = agg(studs.map(s=>({s, X: rpStat(s, prevDays, G.sk)})));
+  const pName = (G.mode==='day' ? 'hôm trước' : G.mode==='week' ? 'tuần trước' : 'tháng trước') + (past.length && past.length < days.length ? ` (cùng ${past.length} ngày đầu)` : '');
+  const hm = m=> m>=60 ? `${Math.floor(m/60)}h${String(Math.round(m%60)).padStart(2,'0')}p` : `${Math.round(m)} phút`;
+  const need = data.filter(x=> x.X.R.c==='r' || x.X.miss).map(x=>x.s);
+  /* xu hướng điểm TB 4 kỳ gần nhất */
+  const trend = [3,2,1,0].map(k=>{ const dd = rpDays(G.mode, rpShift(G.mode, G.d, -k)); if(dd[0] > td) return {lb: rpShort(G.mode, dd), v: null};
+    const a = agg(k ? studs.map(s=>({s, X: rpStat(s, dd, G.sk)})) : data); return {lb: rpShort(G.mode, dd), v: a.C!=null ? Math.round(a.C*10) : null}; });
+  const th = (k, l)=> `<th data-rpsort="${k}" class="${G.sort===k?'sorted':''}">${l}${G.sort===k ? (G.dir>0?' ▲':' ▼') : ''}</th>`;
+  const kc = (ic, lb, val, cur, pv, sub)=> `<div class="rp-k"><small>${ic} ${lb}</small><b>${val}</b>${past.length ? rpChg(cur, pv) + ` <i>so với ${pName}</i>` : ''}${sub?`<i style="display:block">${sub}</i>`:''}</div>`;
+  return `
+    <div class="rp-kpi">
+      ${kc('👥','Học sinh hoạt động', `${now.act}/${studs.length}`, now.act, prev.act)}
+      ${kc('✅','Bài giao hoàn thành', now.due ? `${now.done}/${now.due}` : '–', now.done, prev.done, now.due ? `${Math.round(now.done/now.due*100)}% lượt đúng hạn` : 'không có bài đến hạn')}
+      ${kc('🔁','Lượt làm bài', now.n, now.n, prev.n)}
+      ${kc('⏱️','Thời gian học', hm(now.m), now.m, prev.m, `TB ${studs.length ? Math.round(now.m/studs.length) : 0} phút/em`)}
+      ${kc('🎯','Điểm TB lớp', now.C!=null ? Math.round(now.C*10)+'%' : '–', now.C, prev.C)}
+    </div>
+    ${need.length ? `<div class="rp-card" style="border-color:#f5c2bd;background:#fff8f7;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>⚠️ Cần nhắc (${need.length}):</b> ${rpAvatars(need)} <span class="muted">${need.map(s=>esc(s.name)).join(', ')}</span></div>` : ''}
+    <div class="rp-2">
+      <div class="rp-card"><h3>📈 Điểm số trung bình <span class="muted" style="font-weight:400;font-size:12.5px">– 4 ${G.mode==='day'?'ngày':G.mode==='week'?'tuần':'tháng'} gần nhất</span></h3>${rpLine(trend)}</div>
+      <div class="rp-card"><h3>🍩 Phổ điểm trung bình <span class="muted" style="font-weight:400;font-size:12.5px">– ${esc(rpShort(G.mode, days))}</span></h3>${rpDonut(now.Cs.map(c=>c*10), studs.length - now.Cs.length)}</div>
+    </div>
+    <div class="rp-seg" style="margin:16px 0 0"><button data-rptab="stu" class="${G.tab!=='asg'?'on':''}">👤 Theo học sinh</button><button data-rptab="asg" class="${G.tab==='asg'?'on':''}">📌 Theo bài cô giao</button></div>
+    ${G.tab==='asg' ? `<div class="rp-card"><h3>📌 Bài cô giao trong ${G.mode==='day'?'ngày':G.mode==='week'?'tuần':'tháng'} này</h3>${rpAsgTable(studs, days, G)}</div>` : ''}
+    ${G.tab==='asg' ? '' : `<div class="rp-card"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><h3 style="margin:0">📋 Kết quả từng học sinh</h3><span class="muted" style="font-size:13px">Bấm tiêu đề cột để sắp xếp · bấm vào tên để xem chi tiết em đó</span>
+      <span class="rp-act"><button class="btn small" id="rpXls">⬇️ Xuất Excel</button></span></div>
+      <div class="tscroll"><table class="rp-t"><thead><tr><th>#</th>${th('name','Học sinh')}${th('days','Ngày học')}${th('m','Phút học')}${th('n','Bài đã làm')}${th('asg','Bài giao')}${th('K','Khối lượng')}${th('C','Chất lượng')}${th('R','Xếp loại')}<th></th></tr></thead><tbody>
+      ${data.map((x,i)=>`<tr data-rpu="${esc(x.s.uid)}"><td class="muted">${i+1}</td><td><b>${esc(x.s.name||'')}</b></td><td>${x.X.days}/${past.length || days.length}</td><td>${Math.round(x.X.m)}</td><td>${x.X.n}</td>
+        <td>${x.X.due.length ? `${x.X.done}/${x.X.due.length}${x.X.late?` <span class="rp-pill y" title="nộp muộn">${x.X.late} muộn</span>`:''}${x.X.miss?` <span class="rp-pill r">${x.X.miss} thiếu</span>`:''}` : '<span class="muted">–</span>'}</td>
+        <td>${rpMini(x.X.K)}</td><td>${rpMini(x.X.C)}</td><td>${rpPill(x.X.R)}</td><td style="color:#BB0000;font-weight:700">›</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Khối lượng: có bài cô giao đến hạn → % hoàn thành bài giao tính tại hạn nộp; không có → phút tự học so với mục tiêu 20 phút/ngày. Chất lượng: điểm trung bình các bài có chấm (Practice, Game, Test, bài đọc, Writing, Speaking), thang 10. Xếp loại = (Khối lượng + Chất lượng)/2; học ít ngày thì không xếp cao.</p></div>`}`;
+}
+
+function rpStudent(s, days, G){
+  if(!s) return '<div class="rp-card">Chưa có học sinh.</div>';
+  const td = today(), past = days.filter(d=> d<=td), X = rpStat(s, days, G.sk), S = sumOf(s);
+  const bySk = BD_SK.filter(k=> !G.sk || k.g===G.sk).map(k=>{ const R = X.rows.filter(r=>r.g===k.g), cl = R.map(r=>r.cl).filter(v=>v!=null);
+    return {k, m: R.reduce((a,r)=>a+r.m,0), n: R.reduce((a,r)=>a+r.n,0), C: cl.length ? rp10(cl.reduce((a,b)=>a+b,0)/cl.length) : null, d: new Set(R.filter(r=>r.m>=1||r.n).map(r=>r.d)).size}; }).filter(x=> x.m>=1 || x.n);
+  let cols;
+  if(G.mode==='day') cols = bySk.map(x=>({lb: x.k.icon+' '+x.k.label.split(' ')[0], parts:[{g:x.k.g, v:x.m}], tot:x.m, tip:`${x.k.label}: ${Math.round(x.m)} phút`}));
+  else cols = days.map(d=>{ const parts = BD_SK.filter(k=> !G.sk || k.g===G.sk).map(k=>({g:k.g, v: X.rows.filter(r=>r.d===d && r.g===k.g).reduce((t,r)=>t+r.m,0)})); const tot = parts.reduce((a,p)=>a+p.v,0);
+    return {lb: G.mode==='week' ? RP_DOW[new Date(d+'T00:00:00').getDay()] + ' ' + d.slice(8) : String(+d.slice(8)), parts, tot, tip:`${d.split('-').reverse().join('/')}: ${Math.round(tot)} phút`}; });
+  /* nhận xét */
+  const good = bySk.filter(x=> x.C!=null && x.C>=8).map(x=>x.k.label), weak = bySk.filter(x=> x.C!=null && x.C<6.5).map(x=>x.k.label);
+  const per = G.mode==='day' ? 'hôm nay' : G.mode==='week' ? 'tuần này' : 'tháng này';
+  const cmt = [`${s.name} ${per} học ${X.days}/${past.length || days.length} ngày, tổng ${Math.round(X.m)} phút, làm ${X.n} bài${G.sk ? ' ('+BD_SK.find(k=>k.g===G.sk).label+')' : ''}.`];
+  if(X.due.length) cmt.push(`Bài cô giao đến hạn: hoàn thành ${X.done}/${X.due.length}${X.late?`, nộp muộn ${X.late}`:''}${X.miss?`, chưa xong ${X.miss}`:''}.`);
+  if(X.C!=null) cmt.push(`Chất lượng làm bài ${X.C}/10.`); else if(X.m>=1) cmt.push('Chưa làm bài nào có chấm điểm (chỉ học thẻ từ / xem bài).');
+  if(good.length) cmt.push(`Làm tốt: ${good.join(', ')}.`); if(weak.length) cmt.push(`Cần cải thiện: ${weak.join(', ')}.`);
+  if(past.length>1 && X.days/X.exp < 0.6) cmt.push('Cần học đều hơn, ít nhất 20 phút mỗi ngày.');
+  cmt.push(`Xếp loại: ${X.R.t}.`);
+  /* nhật ký từng ngày */
+  const log = past.slice().reverse().map(d=>{ const I = bdItems(S, d).filter(x=> !G.sk || x.g===G.sk), M = X.rows.filter(r=>r.d===d), m = M.reduce((a,r)=>a+r.m,0);
+    if(!I.length && m<1) return '';
+    return `<details class="rp-day" ${G.mode==='day'?'open':''}><summary>${RP_DOW[new Date(d+'T00:00:00').getDay()]} ${d.split('-').reverse().join('/')} <small>${Math.round(m)} phút · ${I.length} bài · ${M.map(r=>r.icon).join(' ')}</small></summary>
+      ${I.length ? `<div class="tscroll" style="padding:0 10px 8px"><table class="bd-t"><thead><tr><th>Giờ</th><th>Kỹ năng</th><th>Phần</th><th>Bài</th><th>Kết quả</th></tr></thead><tbody>
+      ${I.slice().reverse().map(x=>`<tr><td>${x.at ? new Date(x.at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}) : ''}</td><td>${(BD_SK.find(k=>k.g===x.g)||{}).icon||''}</td><td>${esc(x.kind||'')}<div class="muted" style="font-size:12px">${esc(x.unit||'')}</div></td><td>${esc(String(x.t||'').slice(0,90))}${x.n>1?` <span class="muted">(${x.n} lượt)</span>`:''}</td><td>${x.pct!=null ? `<span class="bd-p ${bdCls(x.pct)}">${x.pct}%</span>` : ''} ${esc(x.res||'')}${x.extra?` <span class="muted">${esc(x.extra)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="muted" style="padding:0 12px">Học thẻ từ / xem bài, chưa làm bài có chấm điểm.</p>'}</details>`; }).join('');
+  return `
+    <div class="rp-kpi">
+      <div class="rp-k"><small>🏅 Xếp loại</small><b style="font-size:20px">${rpPill(X.R)}</b></div>
+      <div class="rp-k"><small>📅 Ngày học</small><b>${X.days}/${past.length || days.length}</b></div>
+      <div class="rp-k"><small>⏱️ Thời gian học</small><b>${Math.round(X.m)} phút</b></div>
+      <div class="rp-k"><small>📝 Bài đã làm</small><b>${X.n}</b></div>
+      <div class="rp-k"><small>📦 Khối lượng</small><b>${X.K!=null ? X.K+'/10' : '–'}</b><i>${X.due.length ? `bài giao ${X.done}/${X.due.length}` : 'theo phút tự học'}</i></div>
+      <div class="rp-k"><small>🎯 Chất lượng</small><b>${X.C!=null ? X.C+'/10' : '–'}</b></div>
+    </div>
+    <div class="rp-card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">💬 Nhận xét</h3><span class="rp-act"><button class="btn small" id="rpCopy">📋 Sao chép gửi phụ huynh</button><button class="btn small" id="rpXls">⬇️ Xuất Excel</button></span></div>
+      <div class="rp-cmt" id="rpCmtTxt" style="margin-top:8px">${esc(cmt.join(' '))}</div></div>
+    <div class="rp-card"><h3>${G.mode==='day' ? '⏱️ Phút học theo kỹ năng' : '⏱️ Phút học theo ngày'}</h3>${rpChart(cols)}${G.mode!=='day' ? rpLegend(G.sk ? [G.sk] : null) : ''}</div>
+    <div class="rp-card"><h3>🎯 Theo kỹ năng</h3>${bySk.length ? `<table class="rp-t"><thead><tr><th>Kỹ năng</th><th>Ngày học</th><th>Phút</th><th>Bài đã làm</th><th>Chất lượng</th></tr></thead><tbody>
+      ${bySk.map(x=>`<tr style="cursor:default"><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${RP_COL[x.k.g]};margin-right:6px"></span>${x.k.icon} ${esc(x.k.label)}</td><td>${x.d}</td><td>${Math.round(x.m)}</td><td>${x.n}</td><td>${rpMini(x.C)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Chưa học kỹ năng nào trong khoảng thời gian này.</p>'}</div>
+    <div class="rp-card"><h3>📌 Bài cô giao (hạn trong khoảng này)</h3>${X.asg.length ? `<table class="rp-t"><thead><tr><th>Bài</th><th>Hạn nộp</th><th>Đã làm</th><th>Trạng thái</th></tr></thead><tbody>
+      ${X.asg.map(x=>`<tr style="cursor:default"><td>${esc(stTitle(x.a))}</td><td>${esc(asgDueTxt(x.a))}${x.a.extended?' <span class="rp-pill g">gia hạn</span>':''}</td><td>${rpMini(rp10(x.cur/10))}</td><td>${{ok:'<span class="rp-pill g">Hoàn thành</span>', late:'<span class="rp-pill y">Nộp muộn</span>', miss:'<span class="rp-pill r">Chưa xong</span>', open:'<span class="rp-pill b">Đang mở</span>'}[x.st]}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Không có bài cô giao có hạn trong khoảng này.</p>'}</div>
+    <div class="rp-card"><h3>🗂️ Nhật ký làm bài</h3>${log || '<p class="muted">Không có hoạt động.</p>'}</div>`;
+}
+
+async function rpExcel(studs, days, G){
+  try{ if(!window.XLSX) await loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'); }catch(e){ alert('Không tải được thư viện Excel. Kiểm tra mạng rồi thử lại.'); return; }
+  const skL = G.sk ? BD_SK.find(k=>k.g===G.sk).label : 'Tất cả kỹ năng', per = rpLabel(G.mode, days), wb = XLSX.utils.book_new();
+  const list = G.who==='all' ? studs : studs.filter(s=>s.uid===G.who);
+  const sum = [[`Kết quả học tập – lớp ${T.cls.name||T.cls.code} – ${per} – ${skL}`], [], ['Học sinh','Ngày học','Phút học','Bài đã làm','Bài giao đến hạn','Hoàn thành','Nộp muộn','Chưa xong','Khối lượng /10','Chất lượng /10','Xếp loại']];
+  const det = [['Học sinh','Ngày','Kỹ năng','Phút','Số bài','Khối lượng','Nhận xét khối lượng','Chất lượng','Nhận xét chất lượng']];
+  list.forEach(s=>{ const X = rpStat(s, days, G.sk);
+    sum.push([s.name, X.days, Math.round(X.m), X.n, X.due.length, X.done, X.late, X.miss, X.K??'', X.C??'', X.R.t]);
+    X.rows.forEach(r=> det.push([s.name, r.d.split('-').reverse().join('/'), r.sk, r.m, r.n, r.kl??'', r.klc, r.cl??'', r.clc])); });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), 'Tổng hợp'); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), 'Chi tiết theo ngày');
+  XLSX.writeFile(wb, `KetQuaHocTap_${T.cls.code}_${G.mode}_${days[0]}${G.who!=='all' ? '_' + (list[0]||{}).name : ''}.xlsx`);
+}
+
+const rpRing = v=> v==null ? '<span class="muted">–</span>' : `<span class="rp-ring" style="--p:${v};--c:${v>=80?'#059669':v>=60?'#2e7dd7':v>=40?'#f59e0b':'#ef4444'}"><b>${v}%</b></span>`;
+/* 📌 Bảng theo bài cô giao (giống "lộ trình học" của LMS) */
+function rpAsgTable(studs, days, G){
+  const td = today(), A = T.assignments.filter(a=> asgIsOpen(a) && (!G.sk || wkAsgSk(a).includes(G.sk)) && (() => { const o = new Date(asgOpenAt(a)||0), os = o.getFullYear() ? drDay(o.getFullYear()+'-'+String(o.getMonth()+1).padStart(2,'0')+'-'+String(o.getDate()).padStart(2,'0'), 0) : '0000'; return (a.due||'9999') >= days[0] && os <= days[days.length-1]; })())
+    .sort((x,y)=> String(x.due).localeCompare(String(y.due)));
+  if(!A.length) return '<p class="muted">Không có bài cô giao trong khoảng thời gian này.</p>';
+  return `<div class="tscroll"><table class="rp-t"><thead><tr><th>Bài cô giao</th><th>Hạn nộp</th><th>HV hoàn thành &lt; 80%</th><th>HV chưa làm</th><th>Hoàn thành</th><th>Mức hoàn thành TB</th><th>Chi tiết</th></tr></thead><tbody>
+    ${A.map(a=>{ const P = studs.map(s=>({s, p: asgPct(s, a)})), lt = P.filter(x=>x.p<80).map(x=>x.s), zero = P.filter(x=>!x.p).map(x=>x.s), done = P.length - lt.length, avg = P.length ? Math.round(P.reduce((t,x)=>t+Math.min(100,x.p),0)/P.length) : null;
+      return `<tr data-rpa="${esc(a.id)}"><td><b>${esc(stTitle(a))}</b><div class="muted" style="font-size:12px">${esc(asgItems(a).map(asgItemName).join(', ').slice(0,90))}</div></td><td>${esc(asgDueTxt(a))}${asgOver(a)?' <span class="rp-pill r">hết hạn</span>':''}</td>
+        <td>${rpAvatars(lt)}</td><td>${rpAvatars(zero)}</td><td><b style="color:${done===P.length?'#059669':'#dc2626'}">${done}/${P.length}</b> <span class="muted" style="font-size:12px">${P.length?Math.round(done/P.length*100):0}%</span></td><td>${rpRing(avg)}</td><td><button class="btn small">👁 Xem</button></td></tr>`; }).join('')}
+  </tbody></table></div>`;
+}
+/* phân tích 1 bài: học sinh × từng phần (giống "Phân tích bài" của LMS) */
+function rpAsgModal(a){
+  const its = asgItems(a), rows = T.students.map(s=>({s, p: asgPct(s,a), d: asgDetail(s,a)})).sort((x,y)=> y.p-x.p || (x.s.name||'').localeCompare(y.s.name||'','vi'));
+  const colAvg = its.map(it=>{ const v = rows.map(r=> (r.d.find(y=>y.it===it)||{}).v).filter(x=>x!=null); return v.length ? Math.round(v.filter(x=>x>=80).length/v.length*100) : null; });
+  const ic = v=> v==null ? '<span class="muted">—</span>' : v>=80 ? `<span class="rp-ok" title="${v}%">✔</span>` : v>0 ? `<span class="rp-half" title="${v}%">◐ <small>${v}%</small></span>` : '<span class="rp-no" title="chưa làm">○</span>';
+  modal(`<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1;margin:0">Phân tích bài: ${esc(stTitle(a))}</h2><input id="rpAq" placeholder="🔍 Tìm học sinh" style="flex:none;width:200px;border:1.5px solid #e2d8c9;border-radius:10px;padding:6px 10px;font:inherit"><button class="btn small" onclick="closeModal()">Đóng</button></div>
+    <p class="muted">Hạn ${esc(asgDueTxt(a))}${a.note?` · Lời dặn: ${esc(a.note.slice(0,120))}`:''}</p>
+    <div class="tscroll" style="max-height:65vh"><table class="rp-t"><thead><tr><th>Học sinh</th><th>Mức hoàn thành</th>${its.map((it,i)=>`<th style="text-align:center">${esc(asgItemName(it))}<br>${colAvg[i]!=null?`<span class="rp-pill ${colAvg[i]>=80?'g':colAvg[i]>=50?'y':'r'}">${colAvg[i]}% đạt</span>`:''}</th>`).join('')}<th>Hạn của em</th></tr></thead><tbody>
+    ${rows.map(({s,p,d})=>`<tr style="cursor:default" data-nm="${esc((s.name||'').toLowerCase())}"><td>${rpAvatars([s]).replace('class="rp-av"','class="rp-av" style="vertical-align:middle;margin-right:6px"')}<b>${esc(s.name||'')}</b></td><td>${rpRing(Math.min(100,p))}</td>${its.map(it=>{ const x = d.find(y=>y.it===it); return `<td style="text-align:center">${ic(x?x.v:null)}</td>`; }).join('')}<td>${esc(asgDueTxt(asgEff(a, s.uid)))}</td></tr>`).join('')}
+    </tbody></table></div>`);
+  $('rpAq').oninput = e=>{ const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#modalBox tbody tr').forEach(tr=> tr.style.display = !q || tr.dataset.nm.includes(q) ? '' : 'none'); };
 }
 
 /* ===== Trang giáo viên: nút "← Quay lại" nổi + nhớ các trang đã xem ===== */

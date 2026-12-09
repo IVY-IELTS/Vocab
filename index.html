@@ -45854,7 +45854,7 @@ const SC = (function(){
     {g:'P', label:'Part 1 theo chủ đề', icon:'🎯', col:'#00a383', items:['learn','game','practice','review']},
     {g:'C', label:'Từ vựng đề Cam',   icon:'📘', col:'#1f6fb2', items:['learn','game','practice','review','test']}
   ];
-  const IT = {learn:'Learn', game:'Game', practice:'Practice', review:'Review', pre:'Pre-', post:'Post-', test:'Vocab Test', shadow:'Shadowing'};
+  const IT = {learn:'Learn', game:'Game', practice:'Practice', review:'Review', pre:'Pre-', post:'Post-', test:'Vocab Test', shadow:'Shadowing', aisp:'Luyện nói AI', aifc:'Speaking Forecast'};
   const itLabel = (g, k)=> k==='pre' ? (g==='L'?'Pre-Listening':'Pre-Reading') : k==='post' ? (g==='L'?'Post-Listening':'Post-Reading') : IT[k];
   const avg = a=>{ const v = a.filter(x=>x!=null && !isNaN(x)); return v.length ? v.reduce((p,q)=>p+q,0)/v.length : null; };
   const r1 = v=> v==null ? null : Math.round(v*10)/10;
@@ -48794,7 +48794,7 @@ function heat(D){
 const renderInto = function(el){
   css(); bank();
   if(!el.classList.contains('ai-root')){ el.innerHTML = '<div class="ai-root"></div>'; el = el.firstChild; }
-  A.host = el;
+  A.host = el; el.dataset.k = CFG.key;
   if(A.view) return practice();
   const S = st(), T = stats(), L = bank()[A.part];
   const units = [...new Set(L.map(q=>q.u))];
@@ -48948,6 +48948,9 @@ function finishWith(q, tx, secs, conf, gaps, url, typed){
   const S = st(), o = S[q.id] || {n:0, best:0};
   S[q.id] = {b: g.B.ov, best: g.B.ov!=null ? Math.max(o.best||0, g.B.ov) : (o.best||null), n: (o.n||0)+1, at: Date.now(), w: g.n, sec: g.secs, B: g.B, tx: tx.slice(0, 900)};
   const D = S._days || (S._days = {}); D[today()] = (D[today()]||0) + 1;
+  /* ghi lượt luyện vào nhật ký học theo ngày (cô xem ở Báo cáo ngày / tuần) */
+  try{ const d = dlDay(), c = g.B.ov!=null ? Math.min(100, Math.round(g.B.ov/7.5*100)) : 0;
+    [dlCell(d, 'speaking'), dlCell(d, 'speaking:' + CFG.key)].forEach(x=>{ x.a++; if(g.B.ov!=null){ x.c += c; x.t += 100; } }); }catch(e){}
   Object.keys(D).sort().slice(0, -120).forEach(k=> delete D[k]);
   try{ saveProgress(); cloudSchedulePush(400); }catch(e){}
   try{ window.dispatchEvent(new Event('ivy-progress')); }catch(e){}
@@ -49048,6 +49051,25 @@ const AIFC = makeSpeak({key:'aifc', sec:'fc', title:'🔮 Luyện nói theo Fore
   bank: ()=> (typeof FC_BANK!=='undefined' ? FC_BANK : {1:[],2:[],3:[]}),
   vocab: q=> q.vocab || []});
 window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
+
+/* ⏱️ Đồng hồ học thật cho Luyện nói AI & Speaking Forecast: đang mở câu hỏi (trang luyện) thì tính giờ vào Speaking;
+   lúc em đang ghi âm thì vẫn tính dù không chạm màn hình (tối đa 5 phút); đọc câu mẫu/ý tưởng được tối đa 2 phút không thao tác. */
+(function(){
+  if(typeof dlModuleSkill!=='function' || typeof dlCell!=='function') return;
+  const vis = e=> !!(e && e.offsetParent!==null);
+  const aiRoot = ()=> [...document.querySelectorAll('.ai-root')].find(r=> vis(r) && r.querySelector('#aiStage'));
+  const _m = dlModuleSkill; dlModuleSkill = function(){ const r = _m(); return r || (aiRoot() ? 'speaking' : null); };
+  const _l = dlLongRead; dlLongRead = function(){ return _l() || !!aiRoot(); };
+  const _a = dlActiveNow; dlActiveNow = function(){
+    if(_a()) return true;
+    if(!currentStudent || document.visibilityState!=='visible') return false;
+    return vis(document.getElementById('aiStop')) && Date.now() - dlLastInput < 5*60000; };
+  setInterval(()=>{ try{
+    if(!dlActiveNow() || dlCurrentSkill()) return;
+    const r = aiRoot(); if(!r) return;
+    dlCell(dlDay(), 'speaking:' + (r.dataset.k || 'aisp')).m += DL_STEP;
+  }catch(e){} }, DL_STEP*1000);
+})();
 
 /* ===== Nút "← Quay lại" nổi – luôn có ở mọi trang con (trang học sinh) ===== */
 (function(){
