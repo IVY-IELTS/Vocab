@@ -2040,6 +2040,24 @@ function cmBandAvg(ppl, sk){
   const v = []; ppl.forEach(p=>{ const C = cmOf(p.s); let b = null; Object.entries(C).forEach(([id,o])=>{ const x = id.split('|'); if(x[1]===sk && x[2]==='full' && o.b && o.b[2]!=null) b = Math.max(b||0, o.b[2]); }); if(b!=null) v.push(b); });
   return v.length ? {avg:(Math.round(v.reduce((a,b)=>a+b,0)/v.length*2)/2), n:v.length} : null;
 }
+// 🔍 Dictation (nghe ra từ) so với Đề test lại (hiểu câu hỏi/paraphrase), từng Part Listening
+function cmDiag(ppl, k){
+  const pc = o=> o && o.b ? Math.round(o.b[0]/o.b[1]*100) : null;
+  const cell = (C, p)=>{
+    const d = pc(C[`${k}|l|d${p}`]), o = pc(C[`${k}|l|o${p}`]), kw = pc(C[`${k}|l|k${p}`]);
+    if(d==null && o==null && kw==null) return `<td class="pgc e">–</td>`;
+    let tag = '', cls = '';
+    if(d!=null && d < 60){ tag = 'Chưa nghe ra từ'; cls = 'r'; }
+    else if(d!=null && o!=null && o < 60){ tag = 'Yếu paraphrase / đọc hiểu'; cls = 'y'; }
+    else if(d!=null && o!=null){ tag = 'Ổn'; cls = 'g'; }
+    return `<td class="pgc" style="text-align:left;font-size:12px;background:${cls==='r'?'#fde8e6':cls==='y'?'#fff5d6':cls==='g'?'#e8f7ee':'#fff'}">${kw!=null?`🧩 ${kw}%<br>`:''}✏️ ${d!=null?d+'%':'–'} · 🔁 ${o!=null?o+'%':'–'}${tag?`<div><b>${tag}</b></div>`:''}</td>`;
+  };
+  return `<div class="card"><h3 style="margin-top:0">🔍 Listening: Dictation so với Đề test lại</h3>
+    <p class="muted" style="margin-top:-6px;font-size:13px">🧩 từ vựng (ghép cặp) · ✏️ dictation · 🔁 đề test lại (bài gốc). <b>Dictation dưới 60%</b>: em chưa nhận ra từ khi nghe → ưu tiên học 🧩 từ vựng và nghe lại. <b>Dictation ổn nhưng đề test lại dưới 60%</b>: em yếu paraphrase hoặc đọc hiểu câu hỏi.</p>
+    <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname">Học sinh</th>${[1,2,3,4].map(p=>`<th>Part ${p}</th>`).join('')}</tr></thead><tbody>
+    ${ppl.map(p=>{ const C = cmOf(p.s); return `<tr><td class="gname">${esc(p.name||'')}</td>${[1,2,3,4].map(x=>cell(C,x)).join('')}</tr>`; }).join('')}
+    </tbody></table></div></div>`;
+}
 function renderCam(){
   const g = T.cm = T.cm || {who:'class', k:null};
   const P = $('panel'), ppl = people();
@@ -2069,6 +2087,7 @@ function renderCam(){
       <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname">Học sinh</th>${CM_COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
       ${ppl.map(p=>{ const C = cmOf(p.s); return `<tr><td class="gname"><a data-cm='${JSON.stringify({who:p.uid})}'>${esc(p.name||'')}</a></td>${CM_COLS.map(c=>cmCell(cmGet(C,g.k,c[0]))).join('')}</tr>`; }).join('')}
       </tbody></table></div></div>`;
+    body += cmDiag(ppl, g.k);
   } else {
     const C = cmOf(stu.s), list = g.k ? CAMT_LIST.filter(t=>t.k===g.k) : CAMT_LIST;
     body = `<div class="card"><h3 style="margin-top:0">👤 ${esc(stu.name||'')} · đề IVY Cam</h3>
@@ -2529,7 +2548,7 @@ function bdItems(s, d){
     const sc = e.test && e.ten!=null ? e.ten : (e.tot ? Math.round(e.sc/e.tot*100)/10 : null);
     add({g: tid ? bdSkOf(tid) : 'R', tid, unit: tid ? bkUnitName(tid) : '', ik:[e.test ? 'test' : e.part], kind: e.test ? '🧪 Bài kiểm tra' : e.part==='pre' ? '📗 Pre-' + (bdSkOf(tid)==='L'?'Listening':'Reading') : e.part==='post' ? '📕 Post-' + (bdSkOf(tid)==='L'?'Listening':'Reading') : '📄 Bài làm', t: e.title || '', res: (e.tot ? `${e.sc}/${e.tot}` : '') + (e.test && e.ten!=null ? ` · ${e.ten}/10` : ''), pct: e.tot ? bdPct(e.sc, e.tot) : (sc!=null ? sc*10 : null), n: e.tries||1, at: e.at}); });
   Object.entries((s && s.cam) || {}).forEach(([id, o])=>{ if(!o || !on(o.l)) return; const [k, sk, p] = id.split('|');
-    add({g:'C', tid:'', unit:`Cam ${k}`, ik:['cam:'+k, 'cam:'+k+'|'+sk, 'cam:'+k+'|'+sk+'|'+p], kind:'📘 Đề Cam', t: /^[de]\d$/.test(p) ? `✏️ Dictation mức ${p[0]==='d'?1:2} · Listening part ${p[1]}` : `${/^o/.test(p)?'🔁 Test lại · ':''}${sk==='r'?'Reading':'Listening'} ${p.replace(/^o/,'')==='full'?'full test':/^v/.test(p)?'vocab test':'part '+p.replace(/^o/,'')}`, res: o.b ? `${o.b[0]}/${o.b[1]}` : '', pct: o.b ? bdPct(o.b[0], o.b[1]) : null, n: o.n||1, at: o.l}); });
+    add({g:'C', tid:'', unit:`Cam ${k}`, ik:['cam:'+k, 'cam:'+k+'|'+sk, 'cam:'+k+'|'+sk+'|'+p], kind:'📘 Đề Cam', t: /^k\d$/.test(p) ? `🧩 Từ vựng · Listening part ${p[1]}` : /^[de]\d$/.test(p) ? `✏️ Dictation · Listening part ${p[1]}` : `${/^o/.test(p)?'🔁 Test lại · ':''}${sk==='r'?'Reading':'Listening'} ${p.replace(/^o/,'')==='full'?'full test':/^v/.test(p)?'vocab test':'part '+p.replace(/^o/,'')}`, res: o.b ? `${o.b[0]}/${o.b[1]}` : '', pct: o.b ? bdPct(o.b[0], o.b[1]) : null, n: o.n||1, at: o.l}); });
   [['wt1', typeof WT1_BANK!=='undefined' ? WT1_BANK : [], 'Writing Task 1'], ['wt2', typeof WT2_BANK!=='undefined' ? WT2_BANK : [], 'Writing Task 2'], ['wt2f', typeof WT2F_BANK!=='undefined' ? WT2F_BANK : [], 'Task 2 cuối khóa']].forEach(([k, B, lb])=>{
     Object.entries((s && s[k]) || {}).forEach(([id, x])=>{ if(!x || !on(x.at)) return; const q = B.find(y=>y.id===id);
       add({g:'W', tid:'', unit: lb, ik:[k+':'+id], kind:'📝 Bài viết', t: q ? q.name : id, res: x.ov!=null ? 'band '+x.ov : '', pct: null, n: x.n||1, at: x.at, extra: x.w ? x.w+' từ' : ''}); }); });
@@ -3663,7 +3682,7 @@ const asgGlobal = it=> /^(wt1:|wt2:|wt2f:|ai:|cam:|p1:|spx$)/.test(it);
     if(it.startsWith('ai:')){ const c = CATALOG.find(x=>x.id===it.slice(3)); return '🤖 Luyện nói AI: ' + (c ? c.label.replace(/^.*· */,'') : it.slice(3)); }
     if(it==='spx') return '🎤 Thi Speaking (Part 1·2·3)';
     if(it.startsWith('p1:')){ const x = (typeof P1_LESSONS!=='undefined' ? P1_LESSONS : []).find(y=>y.id===it.slice(3)); return '🎧 Nghe Part 1: ' + (x ? x.title : it.slice(3)); }
-    if(it.startsWith('cam:')){ const [k, sk, p] = it.slice(4).split('|'); if(/^[de]\d$/.test(p)) return `✏️ Cam ${k} Listening Part ${p[1]} – Dictation mức ${p[0]==='d'?1:2}`; const o = /^o/.test(p), q = p.replace(/^o/,''); return `${o?'🔁':'📘'} Cam ${k} ${sk==='r'?'Reading Passage':'Listening Part'} ${q==='full'?'(full)':q}${o?' – đề test lại (bài gốc)':''}`; }
+    if(it.startsWith('cam:')){ const [k, sk, p] = it.slice(4).split('|'); if(/^[de]\d$/.test(p)) return `✏️ Cam ${k} Listening Part ${p[1]} – Dictation${p[0]==='e'?' (mức 2 cũ)':''}`; if(/^k\d$/.test(p)) return `🧩 Cam ${k} Listening Part ${p[1]} – Từ vựng (ghép cặp)`; const o = /^o/.test(p), q = p.replace(/^o/,''); return `${o?'🔁':'📘'} Cam ${k} ${sk==='r'?'Reading Passage':'Listening Part'} ${q==='full'?'(full)':q}${o?' – đề test lại (bài gốc)':''}`; }
     return _n(it);
   };
   const _d = asgDetail;
@@ -3701,7 +3720,8 @@ function renderAssign(){
     skBody = `<p class="muted" style="margin:0 0 6px">Chọn đề, tích phần cần làm. Học sinh làm ở <b>Luyện thêm Cam → Đề luyện IVY</b>.</p>
       <select id="aCamK"><option value="">– Chọn đề Cam –</option>${L.map(t=>`<option value="${t.k}" ${A.camK===t.k?'selected':''}>Cambridge ${t.c} · Test ${t.t}</option>`).join('')}</select>
       ${A.camK ? `<div class="chips" style="margin-top:8px">${[1,2,3,4].map(p=>gk(`cam:${A.camK}|l|${p}`, `🎧 Listening Part ${p}`)).join('')}${[1,2,3].map(p=>gk(`cam:${A.camK}|r|${p}`, `📖 Reading Passage ${p}`)).join('')}</div>
-      ${(typeof CAM_RO_KEYS!=='undefined' && CAM_RO_KEYS.includes(A.camK)) ? `<div style="margin-top:6px"><b>🔁 Đề test lại IVY trên bài gốc</b> <span class="muted" style="font-size:12.5px">(câu hỏi IVY mới; em đọc/nghe bài gốc trong sách)</span><div class="chips">${[1,2,3,4].map(p=>gk(`cam:${A.camK}|l|o${p}`, `🎧 Test lại Part ${p}`)).join('')}${[1,2,3].map(p=>gk(`cam:${A.camK}|r|o${p}`, `📖 Test lại Passage ${p}`)).join('')}</div></div>` : ''}${(typeof CAM_DI_KEYS!=='undefined' && CAM_DI_KEYS[A.camK]) ? `<div style="margin-top:6px"><b>✏️ Dictation (nghe audio gốc, điền từ)</b> <span class="muted" style="font-size:12.5px">(mức 1: điền 1 từ · mức 2: điền cụm 3–5 từ)</span><div class="chips">${CAM_DI_KEYS[A.camK].map(p=>gk(`cam:${A.camK}|l|d${p}`, `✏️ Part ${p} · mức 1`)+gk(`cam:${A.camK}|l|e${p}`, `✏️ Part ${p} · mức 2`)).join('')}</div></div>` : ''}` : ''}
+      ${(typeof CAM_RO_KEYS!=='undefined' && CAM_RO_KEYS.includes(A.camK)) ? `<div style="margin-top:6px"><b>🔁 Đề test lại IVY trên bài gốc</b> <span class="muted" style="font-size:12.5px">(câu hỏi IVY mới; em đọc/nghe bài gốc trong sách)</span><div class="chips">${[1,2,3,4].map(p=>gk(`cam:${A.camK}|l|o${p}`, `🎧 Test lại Part ${p}`)).join('')}${[1,2,3].map(p=>gk(`cam:${A.camK}|r|o${p}`, `📖 Test lại Passage ${p}`)).join('')}</div></div>` : ''}${(typeof CAM_DI_KEYS!=='undefined' && CAM_DI_KEYS[A.camK]) ? `<div style="margin-top:6px"><b>✏️ Từ vựng &amp; Dictation</b> <span class="muted" style="font-size:12.5px">(🧩 ghép cặp từ vựng · ✏️ nghe cả đoạn, điền từ còn thiếu)</span><div class="chips">${CAM_DI_KEYS[A.camK].map(p=>gk(`cam:${A.camK}|l|k${p}`, `🧩 Part ${p} · từ vựng`)+gk(`cam:${A.camK}|l|d${p}`, `✏️ Part ${p} · dictation`)).join('')}</div>
+        <div style="margin-top:6px"><b>⚡ Lộ trình ngắn cho nhóm yếu</b> <span class="muted" style="font-size:12.5px">(mỗi Part: 🧩 từ vựng → ✏️ dictation → 🔁 đề test lại)</span><div class="chips">${CAM_DI_KEYS[A.camK].map(p=>`<button type="button" class="aShort" data-k="${A.camK}" data-p="${p}">⚡ Part ${p}</button>`).join('')}<button type="button" class="aShort" data-k="${A.camK}" data-p="all">⚡ Cả 4 Part</button></div></div></div>` : ''}` : ''}
       ${[...A.glob].filter(x=>x.startsWith('cam:')).length ? `<p style="margin:8px 0 0;font-size:13px">Đã chọn: ${[...A.glob].filter(x=>x.startsWith('cam:')).map(x=>esc(asgItemName(x).replace('📘 ',''))).join(' · ')}</p>` : ''}`;
   } else {
     const U = unitsOf(A.g);
@@ -3771,6 +3791,8 @@ function renderAssign(){
   P.querySelectorAll('.asg-sk [data-g]').forEach(b=> b.onclick = ()=>{ keepForm(); A.g = b.dataset.g; renderAssign(); });
   P.querySelectorAll('.aUnit').forEach(c=> c.onchange = ()=>{ keepForm(); c.checked ? A.ids.add(c.value) : A.ids.delete(c.value); renderAssign(); });
   P.querySelectorAll('.aItem').forEach(c=> c.onchange = ()=>{ keepForm(); c.checked ? A.items.add(c.value) : A.items.delete(c.value); renderAssign(); });
+  P.querySelectorAll('.aShort').forEach(b=> b.onclick = ()=>{ keepForm(); const k = b.dataset.k, ps = b.dataset.p==='all' ? (CAM_DI_KEYS[k]||[]) : [+b.dataset.p];
+    ps.forEach(p=>{ A.glob.add(`cam:${k}|l|k${p}`); A.glob.add(`cam:${k}|l|d${p}`); if(typeof CAM_RO_KEYS!=='undefined' && CAM_RO_KEYS.includes(k)) A.glob.add(`cam:${k}|l|o${p}`); }); renderAssign(); });
   P.querySelectorAll('.aGlob').forEach(c=> c.onchange = ()=>{ keepForm(); c.checked ? A.glob.add(c.value) : A.glob.delete(c.value); renderAssign(); });
   if($('aCamK')) $('aCamK').onchange = ()=>{ keepForm(); A.camK = $('aCamK').value; renderAssign(); };
   if($('aAllU')) $('aAllU').onclick = ()=>{ keepForm(); unitsOf(A.g).forEach(u=>A.ids.add(u.id)); renderAssign(); };
