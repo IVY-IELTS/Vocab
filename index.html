@@ -7336,10 +7336,10 @@ function renderHomeHero(){
             <small>${escHtml(names.join(' · '))}</small>${a.note ? '<div style="white-space:pre-wrap;background:#eef6ff;border-left:3px solid #2e7dd7;border-radius:6px;padding:5px 8px;margin:5px 0;font-size:13px">📝 <b>Cô dặn:</b> ' + escHtml(a.note) + '</div>' : ''}
             <div class="hh-asg-items">${det.map(x=>`<span class="${x.v>=80?'ok':x.v>0?'mid':''}">${x.v>=80?'✅':x.v>0?'◐':'○'} ${escHtml(x.name)} <i>${x.v}%</i></span>`).join('')}</div></div>
           <div class="hh-asg-due">${a.due ? 'Hạn ' + escHtml(asgDueTxt(a)) + (a.extended ? '<br><span style="color:#0f7a3a;font-size:11px">⏳ cô đã gia hạn cho em</span>' : '') + (a.editedAt ? '<br><span style="color:#7c3aed;font-size:11px">✏️ cô đã sửa bài</span>' : '') : ''}<br><b>${pct}%</b>${pct>=80?' ✅':late?' ⏰':''}</div>
-          <button class="hh-btn primary small" data-open="${escHtml((a.topicIds||[])[0]||'')}">Làm bài</button></div>`;
+          <button class="hh-btn primary small" data-asg="${escHtml(a.id)}" data-open="${escHtml((a.topicIds||[])[0]||'')}">Làm bài</button></div>`;
       }).join('');
       hero.appendChild(box);
-      box.querySelectorAll('[data-open]').forEach(b=> b.onclick = ()=>{ if(b.dataset.open) openTopic(b.dataset.open); });
+      box.querySelectorAll('[data-open]').forEach(b=> b.onclick = ()=>{ const A = asg.find(x=>x.id===b.dataset.asg); if(A && typeof asgGo==='function'){ asgGo(A); return; } if(b.dataset.open) openTopic(b.dataset.open); });
     }
     const d = document.getElementById('hhDue'); if(d) d.onclick = ()=> openReviewSession(null);
     document.getElementById('hhReport').onclick = ()=> showReport();
@@ -44950,9 +44950,10 @@ const CAM_DI2=(function(D,K){try{const b=atob(D);const u=new Uint8Array(b.length
     const uk = s=> s.replace(/our\b/g,'or').replace(/ise\b/g,'ize').replace(/tre\b/g,'ter'); return uk(x)===uk(y); };
   const sayEn = w=>{ try{ const u = new SpeechSynthesisUtterance(String(w).replace(/\(.*?\)/g,'')); u.lang = 'en-GB'; u.rate = 0.85; const v = (speechSynthesis.getVoices()||[]).find(x=>/^en(-|_)GB/i.test(x.lang)) || (speechSynthesis.getVoices()||[]).find(x=>/^en/i.test(x.lang)); if(v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} };
   function openKeys(k, p){ openDict(k, p, 'v'); }
-  function openDict(k, p, tab){
+  function openDict(k, p, tab, opt){
     const D = DI2(k, p); if(!D) return;
-    const body = overlay(`✏️ Từ vựng & Dictation · ${nameOf(k, 'listening', p)}`, 'listening'); tickMode = 'exam';
+    opt = opt || {}; const SECS = opt.secs && opt.secs.length ? opt.secs.filter(i=> i>=0 && i<D.segs.length) : null, ONLY = opt.only || null;
+    const body = overlay(ONLY==='v' ? `🧩 Từ vựng · ${nameOf(k, 'listening', p)}` : ONLY==='d' ? `✏️ Dictation · ${nameOf(k, 'listening', p)}${SECS ? ' · Đoạn ' + SECS.map(i=>i+1).join(', ') : ''}` : `✏️ Từ vựng & Dictation · ${nameOf(k, 'listening', p)}`, 'listening'); tickMode = 'exam';
     const [c, t] = k.split('-');
     let au = null, stopAt = null, rate = 1, dictDone = false;
     const stopAudio = ()=>{ try{ au && au.pause(); }catch(e){} };
@@ -45035,14 +45036,22 @@ const CAM_DI2=(function(D,K){try{const b=atob(D);const u=new Uint8Array(b.length
     DD.querySelectorAll('[data-chk]').forEach(b=> b.onclick = ()=> checkSeg(+b.dataset.chk));
     DD.querySelector('#dxSub').onclick = ()=>{
       if(dictDone) return; dictDone = true;
-      D.segs.forEach((_, si)=> checkSeg(si));
-      const got = Object.values(segScore).reduce((x, y)=> x + y[0], 0);
+      (SECS || D.segs.map((_, si)=>si)).forEach(si=> checkSeg(si));
+      const got = Object.values(segScore).reduce((x, y)=> x + y[0], 0), all = Object.values(segScore).reduce((x, y)=> x + y[1], 0) || 1;
       const top = document.createElement('div'); top.className = 'cx-res';
-      top.innerHTML = `<div class="cx-big">${got}/${items.length} ô đúng · ${Math.round(got/items.length*100)}%</div><div class="cx-small">Ô sai có đáp án màu xanh bên cạnh. Em nghe lại đúng câu đó vài lần cho quen.</div>`;
+      top.innerHTML = `<div class="cx-big">${got}/${all} ô đúng · ${Math.round(got/all*100)}%</div><div class="cx-small">Ô sai có đáp án màu xanh bên cạnh. Em nghe lại đúng câu đó vài lần cho quen.</div>`;
       DD.prepend(top); body.scrollTop = 0;
     };
-    DD.querySelector('#dxRe').onclick = ()=>{ stopAudio(); openDict(k, p, 'd'); };
-    show(tab==='d' ? 'd' : 'v');
+    DD.querySelector('#dxRe').onclick = ()=>{ stopAudio(); openDict(k, p, 'd', opt); };
+    /* bài cô giao: chỉ hiện đúng phần cô chọn */
+    if(ONLY){ const tb = body.querySelector('.dx-tabs'); if(tb) tb.style.display = 'none'; if(ONLY==='v'){ const t = V.querySelector('#toD'); if(t) t.style.display = 'none'; } }
+    if(SECS){
+      DD.querySelectorAll('[data-segbox]').forEach(x=>{ x.style.display = SECS.includes(+x.dataset.segbox) ? '' : 'none'; });
+      DD.querySelector('#dxSub').textContent = SECS.length > 1 ? '📤 Kiểm tra tất cả đoạn cô giao' : '';
+      if(SECS.length < 2) DD.querySelector('#dxSub').style.display = 'none';
+      DD.insertAdjacentHTML('afterbegin', `<div class="dx-asgnote">📌 Cô giao cho em: <b>${SECS.map(i=>'Đoạn ' + (i+1)).join(', ')}</b> của Part ${p}. Em chỉ cần làm phần này.</div>`);
+    }
+    show(ONLY || (tab==='d' ? 'd' : 'v'));
   }
   /* ---------- 🖨️ Tải PDF / In đề: bản in gồm đề, phiếu trả lời, đáp án (trang riêng cho cô) ---------- */
   function camPrint(k, sk, p){
@@ -45096,7 +45105,7 @@ const CAM_DI2=(function(D,K){try{const b=atob(D);const u=new Uint8Array(b.length
     d.querySelectorAll('[data-v]').forEach(b=> b.onclick = ()=>{ d.remove(); go(b.dataset.v); });
   }
   window.camPrint = camPrint;
-  window.camOpen = {input: openInput, vocab: openVocab, exam: openExam};
+  window.camOpen = {input: openInput, vocab: openVocab, exam: openExam, dict: openDict};
 
   /* ---------- gửi tóm tắt kết quả Cam cho cô ---------- */
   if(typeof PERSIST_KEYS!=='undefined' && !PERSIST_KEYS.includes('camRes')) PERSIST_KEYS.push('camRes');
@@ -45126,7 +45135,7 @@ const CAM_DI2=(function(D,K){try{const b=atob(D);const u=new Uint8Array(b.length
   .cx-done{font-size:12px;font-weight:700;background:#e9f2ff;color:#1d4ed8;border-radius:999px;padding:2px 8px;margin-left:6px}
   .cx-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .kw-row{padding:6px 0;border-bottom:1px dashed #eee}.kw-w{font-size:17px}.kw-ipa{color:#777;font-size:13px}.kw-ctx{font-style:italic;color:#555;font-size:13.5px;margin-left:44px}.kw-hint{color:#666;font-size:13px}.cx-b.sm{padding:3px 8px;font-size:12.5px}.dx-hn{font-family:monospace;color:#8a5a00;letter-spacing:1px}.dx-bankbox[hidden]{display:none}.dx-bankbox{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;padding:8px;background:#fff8e6;border-radius:10px}.dx-chip{background:#fff;border:1.5px solid #e0b450;border-radius:999px;padding:3px 10px;cursor:pointer;font-size:14px}.dx-chip.used{opacity:.4}.dx-seg h3 .cx-b{margin-left:8px;vertical-align:middle}
-  .mg-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mg-prog{flex:1;min-width:140px;height:10px;border-radius:99px;background:#e8e6ef;overflow:hidden}.mg-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5b301,#22a06b);transition:width .3s} .mg-info{font-size:14px;color:#5b5b6b}.mg-fire{color:#d9480f;font-weight:700} .mg-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 14px;min-height:120px} .mg-col{display:grid;gap:8px;align-content:start} .mg-t{font:inherit;text-align:left;border:2px solid #dcd9e6;background:#fff;border-radius:14px;padding:10px 12px;min-height:48px;cursor:pointer;transition:transform .12s,background .15s,border-color .15s,opacity .3s;color:#1d1b2e} .mg-l{font-weight:700}.mg-t:hover{border-color:#b9b4cf}.mg-t.sel{border-color:#f5b301;background:#fff7dc;transform:scale(1.02)} .mg-t.ok{border-color:#22a06b;background:#e7f7ef;color:#11643f;opacity:.55;cursor:default} .mg-t.bad{border-color:#d64545;background:#fdeaea;animation:mgshake .35s}.mg-t.nudge{animation:mgshake .3s} @keyframes mgshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}} .mg-end{grid-column:1/-1;text-align:center;padding:18px;background:#f7f5ff;border-radius:14px;font-size:16px}.mg-big{font-size:44px} @media(max-width:600px){.mg-board{grid-template-columns:minmax(0,1fr)}} @media (prefers-reduced-motion:reduce){.mg-t{transition:none!important;animation:none!important}} .dx-line{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;padding:7px 0;border-bottom:1px dashed #eee;line-height:2.1;font-size:16px}.dx-lp{width:30px;height:30px;border-radius:50%;border:1.5px solid #ddd;background:#fff;cursor:pointer;font-size:12px;margin-top:4px}.dx-sp{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#6b6b80} .dx-in2{border:1.5px solid #bbb;border-radius:8px;padding:2px 6px;font:inherit;font-size:15.5px;margin:0 3px}.dx-in2.good{border-color:#1a8a4a;background:#eefaf2}.dx-in2.bad{border-color:#c0392b;background:#fdf0ee}.dx-ans{color:#0f7a5a;font-weight:700;font-size:14px} .dx-segfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.dx-segres{color:#0f7a5a} .dx-pl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}.dx-rate{display:flex;gap:6px;align-items:center;margin-bottom:6px} 
+  .mg-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mg-prog{flex:1;min-width:140px;height:10px;border-radius:99px;background:#e8e6ef;overflow:hidden}.mg-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5b301,#22a06b);transition:width .3s} .mg-info{font-size:14px;color:#5b5b6b}.mg-fire{color:#d9480f;font-weight:700} .mg-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 14px;min-height:120px} .mg-col{display:grid;gap:8px;align-content:start} .mg-t{font:inherit;text-align:left;border:2px solid #dcd9e6;background:#fff;border-radius:14px;padding:10px 12px;min-height:48px;cursor:pointer;transition:transform .12s,background .15s,border-color .15s,opacity .3s;color:#1d1b2e} .mg-l{font-weight:700}.mg-t:hover{border-color:#b9b4cf}.mg-t.sel{border-color:#f5b301;background:#fff7dc;transform:scale(1.02)} .mg-t.ok{border-color:#22a06b;background:#e7f7ef;color:#11643f;opacity:.55;cursor:default} .mg-t.bad{border-color:#d64545;background:#fdeaea;animation:mgshake .35s}.mg-t.nudge{animation:mgshake .3s} @keyframes mgshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}} .mg-end{grid-column:1/-1;text-align:center;padding:18px;background:#f7f5ff;border-radius:14px;font-size:16px}.mg-big{font-size:44px} @media(max-width:600px){.mg-board{grid-template-columns:minmax(0,1fr)}} @media (prefers-reduced-motion:reduce){.mg-t{transition:none!important;animation:none!important}} .dx-line{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;padding:7px 0;border-bottom:1px dashed #eee;line-height:2.1;font-size:16px}.dx-lp{width:30px;height:30px;border-radius:50%;border:1.5px solid #ddd;background:#fff;cursor:pointer;font-size:12px;margin-top:4px}.dx-sp{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#6b6b80} .dx-in2{border:1.5px solid #bbb;border-radius:8px;padding:2px 6px;font:inherit;font-size:15.5px;margin:0 3px}.dx-in2.good{border-color:#1a8a4a;background:#eefaf2}.dx-in2.bad{border-color:#c0392b;background:#fdf0ee}.dx-ans{color:#0f7a5a;font-weight:700;font-size:14px} .dx-asgnote{background:#fff4f4;border:1.5px solid #f1b5b5;border-left:5px solid #BB0000;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15.5px;color:#26262E} .dx-segfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.dx-segres{color:#0f7a5a} .dx-pl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}.dx-rate{display:flex;gap:6px;align-items:center;margin-bottom:6px} 
   .dx-tabs{display:flex;gap:8px;margin-bottom:10px}.dx-seg{background:#fff;border:1px solid #eee;border-radius:12px;padding:10px 14px;margin:10px 0}.dx-seg h3{margin:2px 0 8px;font-size:16px}.dx-seg h3 span{font-weight:500;color:#777;font-size:14px}.dx-row{margin:7px 0;line-height:1.9;font-size:15.5px}.dx-cue{font-style:italic;color:#444}.dx-in{border:1.5px solid #bbb;border-radius:8px;padding:4px 8px;font-size:15.5px;width:130px;font-family:inherit}.dx-in.w{width:260px;max-width:70vw}.dx-in.good{border-color:#1a8a4a;background:#eefaf2}.dx-in.bad{border-color:#c0392b;background:#fdf0ee}.dx-ok .ok{color:#1a8a4a}.dx-ok .no{color:#c0392b}.dx-ok .ans{color:#0f7a5a;font-weight:700}
   .cx-b{border:1.5px solid #ddd;background:#fff;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:13.5px;color:#222;text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-family:inherit}
   .cx-b.main{background:#BB0000;border-color:#BB0000;color:#fff}.cx-b.ghost{background:#fafafa}.cx-b:disabled{opacity:.5;cursor:default}
@@ -49465,6 +49474,7 @@ window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
   // nút "Làm bài" cho bài không theo unit: mở đúng mục
   document.addEventListener('click', e=>{
     const b = e.target.closest && e.target.closest('[data-open=""]'); if(!b) return;
+    if(b.dataset.asg && typeof asgGo==='function'){ const A = ((typeof CLOUD!=='undefined' && CLOUD.assignments) || []).find(x=>x.id===b.dataset.asg); if(A){ e.stopImmediatePropagation(); e.preventDefault(); asgGo(A); return; } }
     const row = b.closest('.hh-asg-row'); const txt = row ? row.textContent : '';
     const go = (skill, sec)=>{ try{ navSel = Object.assign(navSel||{}, {level:'pre', skill, sec}); storage.set && storage.set('nav', navSel); renderLevelNav(); renderTopicGrid(); document.getElementById('topicGrid').scrollIntoView({behavior:'smooth'}); }catch(err){} };
     if(/Nghe Part 1:/.test(txt)){ const m = (typeof P1_LESSONS!=='undefined' ? P1_LESSONS : []).find(x=> txt.includes(x.title)); location.href = 'listening-part1/' + (m ? '#' + m.id : ''); return; }
@@ -49572,16 +49582,63 @@ window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
   const title = a=> a.title || (a.topicIds||[]).map(id=>{ try{ return topicLongName(id); }catch(e){ return id; } }).join(', ') || asgItems(a).map(asgItemName).join(', ');
   const pct = a=>{ try{ return assignmentProgress(a); }catch(e){ return 0; } };
 
-  /* mở đúng chỗ làm bài */
+  /* mở đúng chỗ làm bài: chỉ hiện đúng phần cô đã chọn */
+  const GLOB = /^(wt1:|wt2:|wt2f:|ai:|cam:|p1:|spx$)/;
+  const goSec = (skill, sec)=>{ try{ navSel = Object.assign(navSel||{}, {level:'pre', skill, sec}); storage.set && storage.set('nav', navSel); renderLevelNav(); renderTopicGrid(); document.getElementById('topicGrid').scrollIntoView({behavior:'smooth'}); }catch(err){} };
+  const camDone = id=>{ const o = (state.camRes||{})[id]; return !!(o && o.best); };
+  /* gom các mục cô giao thành từng "bài" mở được */
+  window.asgUnits = function(a){
+    const U = [];
+    (a.topicIds||[]).forEach(id=>{ let n = id; try{ n = topicLongName(id); }catch(e){} U.push({name:'📚 ' + n, run:()=>{ try{ openTopic(id); }catch(e){} }}); });
+    const its = asgItems(a).filter(x=> GLOB.test(x));
+    const cam = {}, camOrder = [], later = [];
+    its.forEach(it=>{
+      if(!it.startsWith('cam:')){
+        let run;
+        if(it.startsWith('p1:')) run = ()=>{ location.href = 'listening-part1/#' + it.slice(3); };
+        else if(it.startsWith('ai:')) run = ()=> goSec('speaking','ai');
+        else if(it.startsWith('wt2f:')) run = ()=> goSec('writing','wt2f');
+        else if(it.startsWith('wt2:')) run = ()=> goSec('writing','wt2');
+        else if(it.startsWith('wt1:')) run = ()=> goSec('writing','wt1');
+        else run = ()=> goSec('speaking','final');
+        U.push({name: asgItemName(it), run}); return;
+      }
+      const [k, sk, p] = it.slice(4).split('|');
+      let m;
+      if((m = /^([kde])(\d)(?:s(\d+))?$/.exec(p)) && sk==='l'){
+        const key = k + '|' + m[2]; if(!cam[key]){ cam[key] = {k, p:+m[2], v:false, d:false, secs:[]}; camOrder.push(key); }
+        const g = cam[key];
+        if(m[1]==='k') g.v = it; else if(m[3]) g.secs.push(+m[3]); else g.d = it;
+        return;
+      }
+      const o = /^o/.test(p), q = p.replace(/^o/,''), part = /^\d$/.test(q) ? +q : null;
+      later.push({name: asgItemName(it), done: camDone(it.slice(4)), run:()=>{ try{ o ? camOpen.exam(k, sk==='r'?'reading':'listening', part, 'O') : camOpen.exam(k, sk==='r'?'reading':'listening', part); }catch(e){} }});
+    });
+    camOrder.forEach(key=>{
+      const g = cam[key], nm = `Cam ${g.k} Listening Part ${g.p}`;
+      if(g.v) U.push({name:`🧩 ${nm} – Từ vựng (ghép cặp)`, done: camDone(`${g.k}|l|k${g.p}`), run:()=> camOpen.dict(g.k, g.p, 'v', {only:'v'})});
+      if(g.d) U.push({name:`✏️ ${nm} – Dictation cả Part`, done: camDone(`${g.k}|l|d${g.p}`), run:()=> camOpen.dict(g.k, g.p, 'd', {only:'d'})});
+      else if(g.secs.length){ const S = g.secs.sort((x,y)=>x-y); U.push({name:`✏️ ${nm} – Dictation đoạn ${S.join(', ')}`, done: S.every(n=> camDone(`${g.k}|l|d${g.p}s${n}`)), run:()=> camOpen.dict(g.k, g.p, 'd', {only:'d', secs: S.map(n=>n-1)})}); }
+    });
+    return U.concat(later);
+  };
   window.asgGo = function(a){
     try{ closeAsgPop(); }catch(e){}
-    if((a.topicIds||[]).length){ try{ openTopic(a.topicIds[0]); }catch(e){} return; }
-    const it = asgItems(a).find(x=> /^(wt1:|wt2:|wt2f:|ai:|cam:|p1:|spx$)/.test(x)) || '';
-    if(it.startsWith('p1:')){ location.href = 'listening-part1/#' + it.slice(3); return; }
-    const go = (skill, sec)=>{ try{ navSel = Object.assign(navSel||{}, {level:'pre', skill, sec}); storage.set && storage.set('nav', navSel); renderLevelNav(); renderTopicGrid(); document.getElementById('topicGrid').scrollIntoView({behavior:'smooth'}); }catch(err){} };
-    if(it.startsWith('ai:')) go('speaking','ai'); else if(it.startsWith('wt2f:')) go('writing','wt2f'); else if(it.startsWith('wt2:')) go('writing','wt2'); else if(it.startsWith('wt1:')) go('writing','wt1'); else if(it==='spx') go('speaking','final');
-    else if(it.startsWith('cam:')){ const b = [...document.querySelectorAll('button,a')].find(x=>/Luyện thêm Cam|Đề Cam/.test(x.textContent)); if(b) b.click(); }
+    const U = asgUnits(a); if(!U.length) return;
+    const start = ()=>{ if(U.length===1){ U[0].run(); return; } pickUnit(a, U); };
+    if(U.some(u=> u.name.includes('Cam ')) && typeof requireLogin==='function') requireLogin(start, 'Đăng nhập để làm bài'); else start();
   };
+  function pickUnit(a, U){
+    ensureCss(); closeAsgPop();
+    const wrap = document.createElement('div'); wrap.className = 'asgp-bg'; wrap.id = 'asgPop';
+    wrap.innerHTML = `<div class="asgp"><div class="asgp-h"><span style="font-size:24px">📌</span><b>${esc(title(a))}</b><button id="asgpX">✕</button></div>
+      <div class="asgp-b"><p style="margin:4px 0 8px;color:#555">Cô giao cho em <b>${U.length} phần</b>. Em bấm vào từng phần để làm:</p>
+      ${U.map((u,i)=>`<button class="asgp-unit${u.done?' ok':''}" data-u="${i}"><span>${u.done?'✅':'○'}</span><b>${esc(u.name)}</b><i>${u.done?'Xem lại':'Làm ›'}</i></button>`).join('')}</div></div>`;
+    document.body.appendChild(wrap);
+    wrap.querySelector('#asgpX').onclick = closeAsgPop;
+    wrap.onclick = e=>{ if(e.target===wrap) closeAsgPop(); };
+    wrap.querySelectorAll('[data-u]').forEach(b=> b.onclick = ()=>{ closeAsgPop(); U[+b.dataset.u].run(); });
+  }
 
   const css = `<style id="asgPopCss">
     .asgp-bg{position:fixed;inset:0;background:rgba(20,16,40,.45);z-index:9998;display:flex;align-items:center;justify-content:center;padding:14px}
@@ -49594,6 +49651,7 @@ window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
     .asgp-note{white-space:pre-wrap;background:#eef6ff;border-left:4px solid #2e7dd7;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14.5px;line-height:1.5}
     .asgp-its{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.asgp-its span{background:#f4f2f9;border-radius:8px;padding:2px 8px;font-size:12.5px}
     .asgp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:#555}.asgp-row .sp{flex:1}
+    .asgp-unit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;background:#fff;border:1.5px solid #E6E0DC;border-left:5px solid #BB0000;border-radius:12px;padding:11px 14px;margin:8px 0;cursor:pointer}.asgp-unit:hover{background:#fff6f6}.asgp-unit b{flex:1;font-weight:700;color:#26262E}.asgp-unit i{font-style:normal;color:#BB0000;font-weight:800;white-space:nowrap}.asgp-unit.ok{border-left-color:#1a8a4a}.asgp-unit.ok i{color:#1a8a4a}
     .asgp-go{background:#BB0000;color:#fff;border:0;border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer}
     .asgp-fab{position:fixed;left:14px;bottom:66px;z-index:9990;background:#BB0000;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:800;box-shadow:0 6px 20px rgba(187,0,0,.35);cursor:pointer;font-size:14.5px}
     .asgp-fab i{font-style:normal;background:#fff;color:#BB0000;border-radius:99px;padding:0 7px;margin-left:6px}
