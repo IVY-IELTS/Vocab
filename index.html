@@ -44515,13 +44515,13 @@ const CAM_DI2=(function(D,K){try{const b=atob(D);const u=new Uint8Array(b.length
     const P = hasPack(k);
     const pi = part==null ? 'full' : part;
     return `<div class="cx-btns">
-      ${P ? `${sk==='reading' ? `<button class="cx-b" data-act="input" data-k="${k}" data-p="${pi}">📖 Ý chính & cấu trúc</button>` : ''}${vocabBtns(k, sk, part)}<button class="cx-b main" data-act="exam" data-k="${k}" data-p="${pi}">✍️ Đề luyện IVY ${part==null?'40 câu':(sk==='reading'?'13–14 câu':'10 câu')}</button>`
+      ${P ? `${sk==='reading' ? `<button class="cx-b" data-act="input" data-k="${k}" data-p="${pi}">📖 Ý chính & cấu trúc</button>` : ''}${vocabBtns(k, sk, part)}${hasRO(k, sk, part) ? '' : `<button class="cx-b main" data-act="exam" data-k="${k}" data-p="${pi}">✍️ Đề luyện IVY ${part==null?'40 câu':(sk==='reading'?'13–14 câu':'10 câu')}</button>`}`
           : `<span class="cx-soon">Bài chuẩn bị: sắp có</span>`}
       ${P ? dictBtns(k, sk, part) : ''}
       ${P && hasRO(k, sk, part) ? `<button class="cx-b main" style="background:#1f4e8c;border-color:#1f4e8c" data-act="retest" data-k="${k}" data-p="${pi}">🔁 Đề test lại IVY (bài gốc)</button>` : ''}
       ${P ? `<button class="cx-b ghost" data-act="print" data-k="${k}" data-p="${pi}" title="Tải PDF / in đề IVY cho học sinh làm trên giấy">🖨️ Tải PDF / In đề</button>` : ''}
       <a class="cx-b ghost" href="${sk==='reading'?link.ypR:link.ypL}" target="_blank" rel="noopener" title="Làm đề Cambridge gốc trên YouPass: giao diện như thi máy, điền được đáp án, tự chấm">🖥️ Thi máy đề gốc (YouPass)</a>
-      <a class="cx-b ghost" href="${ext}" target="_blank" rel="noopener">🔗 Xem đề gốc</a></div>`;
+      </div>`;
   }
   function hasRO(k, sk, part){ const P = CAM_PACK[k] || {}, A = sk==='reading' ? P.RO : P.LO; if(!A || !A.length) return false; return part==null ? (A.length >= (sk==='reading'?3:4) && A.every(Boolean)) : !!A[part-1]; }
   function renderList(box, sk){
@@ -44533,7 +44533,7 @@ const CAM_DI2=(function(D,K){try{const b=atob(D);const u=new Uint8Array(b.length
       <label class="cx-only"><input type="checkbox" id="cxOnly" ${UI.only?'checked':''}> Chỉ hiện đề đã có bài IVY</label>
       ${UI.view==='part' ? `<div class="cx-lv">${[['all','Tất cả'],['d','Dễ'],['m','Trung bình'],['h','Khó']].map(([v,l])=>`<button class="${UI.lv===v?'on':''}" data-lv="${v}">${l}</button>`).join('')}</div>` : ''}
     </div>
-    <div class="cx-help">Cách học: ${R ? `<b>📖 Ý chính & cấu trúc</b> của đề → <b>🃏 Học từ vựng</b> (Learn · Game · Practice · Review · Vocabulary Test, như level Pre) → ` : ''}<b>✍️ Đề luyện IVY</b> (bài ${R?'đọc':'nghe'} do IVY tự viết theo dạng câu hỏi Cambridge, giao diện như thi trên máy – <b>không phải nội dung đề gốc</b>, chỉ để luyện kỹ năng) → <b>🔗 Đề gốc</b> để ${R?'đọc':'nghe'} và làm bài Cambridge thật trên ielts-hub.com. Có thể tìm đề gốc trên <a href="${R?link.ypR:link.ypL}" target="_blank" rel="noopener">YouPass</a> (lọc Nguồn: C10–C20).</div>`;
+    <div class="cx-help">Cách học: ${R ? `<b>📖 Ý chính & cấu trúc</b> → <b>🃏 Học từ vựng</b> → ` : `<b>✏️ Từ vựng & Dictation</b> (nghe audio gốc, điền từ) → `}<b>🔁 Đề test lại IVY</b> (câu hỏi IVY trên ${R?'bài đọc':'bài nghe'} gốc). Muốn làm đề gốc như thi máy: <a href="${R?link.ypR:link.ypL}" target="_blank" rel="noopener">YouPass</a> (lọc Nguồn: C10–C20).</div>`;
     if(UI.view==='part'){
       const rows = (R ? CAM_R : CAM_L).slice().sort((a,b)=> a.o-b.o).filter(x=> lvOk(x.lv) && okK(key(x.c, x.t)));
       let st = '';
@@ -44999,15 +44999,16 @@ const CAM_DI2=(function(D,K){try{const b=atob(D);const u=new Uint8Array(b.length
 
     /* ② Nghe & điền: cả lời thoại của từng đoạn, đục 1–2 từ mỗi câu */
     const items = [];
-    const lineHtml = (txt)=> E(txt).replace(/\[([^\]]+)\]/g, (m, a)=>{ const i = items.length; items.push(a.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"')); const w = Math.max(4, Math.min(16, a.length+1)); return `<input class="dx-in2" data-i="${i}" style="width:${w}ch" autocomplete="off" spellcheck="false" aria-label="Ô ${i+1}"><span class="dx-ans" data-a="${i}"></span>`; });
+    let curSeg = 0; const segOf = [];
+    const lineHtml = (txt)=> E(txt).replace(/\[([^\]]+)\]/g, (m, a)=>{ const i = items.length; segOf.push(curSeg); items.push(a.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"')); const w = Math.max(4, Math.min(16, a.length+1)); return `<input class="dx-in2" data-i="${i}" style="width:${w}ch" autocomplete="off" spellcheck="false" aria-label="Ô ${i+1}"><span class="dx-ans" data-a="${i}"></span>`; });
     DD.innerHTML = `<div class="cx-aud">${D.aud ? `<audio id="dxAu" preload="auto" src="${D.aud}"></audio>
         <div class="dx-rate">Tốc độ: <button class="cx-b sm main" data-r="1">1×</button><button class="cx-b sm" data-r="0.85">0.85×</button><button class="cx-b sm" data-r="0.75">0.75×</button></div>`
         : `<a class="cx-b main" href="${link.lPart(c,t,p)}" target="_blank" rel="noopener">🎧 Mở file nghe gốc Part ${p}</a>`}
       <small>Nghe cả đoạn trước, vừa nghe vừa đọc theo lời thoại. Sau đó ${D.aud ? 'bấm ▶ cạnh từng câu để nghe lại câu đó và ' : ''}điền từ còn thiếu. Chỗ đánh vần thì viết liền các chữ cái (ví dụ GT8 2LC). Không cần viết hoa.</small></div>
-      ${D.segs.map((sg, si)=>`<div class="dx-seg"><h3>Đoạn ${si+1} <span>· ${E(sg.lab)}</span></h3>
+      ${D.segs.map((sg, si)=>`<div class="dx-seg" data-segbox="${si}">${(curSeg = si, '')}<h3>Đoạn ${si+1} <span>· ${E(sg.lab)}</span></h3>
         ${D.aud && sg.r ? `<div class="dx-pl"><button class="cx-b main" data-seg="${si}">▶ Nghe đoạn ${si+1}</button><button class="cx-b sm" data-back="1">⟲ 3 giây</button><span class="dx-tm" data-tm="${si}"></span></div>` : ''}
-        ${sg.lines.map((ln, li)=>`<div class="dx-line">${D.aud && sg.times && sg.times[li] ? `<button class="dx-lp" data-lt="${sg.times[li][0]},${sg.times[li][1]}" title="Nghe lại câu này">▶</button>` : '<span class="dx-lp0"></span>'}<div>${ln[0] ? `<b class="dx-sp">${E(ln[0])}</b> ` : ''}${lineHtml(ln[1])}</div></div>`).join('')}</div>`).join('')}
-      <div class="cx-next"><button class="cx-b main" id="dxSub">📤 Kiểm tra</button><button class="cx-b" id="dxRe">↻ Làm lại</button></div>`;
+        ${sg.lines.map((ln, li)=>`<div class="dx-line">${D.aud && sg.times && sg.times[li] ? `<button class="dx-lp" data-lt="${sg.times[li][0]},${sg.times[li][1]}" title="Nghe lại câu này">▶</button>` : '<span class="dx-lp0"></span>'}<div>${ln[0] ? `<b class="dx-sp">${E(ln[0])}</b> ` : ''}${lineHtml(ln[1])}</div></div>`).join('')}<div class="dx-segfoot"><button class="cx-b main" data-chk="${si}">📤 Kiểm tra đoạn ${si+1}</button><span class="dx-segres" data-res="${si}"></span></div></div>`).join('')}
+      <div class="cx-next"><button class="cx-b main" id="dxSub">📤 Kiểm tra cả Part</button><button class="cx-b" id="dxRe">↻ Làm lại</button></div>`;
     if(D.aud){
       au = DD.querySelector('#dxAu');
       const play = (a, z)=>{ const go = ()=>{ au.currentTime = Math.max(0, a); stopAt = z; au.playbackRate = rate; au.play().catch(()=>{}); }; if(au.readyState >= 1) go(); else au.addEventListener('loadedmetadata', go, {once:true}); };
@@ -45018,11 +45019,24 @@ const CAM_DI2=(function(D,K){try{const b=atob(D);const u=new Uint8Array(b.length
       DD.querySelectorAll('[data-r]').forEach(b=> b.onclick = ()=>{ rate = +b.dataset.r; au.playbackRate = rate; DD.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('main', x===b)); });
     }
     DD.querySelectorAll('.dx-in2').forEach(i=> i.oninput = ()=>{ i.style.width = Math.max(parseInt(i.style.width), i.value.length + 1) + 'ch'; });
-    DD.querySelector('#dxSub').onclick = ()=>{
-      if(dictDone) return; dictDone = true; let got = 0;
-      DD.querySelectorAll('.dx-in2').forEach(inp=>{ const a = items[+inp.dataset.i], ok = dsame(inp.value, a); got += ok; inp.disabled = true; inp.classList.add(ok ? 'good' : 'bad');
+    const segDone = new Set(), segScore = {};
+    const checkSeg = si=>{
+      if(segDone.has(si)) return; segDone.add(si); let got = 0, n = 0;
+      DD.querySelectorAll(`[data-segbox="${si}"] .dx-in2`).forEach(inp=>{ const a = items[+inp.dataset.i], ok = dsame(inp.value, a); got += ok; n++; inp.disabled = true; inp.classList.add(ok ? 'good' : 'bad');
         if(!ok) DD.querySelector(`[data-a="${inp.dataset.i}"]`).textContent = '→ ' + a; });
-      record(k, 'listening', 'd' + p, got, items.length);
+      segScore[si] = [got, n]; record(k, 'listening', 'd' + p + 's' + (si+1), got, n);
+      const btn = DD.querySelector(`[data-chk="${si}"]`); if(btn) btn.disabled = true;
+      DD.querySelector(`[data-res="${si}"]`).innerHTML = `<b>${got}/${n} ô đúng · ${Math.round(got/n*100)}%</b>`;
+      // điểm cả Part = số ô đúng / tổng số ô của cả Part (đoạn chưa làm tính 0)
+      const tot = items.length, sum = Object.values(segScore).reduce((x, y)=> x + y[0], 0);
+      record(k, 'listening', 'd' + p, sum, tot);
+      return [got, n];
+    };
+    DD.querySelectorAll('[data-chk]').forEach(b=> b.onclick = ()=> checkSeg(+b.dataset.chk));
+    DD.querySelector('#dxSub').onclick = ()=>{
+      if(dictDone) return; dictDone = true;
+      D.segs.forEach((_, si)=> checkSeg(si));
+      const got = Object.values(segScore).reduce((x, y)=> x + y[0], 0);
       const top = document.createElement('div'); top.className = 'cx-res';
       top.innerHTML = `<div class="cx-big">${got}/${items.length} ô đúng · ${Math.round(got/items.length*100)}%</div><div class="cx-small">Ô sai có đáp án màu xanh bên cạnh. Em nghe lại đúng câu đó vài lần cho quen.</div>`;
       DD.prepend(top); body.scrollTop = 0;
@@ -45112,7 +45126,7 @@ const CAM_DI2=(function(D,K){try{const b=atob(D);const u=new Uint8Array(b.length
   .cx-done{font-size:12px;font-weight:700;background:#e9f2ff;color:#1d4ed8;border-radius:999px;padding:2px 8px;margin-left:6px}
   .cx-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .kw-row{padding:6px 0;border-bottom:1px dashed #eee}.kw-w{font-size:17px}.kw-ipa{color:#777;font-size:13px}.kw-ctx{font-style:italic;color:#555;font-size:13.5px;margin-left:44px}.kw-hint{color:#666;font-size:13px}.cx-b.sm{padding:3px 8px;font-size:12.5px}.dx-hn{font-family:monospace;color:#8a5a00;letter-spacing:1px}.dx-bankbox[hidden]{display:none}.dx-bankbox{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;padding:8px;background:#fff8e6;border-radius:10px}.dx-chip{background:#fff;border:1.5px solid #e0b450;border-radius:999px;padding:3px 10px;cursor:pointer;font-size:14px}.dx-chip.used{opacity:.4}.dx-seg h3 .cx-b{margin-left:8px;vertical-align:middle}
-  .mg-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mg-prog{flex:1;min-width:140px;height:10px;border-radius:99px;background:#e8e6ef;overflow:hidden}.mg-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5b301,#22a06b);transition:width .3s} .mg-info{font-size:14px;color:#5b5b6b}.mg-fire{color:#d9480f;font-weight:700} .mg-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 14px;min-height:120px} .mg-col{display:grid;gap:8px;align-content:start} .mg-t{font:inherit;text-align:left;border:2px solid #dcd9e6;background:#fff;border-radius:14px;padding:10px 12px;min-height:48px;cursor:pointer;transition:transform .12s,background .15s,border-color .15s,opacity .3s;color:#1d1b2e} .mg-l{font-weight:700}.mg-t:hover{border-color:#b9b4cf}.mg-t.sel{border-color:#f5b301;background:#fff7dc;transform:scale(1.02)} .mg-t.ok{border-color:#22a06b;background:#e7f7ef;color:#11643f;opacity:.55;cursor:default} .mg-t.bad{border-color:#d64545;background:#fdeaea;animation:mgshake .35s}.mg-t.nudge{animation:mgshake .3s} @keyframes mgshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}} .mg-end{grid-column:1/-1;text-align:center;padding:18px;background:#f7f5ff;border-radius:14px;font-size:16px}.mg-big{font-size:44px} @media(max-width:600px){.mg-board{grid-template-columns:minmax(0,1fr)}} @media (prefers-reduced-motion:reduce){.mg-t{transition:none!important;animation:none!important}} .dx-line{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;padding:7px 0;border-bottom:1px dashed #eee;line-height:2.1;font-size:16px}.dx-lp{width:30px;height:30px;border-radius:50%;border:1.5px solid #ddd;background:#fff;cursor:pointer;font-size:12px;margin-top:4px}.dx-sp{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#6b6b80} .dx-in2{border:1.5px solid #bbb;border-radius:8px;padding:2px 6px;font:inherit;font-size:15.5px;margin:0 3px}.dx-in2.good{border-color:#1a8a4a;background:#eefaf2}.dx-in2.bad{border-color:#c0392b;background:#fdf0ee}.dx-ans{color:#0f7a5a;font-weight:700;font-size:14px} .dx-pl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}.dx-rate{display:flex;gap:6px;align-items:center;margin-bottom:6px} 
+  .mg-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mg-prog{flex:1;min-width:140px;height:10px;border-radius:99px;background:#e8e6ef;overflow:hidden}.mg-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5b301,#22a06b);transition:width .3s} .mg-info{font-size:14px;color:#5b5b6b}.mg-fire{color:#d9480f;font-weight:700} .mg-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 14px;min-height:120px} .mg-col{display:grid;gap:8px;align-content:start} .mg-t{font:inherit;text-align:left;border:2px solid #dcd9e6;background:#fff;border-radius:14px;padding:10px 12px;min-height:48px;cursor:pointer;transition:transform .12s,background .15s,border-color .15s,opacity .3s;color:#1d1b2e} .mg-l{font-weight:700}.mg-t:hover{border-color:#b9b4cf}.mg-t.sel{border-color:#f5b301;background:#fff7dc;transform:scale(1.02)} .mg-t.ok{border-color:#22a06b;background:#e7f7ef;color:#11643f;opacity:.55;cursor:default} .mg-t.bad{border-color:#d64545;background:#fdeaea;animation:mgshake .35s}.mg-t.nudge{animation:mgshake .3s} @keyframes mgshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}} .mg-end{grid-column:1/-1;text-align:center;padding:18px;background:#f7f5ff;border-radius:14px;font-size:16px}.mg-big{font-size:44px} @media(max-width:600px){.mg-board{grid-template-columns:minmax(0,1fr)}} @media (prefers-reduced-motion:reduce){.mg-t{transition:none!important;animation:none!important}} .dx-line{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;padding:7px 0;border-bottom:1px dashed #eee;line-height:2.1;font-size:16px}.dx-lp{width:30px;height:30px;border-radius:50%;border:1.5px solid #ddd;background:#fff;cursor:pointer;font-size:12px;margin-top:4px}.dx-sp{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#6b6b80} .dx-in2{border:1.5px solid #bbb;border-radius:8px;padding:2px 6px;font:inherit;font-size:15.5px;margin:0 3px}.dx-in2.good{border-color:#1a8a4a;background:#eefaf2}.dx-in2.bad{border-color:#c0392b;background:#fdf0ee}.dx-ans{color:#0f7a5a;font-weight:700;font-size:14px} .dx-segfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.dx-segres{color:#0f7a5a} .dx-pl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}.dx-rate{display:flex;gap:6px;align-items:center;margin-bottom:6px} 
   .dx-tabs{display:flex;gap:8px;margin-bottom:10px}.dx-seg{background:#fff;border:1px solid #eee;border-radius:12px;padding:10px 14px;margin:10px 0}.dx-seg h3{margin:2px 0 8px;font-size:16px}.dx-seg h3 span{font-weight:500;color:#777;font-size:14px}.dx-row{margin:7px 0;line-height:1.9;font-size:15.5px}.dx-cue{font-style:italic;color:#444}.dx-in{border:1.5px solid #bbb;border-radius:8px;padding:4px 8px;font-size:15.5px;width:130px;font-family:inherit}.dx-in.w{width:260px;max-width:70vw}.dx-in.good{border-color:#1a8a4a;background:#eefaf2}.dx-in.bad{border-color:#c0392b;background:#fdf0ee}.dx-ok .ok{color:#1a8a4a}.dx-ok .no{color:#c0392b}.dx-ok .ans{color:#0f7a5a;font-weight:700}
   .cx-b{border:1.5px solid #ddd;background:#fff;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:13.5px;color:#222;text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-family:inherit}
   .cx-b.main{background:#BB0000;border-color:#BB0000;color:#fff}.cx-b.ghost{background:#fafafa}.cx-b:disabled{opacity:.5;cursor:default}
@@ -45886,7 +45900,7 @@ function asgStale(a, d){ return !!(a && a.due) && Date.now() > asgDueAt(a) + (d=
       ai: 'Luyện nói 1–1 với trợ lý AI: chọn câu hỏi Part 1, 2, 3 theo chủ đề, ghi âm câu trả lời, máy chép lại lời em, chấm 4 tiêu chí, sửa lỗi, gợi ý từ nâng cấp và cho nghe câu trả lời mẫu.',
       p1l: 'Luyện nghe IELTS Listening Part 1 từ các đề Cambridge: mỗi bài gồm Từ mới · Nghe từng đoạn · Số và đánh vần · Đề mới · Đề luyện thi · Shadowing. Bấm vào bài để làm.',
       part1: 'Từ vựng Part 1 theo chủ đề, lấy từ các đề Cambridge IELTS 8–16: Learn, Game, Practice, Review cho từng chủ đề. Bài luyện nghe Part 1 nằm ở mục 🎧 Luyện nghe Part 1 (Cam).',
-      cam: navSel.skill==='listening' ? 'Các đề Listening Cambridge IELTS 10–19, xếp theo lộ trình phù hợp lớp Pre. Mỗi đề có ý chính & cấu trúc, học từ vựng (Learn · Game · Practice · Review · Test), đề IVY luyện cùng chủ đề và link đề gốc.' : 'Các bài đọc Cambridge IELTS 10–19, xếp theo độ khó và theo unit trong sách. Mỗi đề có ý chính & cấu trúc, học từ vựng (Learn · Game · Practice · Review · Test), đề IVY 40 câu luyện cùng chủ đề và link đề gốc.'
+      cam: navSel.skill==='listening' ? 'Các đề Listening Cambridge IELTS 10–16, xếp theo lộ trình phù hợp lớp Pre. Mỗi part có từ vựng, dictation nghe audio gốc theo từng đoạn và đề test lại IVY trên bài nghe gốc.' : 'Các bài đọc Cambridge IELTS 10–16, xếp theo độ khó và theo unit trong sách. Mỗi đề có ý chính & cấu trúc, học từ vựng và đề test lại IVY trên bài đọc gốc.'
     })[sec] || '';
   };
 
@@ -49427,7 +49441,7 @@ window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
     if(it.startsWith('ai:')){ const t = (typeof TOPICS!=='undefined' ? TOPICS : []).find(x=>x.id===it.slice(3)); return '🤖 Luyện nói AI: ' + (t ? t.name : it.slice(3)); }
     if(it==='spx') return '🎤 Thi Speaking';
     if(it.startsWith('p1:')){ const x = (typeof P1_LESSONS!=='undefined' ? P1_LESSONS : []).find(y=>y.id===it.slice(3)); return '🎧 Nghe Part 1: ' + (x ? x.title : it.slice(3)); }
-    if(it.startsWith('cam:')){ const [k, sk, p] = it.slice(4).split('|'); if(/^[de]\d$/.test(p)) return `✏️ Cam ${k} Listening Part ${p[1]} – Dictation${p[0]==='e'?' (mức 2 cũ)':''}`; if(/^k\d$/.test(p)) return `🧩 Cam ${k} Listening Part ${p[1]} – Từ vựng (ghép cặp)`; const o = /^o/.test(p), q = p.replace(/^o/,''); return `${o?'🔁':'📘'} Cam ${k} ${sk==='r'?'Reading P':'Listening Part '}${q}${o?' – test lại':''}`; }
+    if(it.startsWith('cam:')){ const [k, sk, p] = it.slice(4).split('|'); if(/^[de]\d$/.test(p)) return `✏️ Cam ${k} Listening Part ${p[1]} – Dictation${p[0]==='e'?' (mức 2 cũ)':''}`; if(/^k\d$/.test(p)) return `🧩 Cam ${k} Listening Part ${p[1]} – Từ vựng (ghép cặp)`; if(/^d\ds\d$/.test(p)) return `✏️ Cam ${k} Listening Part ${p[1]} – Dictation đoạn ${p[3]}`; const o = /^o/.test(p), q = p.replace(/^o/,''); return `${o?'🔁':'📘'} Cam ${k} ${sk==='r'?'Reading P':'Listening Part '}${q}${o?' – test lại':''}`; }
     return _n(it);
   };
   const _d = assignmentDetail;
