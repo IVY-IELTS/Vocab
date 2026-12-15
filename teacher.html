@@ -3726,7 +3726,7 @@ const ASG_SK = [
   {g:'C', label:'📘 Đề Cam (IVY)', grp:null},
   {g:'I', label:'🎓 IELTS chủ đề', grp:'IELTS · Chủ đề'}
 ];
-const asgGlobal = it=> /^(wt1:|wt2:|wt2f:|ai:|cam:|p1:|spx$)/.test(it);
+const asgGlobal = it=> /^(wt1:|wt2:|wt2f:|pw:|ai:|cam:|p1:|spx$)/.test(it);
 /* trò chơi mới thêm trên trang học (Thử thách 60 giây, Gật hay Lắc, Nghiêng đầu) */
 (function(){ const G = ASGCAT.games = ASGCAT.games || []; [{id:'blitz',title:'Thử thách 60 giây',icon:'⚡'},{id:'nod',title:'Gật hay Lắc?',icon:'🙆'},{id:'tilt',title:'Nghiêng đầu chọn',icon:'↔️'}].forEach(g=>{ if(!G.some(x=>x.id===g.id)) G.push(g); }); })();
 (function(){
@@ -3734,6 +3734,7 @@ const asgGlobal = it=> /^(wt1:|wt2:|wt2f:|ai:|cam:|p1:|spx$)/.test(it);
   asgItemName = function(it){
     if(it.startsWith('wt1:')){ const q = (typeof WT1_BANK!=='undefined' ? WT1_BANK : []).find(x=>x.id===it.slice(4)); return '✍️ Đề Task 1: ' + (q ? q.name : it.slice(4)); }
     if(it.startsWith('wt2f:')){ const q = (typeof WT2F_BANK!=='undefined' ? WT2F_BANK : []).find(x=>x.id===it.slice(5)); return '🏁 Task 2 cuối khóa: ' + (q ? q.name : it.slice(5)); }
+    if(it.startsWith('pw:')){ const q = (typeof PW_BANK!=='undefined' ? PW_BANK : []).find(x=>x.id===it.slice(3)); return '✏️ Pre-Writing: ' + (q ? `Unit ${q.unit} Task ${q.task} · ${q.title}` : it.slice(3)); }
     if(it.startsWith('wt2:')){ const q = (typeof WT2_BANK!=='undefined' ? WT2_BANK : []).find(x=>x.id===it.slice(4)); return '📝 Đề Task 2: ' + (q ? q.name : it.slice(4)); }
     if(it.startsWith('ai:')){ const c = CATALOG.find(x=>x.id===it.slice(3)); return '🤖 Luyện nói AI: ' + (c ? c.label.replace(/^.*· */,'') : it.slice(3)); }
     if(it==='spx') return '🎤 Thi Speaking (Part 1·2·3)';
@@ -3751,6 +3752,7 @@ const asgGlobal = it=> /^(wt1:|wt2:|wt2f:|ai:|cam:|p1:|spx$)/.test(it);
       if(it.startsWith('wt1:')){ const r = (S.wt1||{})[it.slice(4)]; v = r ? 100 : 0; }
       else if(it.startsWith('wt2f:')){ const r = (S.wt2f||{})[it.slice(5)]; v = r ? 100 : 0; }
       else if(it.startsWith('wt2:')){ const r = (S.wt2||{})[it.slice(4)]; v = r ? 100 : 0; }
+      else if(it.startsWith('pw:')){ const r = (S.pw||{})[it.slice(3)]; v = r && r.best ? Math.round(r.best.sc/r.best.max*100) : 0; }
       else if(it.startsWith('ai:')){ const a = S.aisp||{}, u = it.slice(3); v = (a.ut||{})[u] ? Math.round(((a.u||{})[u]||0) / a.ut[u] * 100) : 0; }
       else if(it==='spx') v = (S.spx||[]).some(x=> !made || x.at >= made) ? 100 : 0;
       else if(it.startsWith('cam:')){ const o = (S.cam||{})[it.slice(4)]; v = o && o.b ? 100 : 0; }
@@ -3784,6 +3786,7 @@ function renderAssign(){
     skBody = `<div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn small" id="aAllU">Chọn cả ${U.length} unit</button><button class="btn small ghost" id="aNoU">Bỏ chọn</button></div>
       <div class="asg-units">${U.map(u=>`<label class="${A.ids.has(u.id)?'on':''}"><input type="checkbox" class="aUnit" value="${esc(u.id)}" ${A.ids.has(u.id)?'checked':''}> ${esc(u.label.replace(/^Pre-IELTS [^·]+· /,'').replace(/^Listening Part 1 · /,'').replace(/^IELTS Reading · /,''))}</label>`).join('')}</div>`;
     if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">✍️ Luyện đề Writing Task 1 <span class="muted" style="font-weight:400;font-size:13px">– em nộp bài là tính hoàn thành</span></h4><div class="chips">${(typeof WT1_BANK!=='undefined'?WT1_BANK:[]).map(q=>gk('wt1:'+q.id, `${q.group} · ${esc(q.name)}`)).join('')}</div>`;
+    if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">✏️ Pre-Writing</h4><div class="chips">${(typeof PW_BANK!=='undefined'?PW_BANK:[]).map(q=>gk('pw:'+q.id, esc(`Unit ${q.unit} Task ${q.task} · ${q.title}`))).join('')}</div>`;
     if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">🏁 Đề Writing Task 2 cuối khóa</h4><div class="chips">${(typeof WT2F_BANK!=='undefined'?WT2F_BANK:[]).map(q=>gk('wt2f:'+q.id, esc(q.name))).join('')}</div>`;
     if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">📝 Luyện đề Writing Task 2</h4>${[...new Set((typeof WT2_BANK!=='undefined'?WT2_BANK:[]).map(q=>q.topic))].map(tp=>`<details><summary><b>${esc((WT2_BANK.find(q=>q.topic===tp)||{}).topicVi)}</b> <span class="muted">(${WT2_BANK.filter(q=>q.topic===tp).length} đề)</span></summary><div class="chips">${WT2_BANK.filter(q=>q.topic===tp).map(q=>gk('wt2:'+q.id, `${esc(q.type.split(' (')[0])} · ${esc(q.name)}`)).join('')}</div></details>`).join('')}`;
     if(A.g==='S') skBody += `<h4 style="margin:12px 0 4px">🤖 Luyện nói AI (theo topic – % = số câu đã trả lời trong unit)</h4><div class="chips">${unitsOf('S').map(u=>gk('ai:'+u.id, esc((u.label||u.id).replace(/^.*· */,'')))).join('')}</div>`;
