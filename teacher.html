@@ -3877,7 +3877,7 @@ function renderAssign(){
       ${[...A.glob].filter(x=>x.startsWith('cam:')).length ? `<p style="margin:8px 0 0;font-size:13px">Đã chọn: ${[...A.glob].filter(x=>x.startsWith('cam:')).map(x=>esc(asgItemName(x).replace('📘 ',''))).join(' · ')}</p>` : ''}`;
   } else {
     const U = unitsOf(A.g);
-    skBody = `<div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn small" id="aAllU">Chọn cả ${U.length} unit</button><button class="btn small ghost" id="aNoU">Bỏ chọn</button></div>
+    skBody = `<h4 style="margin:4px 0">📚 Từ vựng theo unit <span class="muted" style="font-weight:400;font-size:13px">– Learn, Game, Practice, Review, Test (tích unit rồi chọn phần ở bước ②)${A.g==='W' ? '. Giao <b>Pre/Post-Writing</b> hay đề viết thì <b>không cần</b> tích unit ở đây, tích ở bên dưới.' : ''}</span></h4><div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn small" id="aAllU">Chọn cả ${U.length} unit</button><button class="btn small ghost" id="aNoU">Bỏ chọn</button></div>
       <div class="asg-units">${U.map(u=>`<label class="${A.ids.has(u.id)?'on':''}"><input type="checkbox" class="aUnit" value="${esc(u.id)}" ${A.ids.has(u.id)?'checked':''}> ${esc(u.label.replace(/^Pre-IELTS [^·]+· /,'').replace(/^Listening Part 1 · /,'').replace(/^IELTS Reading · /,''))}</label>`).join('')}</div>`;
     if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">✍️ Luyện đề Writing Task 1 <span class="muted" style="font-weight:400;font-size:13px">– em nộp bài là tính hoàn thành</span></h4><div class="chips">${(typeof WT1_BANK!=='undefined'?WT1_BANK:[]).map(q=>gk('wt1:'+q.id, `${q.group} · ${esc(q.name)}`)).join('')}</div>`;
     if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">✏️ Pre-Writing</h4><div class="chips">${(typeof PW_BANK!=='undefined'?PW_BANK:[]).map(q=>gk('pw:'+q.id, esc(`Unit ${q.unit} Task ${q.task} · ${q.title}`))).join('')}</div>`;
@@ -3930,7 +3930,7 @@ function renderAssign(){
       <label class="f"><span>📝 Lời dặn dò học sinh <span class="muted" style="font-weight:400">(học sinh thấy ngay khi mở trang học, xuống dòng thoải mái)</span></span>
         <textarea id="aNote" rows="4" maxlength="1500" style="width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;resize:vertical" placeholder="VD:&#10;- Làm hết Game và Vocabulary Test trước thứ 6.&#10;- Bài Writing nhớ viết đủ 150 từ, kiểm tra lỗi chính tả trước khi nộp.&#10;- Em nào chưa hiểu nhắn cô nhé!">${esc(A.note||'')}</textarea></label>
       <div class="chips" style="display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 6px">${['Làm đủ các phần, đạt từ 80% trở lên.','Nộp đúng hạn nhé!','Em nào chưa hiểu nhắn cô nhé!','Làm cẩn thận, không làm vội.'].map(t=>`<button type="button" class="btn small ghost" data-nq="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>
-      <div class="asg-sum"><b>Bài sẽ giao:</b> ${sel.length?`${sel.length} unit · ${[...A.items].filter(i=>!i.startsWith('act:')||acts.has(i.slice(4))).length} phần`:'chưa chọn unit'}${A.glob.size?` · ${A.glob.size} bài khác (${[...A.glob].map(x=>esc(asgItemName(x))).join(', ')})`:''}<br><b>Giao cho:</b> <span id="aToS">${A.priv ? esc(ppl.filter(p=>A.to.has(p.uid)).map(p=>p.name).join(', ')) || 'chưa chọn em nào' : 'cả lớp'}</span></div>
+      <div class="asg-sum"><b>Bài sẽ giao:</b> ${(()=>{ const n = [...A.items].filter(i=>!i.startsWith('act:')||acts.has(i.slice(4))).length; return !sel.length ? (A.glob.size ? '' : 'chưa chọn bài nào') : n ? `từ vựng ${sel.length} unit · ${n} phần${A.glob.size?' · ':''}` : A.glob.size ? `<span class="muted">(unit từ vựng đã tích nhưng chưa chọn phần nào nên sẽ không giao)</span> ` : `${sel.length} unit từ vựng, chưa chọn phần cần làm`; })()}${A.glob.size?`${A.glob.size} bài (${[...A.glob].map(x=>esc(asgItemName(x))).join(', ')})`:''}<br><b>Giao cho:</b> <span id="aToS">${A.priv ? esc(ppl.filter(p=>A.to.has(p.uid)).map(p=>p.name).join(', ')) || 'chưa chọn em nào' : 'cả lớp'}</span></div>
       <div class="err" id="aErr"></div>
       <button class="btn primary" id="aAdd">${A.editId ? '💾 Lưu thay đổi' : A.sched ? '⏰ Hẹn giao bài' : '📌 Giao bài'}</button>
     </div>
@@ -3963,10 +3963,11 @@ function renderAssign(){
   if($('aNoU')) $('aNoU').onclick = ()=>{ keepForm(); unitsOf(A.g).forEach(u=>A.ids.delete(u.id)); renderAssign(); };
   $('aAdd').onclick = async ()=>{
     keepForm();
-    const ids = [...A.ids], items = [...A.items].filter(i=> !i.startsWith('act:') || acts.has(i.slice(4))).filter(i=> i!=='test' || has(/^PRE-[LRSW]\d/)).filter(i=> !['pre','post'].includes(i) || has(/^PRE-[RL]\d/)).concat([...A.glob]);
+    const ids0 = [...A.ids], items = [...A.items].filter(i=> !i.startsWith('act:') || acts.has(i.slice(4))).filter(i=> i!=='test' || has(/^PRE-[LRSW]\d/)).filter(i=> !['pre','post'].includes(i) || has(/^PRE-[RL]\d/)).concat([...A.glob]);
+    const noPart = !items.some(i=>!asgGlobal(i)), ids = noPart && A.glob.size ? [] : ids0;
     const items2 = ids.length ? items : [...A.glob];
     if(!ids.length && !A.glob.size) return $('aErr').textContent = 'Cô chọn ít nhất 1 unit hoặc 1 bài (đề Writing, thi Speaking, đề Cam).';
-    if(ids.length && !items.some(i=>!asgGlobal(i))) return $('aErr').textContent = 'Cô chọn ít nhất 1 phần cần làm cho các unit đã chọn.';
+    if(ids.length && !items.some(i=>!asgGlobal(i))) return $('aErr').textContent = `Cô đã tích unit từ vựng (${ids.map(topicName).join(', ')}) nhưng chưa chọn phần cần làm ở bước ② (Learn, Game, Practice…). Nếu không giao từ vựng, cô bấm “Bỏ chọn” ở đầu danh sách unit.`;
     const to = A.priv ? [...A.to] : [];
     if(A.priv && !to.length) return $('aErr').textContent = 'Cô tích chọn ít nhất 1 học sinh, hoặc chọn “Cả lớp”.';
     const due = A.due||tdy, dueTime = A.dueTime||'23:59', openAt = A.sched ? (A.openAt||tdy) : '', openTime = A.sched ? (A.openTime||'07:00') : '';
