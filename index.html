@@ -2247,7 +2247,7 @@ function topicName(id){
 function topicLongName(id){
   const t = topicById(id);
   if(!t) return id || '';
-  if(t.skill==='part1') return `Listening Part 1 · ${t.name}`;
+  if(t.skill==='part1') return `Từ vựng Part 1 · ${t.name}`;   /* không để trùng tên với bài luyện nghe Part 1 */
   return t.level==='pre'
     ? `Pre-IELTS ${t.skill==='listening'?'Listening':t.skill==='speaking'?'Speaking':t.skill==='writing'?'Writing Task 1':'Reading'} · Unit ${t.unit} ${t.name}`
     : `IELTS Reading · ${t.name}`;
@@ -48140,6 +48140,7 @@ function chartHtml(p){
   return `<div class="wc-box" style="margin-top:10px">${body}${c.approx?'<p class="wc-note">Biểu đồ vẽ lại từ đề; một số số liệu đọc gần đúng từ hình gốc.</p>':''}</div>`;
 }
 const TYC = {Line:'#257de0', Bar:'#f47230', Pie:'#00a383', Table:'#a87900'};
+window.wt1Open = function(id){ const el = document.getElementById('topicGrid'); if(!el || !P(id) || W.exam) return; W.view = id; W.tab = st()[id] ? 'result' : 'write'; W.mode = null; W.filter = 'all'; wt1RenderInto(el); try{ el.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} };
 window.wt1RenderInto = function(el){
   css(); if(!el.classList.contains('wt-root')){ el.innerHTML = '<div class="wt-root"></div>'; el = el.firstChild; } W.host = el;
   if(W.view) return drawView();
@@ -48497,6 +48498,7 @@ function css2(){
   .wt2-sec{margin:14px 0 6px;font-size:16px;color:#22304A}.wt2-q{font-size:13px;color:#4b5563;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}`;
   document.head.appendChild(s);
 }
+window.wt2Open = function(id){ const el = document.getElementById('topicGrid'); if(!el || !P(id) || W.exam) return; W.view = id; W.tab = st()[id] ? 'result' : 'write'; W.mode = null; W.filter = 'all'; wt2RenderInto(el); try{ el.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} };
 window.wt2RenderInto = function(el){
   css2(); if(!el.classList.contains('wt-root')){ el.innerHTML = '<div class="wt-root"></div>'; el = el.firstChild; } W.host = el;
   if(W.view) return drawView();
@@ -48825,6 +48827,7 @@ function css2(){
   .wt2-sec{margin:14px 0 6px;font-size:16px;color:#22304A}.wt2-q{font-size:13px;color:#4b5563;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}`;
   document.head.appendChild(s);
 }
+window.wt2fOpen = function(id){ const el = document.getElementById('topicGrid'); if(!el || !P(id) || W.exam) return; W.view = id; W.tab = st()[id] ? 'result' : 'write'; W.mode = null; W.filter = 'all'; wt2fRenderInto(el); try{ el.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} };
 window.wt2fRenderInto = function(el){
   css2(); if(!el.classList.contains('wt-root')){ el.innerHTML = '<div class="wt-root"></div>'; el = el.firstChild; } W.host = el;
   if(W.view) return drawView();
@@ -49793,12 +49796,14 @@ if(typeof progressSummary==='function'){
     return s; };
 }
 try{ if(typeof navSel!=='undefined' && navSel.skill==='speaking' && navSel.sec===CFG.sec){ if(typeof renderLevelNav==='function') renderLevelNav(); if(typeof renderTopicGrid==='function') renderTopicGrid(); } }catch(e){}
-return {render: renderInto, grade, bank};
+/* mở câu đầu tiên em chưa luyện trong unit cô giao */
+const openUnit = u=>{ const B = bank(), L = [1,2,3].flatMap(p=> (B[p]||[]).filter(x=>x.u===u)); if(!L.length) return; const S = st(), f = L.find(x=>!S[x.id]) || L[0]; A.part = f.part; open(f.id, L.map(x=>x.id)); };
+return {render: renderInto, grade, bank, openUnit};
 };
 
 /* Khởi tạo 2 mục luyện nói: 🤖 Luyện nói với AI (12 unit Pre) và 🔮 Luyện nói theo Forecast */
 const AISP = makeSpeak({key:'aisp', sec:'ai', title:'🤖 Luyện nói với AI'});
-window.aispRenderInto = AISP.render; window.aispGrade = AISP.grade; window.aispBank = AISP.bank;
+window.aispOpenUnit = AISP.openUnit; window.aispRenderInto = AISP.render; window.aispGrade = AISP.grade; window.aispBank = AISP.bank;
 const AIFC = makeSpeak({key:'aifc', sec:'fc', title:'🔮 Luyện nói theo Forecast',
   desc:'Bộ dự đoán đề IELTS Speaking tháng 9–12/2026 (Part 1, Part 2 và Part 3). Mỗi câu có <b>gợi ý ý tưởng</b>, <b>từ vựng</b> và <b>câu trả lời mẫu band 7+</b> dễ hiểu.',
   bank: ()=> (typeof FC_BANK!=='undefined' ? FC_BANK : {1:[],2:[],3:[]}),
@@ -50014,19 +50019,22 @@ window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
   window.asgUnits = function(a){
     const U = [];
     const unitIts = asgItems(a).filter(x=> !GLOB.test(x));
-    (a.topicIds||[]).forEach(id=>{ let n = id; try{ n = topicLongName(id); }catch(e){} U.push({name:'📚 ' + n, topic:true, its: unitIts, run:(goto)=>{ window.ASG_FOCUS_NEXT = {tid:id, items:unitIts, title: a.title || n, goto: goto || null}; try{ openTopic(id); }catch(e){} }}); });
+    (a.topicIds||[]).forEach(id=>{ let n = id; try{ n = topicLongName(id); }catch(e){}
+      const val = {}; unitIts.forEach(x=>{ try{ val[x] = asgItemVal(x, id); }catch(e){ val[x] = 0; } });
+      const mine = unitIts.filter(x=> val[x]!=null); if(!mine.length) return;
+      U.push({name:'📚 ' + n, topic:true, its: mine, val, done: mine.every(x=> val[x] >= 80), run:(goto)=>{ window.ASG_FOCUS_NEXT = {tid:id, items:mine, title: a.title || n, goto: goto || null}; try{ openTopic(id); }catch(e){} }}); });
     const its = asgItems(a).filter(x=> GLOB.test(x));
     const cam = {}, camOrder = [], later = [];
     its.forEach(it=>{
       if(!it.startsWith('cam:')){
         let run;
         if(it.startsWith('p1:')) run = ()=>{ location.href = 'listening-part1/#' + it.slice(3); };
-        else if(it.startsWith('ai:')) run = ()=> goSec('speaking','ai');
-        else if(it.startsWith('wt2f:')) run = ()=> goSec('writing','wt2f');
-        else if(it.startsWith('wt2:')) run = ()=> goSec('writing','wt2');
+        else if(it.startsWith('ai:')) run = ()=>{ goSec('speaking','ai'); setTimeout(()=>{ try{ aispOpenUnit(it.slice(3)); }catch(e){} }, 80); };
+        else if(it.startsWith('wt2f:')) run = ()=>{ goSec('writing','wt2f'); setTimeout(()=>{ try{ wt2fOpen(it.slice(5)); }catch(e){} }, 80); };
+        else if(it.startsWith('wt2:')) run = ()=>{ goSec('writing','wt2'); setTimeout(()=>{ try{ wt2Open(it.slice(4)); }catch(e){} }, 80); };
         else if(it.startsWith('pow:')) run = ()=>{ goSec('writing','postwrite'); setTimeout(()=>{ try{ powOpen(it.slice(4), document.getElementById('topicGrid')); }catch(e){} }, 80); };
         else if(it.startsWith('pw:')) run = ()=>{ goSec('writing','prewrite'); setTimeout(()=>{ try{ pwOpen(it.slice(3), document.getElementById('topicGrid')); }catch(e){} }, 80); };
-        else if(it.startsWith('wt1:')) run = ()=> goSec('writing','wt1');
+        else if(it.startsWith('wt1:')) run = ()=>{ goSec('writing','wt1'); setTimeout(()=>{ try{ wt1Open(it.slice(4)); }catch(e){} }, 80); };
         else run = ()=> goSec('speaking','final');
         U.push({name: asgItemName(it), its:[it], run}); return;
       }
@@ -50047,7 +50055,10 @@ window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
       if(g.d) U.push({name:`✏️ ${nm} – Dictation cả Part`, its:[g.d].concat(g.sits||[]), done: camDone(`${g.k}|l|d${g.p}`), run:()=> camOpen.dict(g.k, g.p, 'd', {only:'d'})});
       else if(g.secs.length){ const S = g.secs.sort((x,y)=>x-y); U.push({name:`✏️ ${nm} – Dictation đoạn ${S.join(', ')}`, its:g.sits, done: S.every(n=> camDone(`${g.k}|l|d${g.p}s${n}`)), run:()=> camOpen.dict(g.k, g.p, 'd', {only:'d', secs: S.map(n=>n-1)})}); }
     });
-    return U.concat(later);
+    const all = U.concat(later);
+    /* bài viết, nói, nghe Part 1… đã làm thì coi là xong để nút "Làm bài" chuyển sang phần còn lại */
+    if(all.some(u=> u.done===undefined)){ const D = {}; try{ assignmentDetail(a).forEach(x=> D[x.it] = x.v); }catch(e){} all.forEach(u=>{ if(u.done===undefined) u.done = u.its.every(x=> (D[x]||0) >= 80); }); }
+    return all;
   };
   window.asgGo = function(a){
     try{ closeAsgPop(); }catch(e){}
@@ -50059,7 +50070,7 @@ window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
   /* bấm vào từng mục của bài giao: mở thẳng mục đó */
   window.asgOpenItem = function(a, it){
     try{ closeAsgPop(); }catch(e){}
-    const U = asgUnits(a), u = U.find(x=> (x.its||[]).includes(it)) || U.find(x=> x.topic) || U[0]; if(!u) return;
+    const U = asgUnits(a), C = U.filter(x=> (x.its||[]).includes(it)), u = C.find(x=> x.val ? (x.val[it]||0) < 80 : !x.done) || C[0] || U.find(x=> x.topic) || U[0]; if(!u) return;   /* nhiều unit cùng có phần này → mở unit em chưa xong */
     if(/^cam:/.test(it) && typeof requireLogin==='function') requireLogin(()=> u.run(), 'Đăng nhập để làm bài'); else u.run(u.topic ? it : undefined);
   };
   function pickUnit(a, U){

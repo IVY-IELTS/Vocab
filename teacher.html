@@ -207,7 +207,7 @@ function asgDetail(s, a){
 const T = {db:null, auth:null, classes:[], cls:null, students:[], assignments:[], tab:'grades', gr:{mode:'overview', skill:'all', unit:'all', sort:'name', lskill:'L', metric:'done'}, sort:{k:'name', d:1}};
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const topicName = id => { const t = CATALOG.find(x=>x.id===id); return t ? t.label : id; };
+const topicName = id => { const t = CATALOG.find(x=>x.id===id); return t ? t.label.replace(/^Listening Part 1 · /,'Từ vựng Part 1 · ') : id; };
 const fmtDate = ms => { if(!ms) return '—'; const d = new Date(ms); return d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}); };
 const daysAgo = ms => ms ? Math.floor((Date.now()-ms)/86400000) : null;
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
@@ -3813,7 +3813,7 @@ const ASG_SK = [
   {g:'R', label:'📖 Reading', grp:'Pre-IELTS · Reading'},
   {g:'S', label:'🗣️ Speaking', grp:'Pre-IELTS · Speaking'},
   {g:'W', label:'✍️ Writing', grp:'Pre-IELTS · Writing Task 1'},
-  {g:'P', label:'🎯 Listening Part 1', grp:'Pre-IELTS · Listening Part 1'},
+  {g:'P', label:'🎯 Nghe Cam Part 1', grp:'Pre-IELTS · Listening Part 1'},
   {g:'C', label:'📘 Đề Cam (IVY)', grp:null},
   {g:'I', label:'🎓 IELTS chủ đề', grp:'IELTS · Chủ đề'}
 ];
@@ -3885,7 +3885,8 @@ function renderAssign(){
     if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">🏁 Đề Writing Task 2 cuối khóa</h4><div class="chips">${(typeof WT2F_BANK!=='undefined'?WT2F_BANK:[]).map(q=>gk('wt2f:'+q.id, esc(q.name))).join('')}</div>`;
     if(A.g==='W') skBody += `<h4 style="margin:12px 0 4px">📝 Luyện đề Writing Task 2</h4>${[...new Set((typeof WT2_BANK!=='undefined'?WT2_BANK:[]).map(q=>q.topic))].map(tp=>`<details><summary><b>${esc((WT2_BANK.find(q=>q.topic===tp)||{}).topicVi)}</b> <span class="muted">(${WT2_BANK.filter(q=>q.topic===tp).length} đề)</span></summary><div class="chips">${WT2_BANK.filter(q=>q.topic===tp).map(q=>gk('wt2:'+q.id, `${esc(q.type.split(' (')[0])} · ${esc(q.name)}`)).join('')}</div></details>`).join('')}`;
     if(A.g==='S') skBody += `<h4 style="margin:12px 0 4px">🤖 Luyện nói AI (theo topic – % = số câu đã trả lời trong unit)</h4><div class="chips">${unitsOf('S').map(u=>gk('ai:'+u.id, esc((u.label||u.id).replace(/^.*· */,'')))).join('')}</div>`;
-    if(A.g==='P' && typeof P1_LESSONS!=='undefined') skBody = `<h4 style="margin:4px 0 4px">🎧 Bài luyện nghe Part 1 <span class="muted" style="font-weight:400;font-size:13px">– trang “Luyện nghe IELTS Listening Part 1”, mỗi bài gồm: Từ mới · Nghe từng đoạn · Số & đánh vần · Đề mới · Đề luyện thi · Shadowing. Làm xong Đề luyện thi = hoàn thành; điểm = % đúng cả bài.</span></h4>${[...new Set(P1_LESSONS.map(x=>x.topic))].map(tp=>`<details ${P1_LESSONS.some(x=>x.topic===tp && A.glob.has('p1:'+x.id))?'open':''}><summary><b>${esc(tp)}</b> <span class="muted">(${P1_LESSONS.filter(x=>x.topic===tp).length} bài)</span></summary><div class="chips">${P1_LESSONS.filter(x=>x.topic===tp).map(x=>gk('p1:'+x.id, esc(x.title))).join('')}</div></details>`).join('')}<h4 style="margin:14px 0 4px">📚 Từ vựng Part 1 theo chủ đề <span class="muted" style="font-weight:400;font-size:13px">– chọn unit rồi chọn phần cần làm ở bước ②</span></h4>` + skBody;
+    if(A.g==='P' && typeof P1_LESSONS!=='undefined') skBody = `<h4 style="margin:4px 0 4px">🎧 Bài luyện nghe Cam Part 1 <span class="muted" style="font-weight:400;font-size:13px">– trang “Luyện nghe IELTS Listening Part 1”, mỗi bài gồm: Từ mới · Nghe từng đoạn · Số & đánh vần · Đề mới · Đề luyện thi · Shadowing. Làm xong Đề luyện thi = hoàn thành; điểm = % đúng cả bài.</span></h4>${[...new Set(P1_LESSONS.map(x=>x.topic))].map(tp=>`<details ${P1_LESSONS.some(x=>x.topic===tp && A.glob.has('p1:'+x.id))?'open':''}><summary><b>${esc(tp)}</b> <span class="muted">(${P1_LESSONS.filter(x=>x.topic===tp).length} bài)</span></summary><div class="chips">${P1_LESSONS.filter(x=>x.topic===tp).map(x=>gk('p1:'+x.id, esc(x.title))).join('')}</div></details>`).join('')}<p style="margin:8px 0;padding:8px 12px;border-radius:10px;background:#eef9f0;border:1px solid #bfe3c8;font-size:13.5px">✅ Tích bài nghe ở trên là giao <b>trọn bài</b>, có sẵn cả <b>Shadowing</b>. Không cần chọn gì thêm ngoài hạn nộp.</p>
+      <details style="margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:8px 12px" ${U.some(u=>A.ids.has(u.id))?'open':''}><summary>📚 <b>Từ vựng Part 1 theo chủ đề</b> <span class="muted">– KHÔNG phải bài nghe; chỉ có Learn, Game, Practice, Review. Bấm để mở nếu muốn giao thêm từ vựng</span></summary>${skBody}</details>`;
     if(A.g==='S') skBody += `<h4 style="margin:12px 0 4px">🎤 Thi Speaking</h4><div class="chips">${gk('spx', 'Thi Speaking Part 1·2·3 (em làm 1 lượt sau khi cô giao)')}</div>`;
   }
   $('panel').innerHTML = `<style>
@@ -3903,11 +3904,13 @@ function renderAssign(){
       <div class="asg-step">① Chọn kỹ năng và bài</div>
       <div class="asg-sk">${ASG_SK.map(k=>`<button data-g="${k.g}" class="${A.g===k.g?'on':''}">${k.label}${cnt(k.g)?`<i>${cnt(k.g)}</i>`:''}</button>`).join('')}</div>
       <div>${skBody}</div>
-      ${sel.length ? `<div class="asg-step">② Phần cần làm trong ${sel.length} unit đã chọn <span class="muted" style="font-weight:400;font-size:13px">(đạt 80% là hoàn thành)</span></div>
+      ${sel.length ? `<div class="asg-step">② Phần <u>từ vựng</u> cần làm <span class="muted" style="font-weight:400;font-size:13px">(đạt 80% là hoàn thành)</span></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff7ec;border:1px solid #f1c27d;border-radius:10px;padding:7px 10px;margin-bottom:8px;font-size:13.5px"><span style="flex:1;min-width:200px">Áp dụng cho unit: <b>${sel.map(topicName).map(esc).join(' · ')}</b></span><button type="button" class="btn small ghost" id="aDropU">✕ Không giao từ vựng</button></div>
       <div class="asgparts">
         <div><b>📖 Học từ</b><div class="chips">${ck('learn','Learn (thẻ từ)')}${ck('review','Review (thuộc từ)')}</div></div>
         <div><b>🎮 Game</b> <span class="muted">– chơi xong ít nhất 1 lượt là đạt</span><div class="chips">${(ASGCAT.games||[]).map(g=>ck('game:'+g.id, `${g.icon} ${esc(g.title)}`)).join('')}${ck('gameall','Mọi game (% từ đã chơi)','alt')}</div></div>
-        <div><b>✍️ Practice</b> <span class="muted">– tính % làm đúng</span><div class="chips">${[...acts].map(([id,t])=>ck('act:'+id, esc(t))).join('')}${ck('practiceall','Tất cả Practice','alt')}</div></div>
+        <div><b>✍️ Practice</b> <span class="muted">– tính % làm đúng</span><div class="chips">${[...acts].map(([id,t])=>{ const own = sel.filter(u=> (ASGCAT.acts[u]||[]).some(x=>x.id===id)); return ck('act:'+id, esc(t) + (own.length < sel.length ? ` <small class="muted">(chỉ ${own.map(u=>esc(topicName(u).replace(/^Pre-IELTS /,'').split(' ').slice(0,4).join(' '))).join(', ')})</small>` : '')); }).join('')}${ck('practiceall','Tất cả Practice','alt')}</div>
+          ${acts.has('shadow') ? '' : '<div class="muted" style="font-size:13px;margin-top:4px">🎙️ <b>Shadowing</b> chỉ có ở unit <b>Speaking 1–12</b>. Muốn giao, cô tích thêm unit Speaking ở bước ①.</div>'}</div>
         <div><b>🧪 Kiểm tra</b><div class="chips">${has(/^PRE-[LRSW]\d/)?ck('test','Vocabulary Test'):''}${has(/^PRE-[RL]\d/)?ck('pre', (has(/^PRE-R\d/)&&has(/^PRE-L\d/)?'Pre-Reading / Pre-Listening':has(/^PRE-L\d/)?'Pre-Listening':'Pre-Reading')+' (nhớ mở khóa bài)')+ck('post', has(/^PRE-R\d/)&&has(/^PRE-L\d/)?'Post-Reading / Post-Listening':has(/^PRE-L\d/)?'Post-Listening':'Post-Reading'):''}</div></div>
       </div>` : ''}
       <div class="asg-step">${sel.length?'③':'②'} Thời gian giao, hạn nộp & lời nhắn</div>
@@ -3960,6 +3963,7 @@ function renderAssign(){
   P.querySelectorAll('.aGlob').forEach(c=> c.onchange = ()=>{ keepForm(); c.checked ? A.glob.add(c.value) : A.glob.delete(c.value); renderAssign(); });
   if($('aCamK')) $('aCamK').onchange = ()=>{ keepForm(); A.camK = $('aCamK').value; renderAssign(); };
   if($('aAllU')) $('aAllU').onclick = ()=>{ keepForm(); unitsOf(A.g).forEach(u=>A.ids.add(u.id)); renderAssign(); };
+  if($('aDropU')) $('aDropU').onclick = ()=>{ keepForm(); A.ids.clear(); renderAssign(); };
   if($('aNoU')) $('aNoU').onclick = ()=>{ keepForm(); unitsOf(A.g).forEach(u=>A.ids.delete(u.id)); renderAssign(); };
   $('aAdd').onclick = async ()=>{
     keepForm();
