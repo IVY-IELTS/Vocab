@@ -7484,6 +7484,11 @@ function mergeSaves(a, b){
     const n = N[k], o = O[k]; if(o==null) return; if(n==null){ out[k] = o; return; }
     if(Array.isArray(n) || Array.isArray(o)){ if(Array.isArray(n) && Array.isArray(o)) out[k] = n.concat(o.filter(x=> x && x.at && !n.some(y=> y && y.at===x.at))).sort((x,y)=>(x.at||0)-(y.at||0)); return; }
     out[k] = Object.assign({}, o, n); });
+  ['flashKnown','gameWords','journeyDone'].forEach(k=>{ out[k] = Object.assign({}, O[k]||{}, N[k]||{}); });
+  ['practiceScores','sentX','gameBest'].forEach(k=>{ const n = N[k]||{}, o = O[k]||{}, r = {}; new Set(Object.keys(o).concat(Object.keys(n))).forEach(t=>{ r[t] = Object.assign({}, o[t]||{}, n[t]||{}); }); out[k] = r; });
+  { const r = Object.assign({}, N.wordStars||{}); Object.entries(O.wordStars||{}).forEach(([k,v])=>{ if((v||0) > (r[k]||0)) r[k] = v; }); out.wordStars = r;
+    const q = Object.assign({}, N.status||{}); Object.entries(O.status||{}).forEach(([k,v])=>{ if(v && v!=='new' && (!q[k] || q[k]==='new')) q[k] = v; }); out.status = q;
+    const d = Object.assign({}, N.dayLog||{}); Object.entries(O.dayLog||{}).forEach(([k,v])=>{ if(k!=='_seen' && !d[k]) d[k] = v; }); out.dayLog = d; }
   if(O.attLog && O.attLog.length){ const S = new Set((N.attLog||[]).map(x=>x.join('|'))); out.attLog = (N.attLog||[]).concat(O.attLog.filter(x=>!S.has(x.join('|')))).sort((x,y)=>x[0]-y[0]).slice(-900); }
   const R = out.readTasks = JSON.parse(JSON.stringify(N.readTasks||{}));
   Object.entries(O.readTasks||{}).forEach(([t,P])=> Object.entries(P||{}).forEach(([p,I])=> Object.entries(I||{}).forEach(([i,o])=>{ if(!o) return;
@@ -7730,6 +7735,7 @@ async function sessionStart(uid, code, fresh){
 }
 async function sessionCheck(){
   if(!SESS || SESS.kicked) return !(SESS && SESS.kicked);
+  if(SESS.okAt && Date.now() - SESS.okAt < 40000) return true;
   try{
     const st = await CLOUD.db.collection('students').doc(SESS.uid).get();
     const ses = ((st.exists && st.data()) || {}).session;
@@ -7737,6 +7743,7 @@ async function sessionCheck(){
     const cl = await CLOUD.db.collection('classes').doc(SESS.code).get();
     const k = (((cl.exists && cl.data()) || {}).kick || {})[SESS.uid];
     if(k && k > SESS.start){ sessionKick('teacher'); return false; }
+    SESS.okAt = Date.now();
   }catch(e){}
   return true;
 }
@@ -46469,9 +46476,9 @@ const SC = (function(){
     cloudSchedulePush = function(delay){
       if(!cloudOn() || !currentStudent || !currentStudent.cloud) return;
       if(delay!=null){ clearTimeout(CLOUD.pushTimer); CLOUD.pushTimer = setTimeout(cloudPush, Math.min(delay, 3000)); CLOUD.pushAt = Date.now() + Math.min(delay, 3000); return; }
-      // lưu thường: chậm nhất 15 giây sau thao tác, không quá 1 lần / 15 giây
+      // lưu thường: không quá 1 lần / 45 giây
       if(CLOUD.pushAt && CLOUD.pushAt > Date.now()) return;
-      const wait = Math.max(5000, (CLOUD.lastPush||0) + 15000 - Date.now());
+      const wait = Math.max(5000, (CLOUD.lastPush||0) + 45000 - Date.now());
       clearTimeout(CLOUD.pushTimer); CLOUD.pushTimer = setTimeout(cloudPush, wait); CLOUD.pushAt = Date.now() + wait;
     };
   }
@@ -46485,12 +46492,14 @@ const SC = (function(){
         const clean = (v, inArr)=> Array.isArray(v) ? (inArr ? Object.assign({}, v.map(x=>clean(x, false))) : v.map(x=>clean(x, true))) : (v && typeof v==='object') ? Object.fromEntries(Object.entries(v).map(([k,x])=>[k, clean(x, false)])) : v;
         const summary = clean(JSON.parse(JSON.stringify(progressSummary())), false);
         const doc = {name: currentStudent.name, classCode: currentStudent.cls, summary, clientUpdatedAt: Date.now(), updatedAt: firebase.firestore.FieldValue.serverTimestamp()};
+        const sig = u.uid + JSON.stringify(summary);
+        if(sig === CLOUD.lastSig && CLOUD.status==='ok'){ CLOUD.lastPush = Date.now(); return; }
         const blob = LZString.compressToBase64(JSON.stringify(compactProgress()));
         // Firestore giới hạn 1 MB / tài liệu: quá lớn thì giữ bản sao lưu cũ, vẫn gửi điểm
         if(blob.length + JSON.stringify(summary).length * 1.5 < 950000) doc.blob = blob;
         if(SESS && SESS.uid===u.uid && !(await sessionCheck())) return;
         await CLOUD.db.collection('students').doc(u.uid).set(doc, {merge:true});
-        CLOUD.lastPush = Date.now(); CLOUD.pushErr = 0; cloudBadge('ok');
+        CLOUD.lastPush = Date.now(); CLOUD.pushErr = 0; CLOUD.lastSig = sig; cloudBadge('ok');
       }catch(e){
         cloudBadge('err'); try{ console.warn('cloudPush', e); }catch(_){}
         CLOUD.pushErr = (CLOUD.pushErr||0) + 1; if(CLOUD.pushErr < 6) { clearTimeout(CLOUD.pushTimer); CLOUD.pushTimer = setTimeout(cloudPush, 15000 * CLOUD.pushErr); }
@@ -46498,6 +46507,7 @@ const SC = (function(){
     };
   }
 
+  document.addEventListener('visibilitychange', ()=>{ try{ if(document.visibilityState==='hidden' && currentStudent && currentStudent.cloud){ clearTimeout(CLOUD.pushTimer); cloudPush(); } }catch(e){} });
   /* ---------- 3. Dữ liệu cô gửi (lời nhắn, xu thưởng, duyệt quà) ---------- */
   const RT = {t:{}, gifts:[], unsub:null, uid:null, clsUnsub:null};
   function rwSt(){ return state.rw || (state.rw = {req:[], seen:0, stMax:0, xuSeen:null}); }
@@ -46580,12 +46590,12 @@ const SC = (function(){
   const PRAISE = ['Giỏi lắm!','Tuyệt vời!','Cố lên, em làm tốt lắm!','Chăm chỉ quá!','Tiến bộ rõ rệt!'];
   setInterval(()=>{
     try{
-      if(!currentStudent) return;
+      if(!currentStudent || document.hidden) return;
       const R = rwSt(), e = earn().earned;
       if(R.xuSeen==null){ R.xuSeen = e; return; }
       if(e > R.xuSeen){ toast(`🪙 <b>+${e - R.xuSeen} xu</b> · ${PRAISE[Math.floor(Math.random()*PRAISE.length)]}<br><small>Em đang có ${balance()} xu</small>`); R.xuSeen = e; drawBanner(); }
     }catch(err){}
-  }, 4000);
+  }, 10000);
   const msgKey = 'rwMsgShown';
   function notifyNew(){
     const R = rwSt(), M = (RT.t.tmsg||[]).filter(m=> m.at > (R.seen||0));
@@ -49939,14 +49949,14 @@ window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
   // gắn huy hiệu sao vào danh sách bài cô giao
   setInterval(()=>{
     try{
-      const rows = document.querySelectorAll('.hh-asg-row'); if(!rows.length || typeof CLOUD==='undefined') return;
+      if(document.hidden) return; const rows = [...document.querySelectorAll('.hh-asg-row')].filter(r=> r.offsetParent); if(!rows.length || typeof CLOUD==='undefined') return;
       const A = CLOUD.assignments || [];
       rows.forEach((r, i)=>{ const a = A[i]; if(!a) return; const best = Math.max(((state.asgBest||{})[a.id]||{}).p||0, asgOver(a) ? 0 : assignmentProgress(a)), n = starsOf(best);
         let b = r.querySelector('.ivy-st'); if(!b){ b = document.createElement('div'); b.className = 'ivy-st'; b.style.cssText = 'font-size:13px;margin-top:4px;color:#8a5a00'; (r.querySelector('.grow')||r).appendChild(b); }
         const nxt = tiers().slice().sort((x,y)=>x.min-y.min).find(t=> best < t.min);
         b.innerHTML = (n ? `${'⭐'.repeat(n)} <b>${n} sao</b>` : '☆ chưa có sao') + (nxt ? ` · đạt <b>${nxt.min}%</b> để được ${nxt.s} sao` : ' · tối đa rồi, giỏi lắm!'); });
     }catch(e){}
-  }, 1500);
+  }, 5000);
 })();
 
 /* ===== HỌC SINH: ghi % bài cô giao theo từng ngày + nhắc 17h · 21h · 23h ===== */

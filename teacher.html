@@ -1424,6 +1424,7 @@ T.tab = 'home';
 function goTab(t, sub){ T.tab = t; if(sub) T.sub[t] = sub; $('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.t===t)); render(); window.scrollTo(0,0); }
 
 render = function(){
+  T._bdv = (T._bdv||0) + 1;
   const P = $('panel'), S = $('subtabs');
   const tip = document.getElementById('prTip'); if(tip) tip.style.display = 'none';
   if(T.tab==='report' && !['lms','detail'].includes(T.sub.report)){ T.sub.det = T.sub.report; T.sub.report = 'detail'; }
@@ -2329,7 +2330,7 @@ const CAMV_UNITS = [{"id": "CAM-12-1-R1", "name": "Cam 12-1 · Passage 1 · Cork
    ===================================================================== */
 SCX.units = ()=> CATALOG.filter(c=>/^PRE-[LRSWP]\d+$/.test(c.id)).map(c=>({id:c.id, g:grSkillOf(c.id), name: c.label.replace(/^Pre-IELTS [^·]+· /,'').replace(/^Unit (\d+) /,'Unit $1 · '), unit:+c.id.replace(/\D/g,'')})).concat((typeof CAMV_UNITS!=='undefined' ? CAMV_UNITS : []).map(u=>({id:u.id, g:'C', name:u.name, unit:u.n})));
 SCX.tasks = (tid, part)=> ((RT_LIST[tid]||{})[part]||[]).map(p=>({id:p.id, title:p.title}));
-const bkUnitName = tid=>{ const u = SCX.units().find(x=>x.id===tid); return u ? u.name : tid; };
+let _unN = null; const bkUnitName = tid=>{ if(!_unN) _unN = new Map(SCX.units().map(u=>[u.id, u.name])); return _unN.get(tid) || tid; };
 (function(){ const L = PG_SK.find(x=>x.g==='L'); if(L) L.time = 'Thời gian'; const P = PG_SK.find(x=>x.g==='P'); if(P) P.time = 'Thời gian';
   if(!PR_SK.some(x=>x.id==='cam')) PR_SK.push({id:'cam', label:'Từ vựng đề Cam', col:'#1f6fb2', g:null});
   if(!PR_SK.some(x=>x.id==='lvocab')) PR_SK.splice(1, 0, {id:'lvocab', label:'Từ vựng (unit Listening)', col:'#8cbcf0', g:null}); })();
@@ -2344,10 +2345,11 @@ function liveAttach(code){
   if(!code) return;
   T.liveUnsub = T.db.collection('students').where('classCode','==',code).onSnapshot(qs=>{
     if(!T.cls || T.cls.code!==code) return;
-    T.students = qs.docs.map(d=>({uid:d.id, ...d.data()})); T.liveAt = Date.now();
-    clearTimeout(T.liveT); T.liveT = setTimeout(liveRedraw, 700);
+    T.students = qs.docs.map(d=>{ const x = {uid:d.id, ...d.data()}; delete x.blob; return x; }); const first = !T.liveAt; T.liveAt = Date.now();
+    if(!T.liveT) T.liveT = setTimeout(()=>{ T.liveT = null; if(document.hidden){ T.liveWait = true; liveBadge(); } else liveRedraw(); }, first ? 700 : 12000);
   }, ()=>{ T.liveAt = 0; liveBadge(); });
 }
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && T.liveWait){ T.liveWait = false; liveRedraw(); } });
 function liveBadge(){ const el = $('clsInfo'); if(!el || !T.cls) return; el.innerHTML = `${T.students.length} học sinh · ${T.assignments.length} bài giao · ${T.liveAt ? `<span title="Điểm tự cập nhật khi học sinh làm bài" style="color:#11823b;font-weight:700">● trực tiếp ${new Date(T.liveAt).toLocaleTimeString('vi-VN')}</span>` : '<span style="color:#b26b00">○ chưa kết nối trực tiếp, bấm Tải lại</span>'}`; }
 function liveRedraw(){
   liveBadge();
@@ -2547,9 +2549,9 @@ const BD_ACT = {vocab:'Từ vựng', prelisten:'Pre-Listening', preread:'Pre-Rea
 /* nhật ký từng lượt: máy học sinh gửi dạng chữ */
 const _alC = new WeakMap();
 function alogOf(s){ const v = s && s.alog; if(!v) return []; if(typeof v!=='string') return Array.isArray(v) ? v : []; let r = _alC.get(s); if(!r || r.v!==v){ let L = []; try{ L = JSON.parse(v) || []; }catch(e){} r = {v, L}; _alC.set(s, r); } return r.L; }
-function bdItems(s, d){
+function bdScan(s){
   const out = [], AL = alogOf(s), A0 = AL.length ? AL[0][0] : Infinity;
-  const on = at=> at && bdDay(at)===d, onOld = at=> on(at) && at < A0;   /* Practice/Game: từ khi có nhật ký từng lượt thì lấy từ nhật ký */
+  const on = at=> !!at, onOld = at=> at && at < A0;   /* Practice/Game: từ khi có nhật ký từng lượt thì lấy từ nhật ký */
   const add = o=> out.push(o);
   const own = s && T.students.find(x=> x.summary===s), GR = (own && (T.rwT||{})[own.uid]) || {};
   ((s && s.topics) || []).forEach(tp=>{
@@ -2575,8 +2577,8 @@ function bdItems(s, d){
     add({g:'W', tid:'', unit:'Pre-Writing', ik:['pw:'+id], kind:'✏️ Pre-Writing', t: wN(typeof PW_BANK!=='undefined' ? PW_BANK : [], id), res: b ? `${b.sc}/${b.max}` : '', pct: b ? bdPct(b.sc, b.max) : null, n: x.n||1, at: L.at}); });
   Object.entries((s && s.pow) || {}).forEach(([id, x])=>{ if(!x || !on(x.at)) return; const cg = (GR.pwGrade||{})[id], ct = cg && cg.sc!=null && (cg.by||0) >= x.at;
     add({g:'W', tid:'', unit:'Post-Writing', ik:['pow:'+id], kind:'📮 Post-Writing', t: wN(typeof POW_BANK!=='undefined' ? POW_BANK : [], id), res: ct ? `cô chấm ${cg.sc}/10` : 'đã nộp, chờ cô chấm', pct: ct ? Math.round(cg.sc*10) : null, n: x.n||1, at: x.at}); });
-  ((s && s.spx) || []).forEach(x=>{ if(!x || !on(x.at)) return; const ov = x.est && (x.est.ov ?? x.est.overall);
-    add({g:'S', tid:'', unit:'Thi Speaking cuối khóa', ik:['spx'], kind:'🎤 Thi nói', t: x.test && x.test!=='random' ? 'Đề '+x.test.slice(1) : 'Đề ngẫu nhiên', res: ov!=null ? 'band '+ov : '', pct: null, n:1, at: x.at}); });
+  ((s && s.spx) || []).forEach(x=>{ if(!x || !on(x.at)) return; const cg = (GR.spxGrade||{})[x.at], ov = cg && cg.ov!=null ? cg.ov : x.est && (x.est.ov ?? x.est.overall);
+    add({g:'S', tid:'', unit:'Thi Speaking cuối khóa', ik:['spx'], kind:'🎤 Thi nói', t: x.test && x.test!=='random' ? 'Đề '+x.test.slice(1) : 'Đề ngẫu nhiên', res: ov!=null ? 'band '+ov : '', pct: null, n:1, at: x.at, extra: cg && cg.ov!=null ? 'cô chấm' : ''}); });
   /* 📝 nhật ký từng lượt (bản cập nhật 09/12): [at, tid, act, loại, id, đúng, tổng] */
   let acts0 = {}, games0 = []; try{ games0 = SCX.games() || []; }catch(e){}
   AL.forEach(([at, tid, act, k, id, c, t])=>{ if(!on(at) || k==='r') return;   /* bài đọc đã có ở trên */
@@ -2597,13 +2599,26 @@ function bdItems(s, d){
     add({g, tid, unit, ik, kind, t: name || '', res: t ? (k==='sh'||k==='d'||k==='s' ? '' : `${c}/${t}`) : '', pct: t ? bdPct(c, t) : null, n: 1, at}); });
   [['aisp','🤖 Luyện nói AI'], ['aifc','🔮 Speaking Forecast']].forEach(([k, lb])=>{ const a = s && s[k]; if(!a) return;
     (a.r || []).forEach(x=>{ if(!on(x.at)) return; add({g:'S', tid: x.u||'', unit: lb, ik:['ai:'+k, 'ai:'+k+':'+(x.u||''), 'ai:'+(x.u||'')], kind:'🎙️ Part '+x.p, t: x.q, res: x.b!=null ? 'band '+x.b : 'nhận xét', pct: null, n: x.n||1, at: x.at}); }); });
+  const M = new Map(); out.sort((a,b)=> a.at-b.at).forEach(x=>{ const d = bdDay(x.at); (M.get(d) || M.set(d, []).get(d)).push(x); });
+  return M;
+}
+/* T._bdv tăng mỗi lần vẽ lại trang → dữ liệu mới thì tính lại */
+const _bdC = new WeakMap();
+function bdItems(s, d){
+  if(!s) return [];
+  let c = _bdC.get(s); if(!c || c.v!==T._bdv){ c = {v:T._bdv, M:bdScan(s), D:new Map()}; _bdC.set(s, c); }
+  if(!c.D.has(d)) c.D.set(d, bdOldDay(s, d, (c.M.get(d)||[]).slice()));
+  return c.D.get(d).slice();
+}
+function bdOldDay(s, d, out){
+  const add = o=> out.push(o);
   /* Ngày cũ (trước khi có nhật ký từng lượt): có phút học mà không có bài → ghi phần đã học + unit theo đồng hồ học */
   try{ const D = ((s && s.days) || {})[d] || {};
     BD_SK.forEach(K=>{ if(out.some(x=>x.g===K.g)) return;
       Object.entries(D).forEach(([key, v])=>{ const [sk, sec] = key.split(':'); if(!sec || !K.day.includes(sk) || !v || (v.m||0) < 1) return;
         const units = Object.entries((s && s.tlog) || {}).filter(([tid, o])=> bdSkOf(tid)===K.g && o.d && o.d[d] && o.d[d][0] >= 1).map(([tid])=> bkUnitName(tid));
         add({g: K.g, tid:'', unit: units.join(', ') || '', kind: '⏱️ ' + (BD_ACT[sec] || sec), t: `Luyện ${BD_ACT[sec] || sec} ${Math.round(v.m)} phút` + (v.a ? ` · ${v.a} lượt hoàn thành` : ' · chưa hoàn thành trọn phần nào'), res: v.t ? `đúng ${v.c}/${v.t}` : '', pct: v.t ? bdPct(v.c, v.t) : null, n: v.a||1, at: null, old: true}); }); }); }catch(e){}
-  return out.sort((a,b)=> (a.at||0)-(b.at||0));
+  return out;
 }
 /* phút học theo kỹ năng trong ngày (từ đồng hồ học thật) */
 function bdMin(s, d){ const D = ((s && s.days) || {})[d] || {}, o = {}; let tot = 0;
@@ -4104,7 +4119,7 @@ async function starAutoRun(){
     }
   }finally{ ST_BUSY = false; }
 }
-setInterval(()=>{ try{ starAutoRun(); }catch(e){} }, 60000);
+setInterval(()=>{ try{ if(!document.hidden) starAutoRun(); }catch(e){} }, 180000);
 { const _lc2 = loadClass; loadClass = async function(code){ await _lc2(code); setTimeout(()=>{ try{ starAutoRun(); }catch(e){} }, 4000); }; }
 
 /* ---------- ⭐ Điểm sao tháng ---------- */
@@ -4520,6 +4535,7 @@ const rpPill = R=> `<span class="rp-pill ${R.c}">${esc(R.t)}</span>`;
 const rpMini = v=> v==null ? '<span class="muted">–</span>' : `<span class="rp-mini"><i style="width:${Math.min(100, v*10)}%;background:${v>=8?'#2C8443':v>=6.5?'#2e7dd7':v>=5?'#e0a100':'#d93025'}"></i></span><b>${v}</b>`;
 
 function renderRp(){
+  if(T._bdv==null) T._bdv = 1;
   rpCss(); T._rpc = {}; T._rpi = {};
   const P = $('panel'), td = today();
   const G = T.rp = T.rp || {who:'all', mode:'week', d: td, sk:'', sort:'R', dir:-1};
@@ -4803,7 +4819,7 @@ async function selfMonthWin(){
   try{ await saveCls(patch); }catch(e){ return; }
   for(const w of win){ try{ const at = Date.now(); await rwWrite(w.uid, {tmsg: firebase.firestore.FieldValue.arrayUnion({id:'sw'+at.toString(36)+w.uid.slice(0,3), kind:'khen', text:`🏅 Chúc mừng em nhận huy hiệu "Tự học xuất sắc" tháng ${mlb}: ${w.n} bài tự học, điểm TB ${w.avg}%!`, at, xu:0, auto:true})}); }catch(e){} }
 }
-setInterval(()=>{ try{ selfAutoRun(); }catch(e){} }, 90000);
+setInterval(()=>{ try{ if(!document.hidden) selfAutoRun(); }catch(e){} }, 600000);
 { const _lc3 = loadClass; loadClass = async function(code){ await _lc3(code); setTimeout(()=>{ try{ selfAutoRun(); }catch(e){} }, 7000); }; }
 
 /* ===== Trang giáo viên: nút "← Quay lại" nổi + nhớ các trang đã xem ===== */
