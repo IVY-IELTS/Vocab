@@ -50316,7 +50316,7 @@ window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
       if(!it.startsWith('cam:')){
         let run;
         if(it.startsWith('cv:')) run = ()=>{ if(typeof camVocabOpen==='function') camVocabOpen(it.slice(3)); };
-        if(it.startsWith('p1:')) run = ()=>{ location.href = 'listening-part1/#' + it.slice(3); };
+        else if(it.startsWith('p1:')) run = ()=>{ location.href = 'listening-part1/#' + it.slice(3); };
         else if(it.startsWith('ai:')) run = ()=> goSec('speaking','ai');
         else if(it.startsWith('wt2f:')) run = ()=> goSec('writing','wt2f');
         else if(it.startsWith('wt2:')) run = ()=> goSec('writing','wt2');
@@ -50324,7 +50324,8 @@ window.aifcRenderInto = AIFC.render; window.aifcBank = AIFC.bank;
         else if(it.startsWith('pw:')) run = ()=>{ goSec('writing','prewrite'); setTimeout(()=>{ try{ pwOpen(it.slice(3), document.getElementById('topicGrid')); }catch(e){} }, 80); };
         else if(it.startsWith('wt1:')) run = ()=> goSec('writing','wt1');
         else run = ()=> goSec('speaking','final');
-        U.push({name: asgItemName(it), its:[it], run}); return;
+        const done = it.startsWith('cv:') && (asgItemVal('learn', it.slice(3)) || 0) >= 80;   // học xong thì nút "Làm bài" chuyển sang phần kế tiếp
+        U.push({name: asgItemName(it), its:[it], done, run}); return;
       }
       const [k, sk, p] = it.slice(4).split('|');
       let m;
