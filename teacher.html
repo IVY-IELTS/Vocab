@@ -6174,7 +6174,8 @@ async function adAdd(){
   const minTxt = s=> !s ? '' : s < 60 ? s + ' giây' : Math.round(s/60) + ' phút';
   const VN = ['CN','T2','T3','T4','T5','T6','T7'];
   const dlab = d=>{ const [y,m,dd] = d.split('-').map(Number), x = new Date(y, m-1, dd); return VN[x.getDay()] + ' ' + pad(dd) + '/' + pad(m); };
-  const isBand = r=> /^(wt1|wt2|wt2f|ai):/.test(r.it || '') || (r.x && r.x.band!=null && r.t===9);
+  const isBand = r=> /^(wt1|wt2|wt2f|ai):|^spx/.test(r.it || '') || (r.x && r.x.band!=null && r.t===9);
+  const noBand = r=> isBand(r) && r.x && 'band' in r.x && r.x.band==null;
 
   /* ---------- tải dữ liệu ---------- */
   async function load(force){
@@ -6258,7 +6259,7 @@ async function adAdd(){
   }
   const who = ()=> people().filter(p=> !LG.who || p.uid===LG.who);
   const chip = (r, uid)=>{ const p = r.p; return `<button class="lg-chip" data-d="${esc(uid)}|${r.at}|${esc(r.it)}" style="background:${bg(p)};border-color:${col(p)}33" title="${esc(r.nm)}">
-      <span class="t">${hm(r.at)}</span> ${isAsg(r) ? '📌' : '✨'} <span class="n">${esc(r.nm || r.it)}</span> <b style="color:${col(p)}">${isBand(r) ? 'Band ' + r.c : (p!=null ? p + '%' : '')}</b>${!isBand(r) && r.t ? ` <small>${r.c}/${r.t}</small>` : ''}</button>`; };
+      <span class="t">${hm(r.at)}</span> ${isAsg(r) ? '📌' : '✨'} <span class="n">${esc(r.nm || r.it)}</span> <b style="color:${col(p)}">${noBand(r) ? '⏳ cô chấm' : isBand(r) ? 'Band ' + r.c : (p!=null ? p + '%' : '')}</b>${!isBand(r) && r.t ? ` <small>${r.c}/${r.t}</small>` : ''}</button>`; };
   function bindChips(root){ root.querySelectorAll('[data-d]').forEach(b=> b.onclick = ()=>{ const [uid, at, it] = b.dataset.d.split('|'); const r = recsOf(uid).find(x=> String(x.at)===at && x.it===it); if(r) detail(uid, r); }); }
 
   /* ---------- ① Theo ngày ---------- */
@@ -6317,7 +6318,7 @@ async function adAdd(){
     const det = r.det || [], band = isBand(r);
     const head = `<h3 style="margin:0">${esc(r.nm || r.it)}</h3>
       <p style="margin:4px 0 10px">${esc(p.name)} · ${dlab(r.d)} lúc ${hm(r.at)} · ${a ? '📌 Bài cô giao' : '✨ Tự học thêm'}${r.dur ? ' · làm trong ' + minTxt(r.dur) : ''}</p>
-      <div class="lg-score" style="background:${bg(band ? r.c/9*100 : r.p)}"><b style="color:${col(band ? r.c/9*100 : r.p)}">${band ? 'Band ' + r.c : (r.p!=null ? r.p + '%' : '')}</b>${!band && r.t ? ` <span>đúng ${r.c}/${r.t} câu</span>` : ''}${r.x && r.x.band!=null && !band ? ` <span>· Band ước tính ${r.x.band}</span>` : ''}</div>`;
+      <div class="lg-score" style="background:${bg(band ? r.c/9*100 : r.p)}"><b style="color:${col(band ? r.c/9*100 : r.p)}">${noBand(r) ? 'Máy chưa đủ căn cứ chấm – cô chấm qua video' : band ? 'Band ' + r.c : (r.p!=null ? r.p + '%' : '')}</b>${!band && r.t ? ` <span>đúng ${r.c}/${r.t} câu</span>` : ''}${r.x && r.x.band!=null && !band ? ` <span>· Band ước tính ${r.x.band}</span>` : ''}</div>`;
     let body;
     if(!det.length) body = `<p class="muted">${r.x && r.x.old ? 'Lượt làm này có trước khi web ghi chi tiết từng câu, nên chỉ có điểm tổng.' : 'Bài này chỉ lưu điểm tổng.'}</p>`;
     else if(det.every(x=> !x.a && !x.r)) body = `<p><b>✅ Đúng:</b> ${det.filter(x=>x.ok).map(x=> esc(x.q)).join(', ') || '–'}</p><p><b style="color:#b91c1c">❌ Sai / chưa nhớ:</b> ${det.filter(x=>!x.ok).map(x=> esc(x.q)).join(', ') || '–'}</p>`;
@@ -6342,7 +6343,7 @@ async function adAdd(){
     const T2 = {}, BAND = {};
     rs.forEach(r=>{
       const band = isBand(r), sk = /^(game:|act:|learn|review|cv:)/.test(r.it || '') || /Cam – (Từ vựng|Ghép)/.test(r.ty || '') ? '🔤 Từ vựng' : (SKN[r.sk] || '🔤 Từ vựng');
-      if(band){ (r.det||[]).forEach(x=>{ const b = parseFloat(String(x.a).replace('Band','')); if(!isNaN(b)){ const o = BAND[x.ty] = BAND[x.ty] || {sk, s:0, n:0}; o.s += b; o.n++; } }); const o = BAND[r.ty + ' (tổng)'] = BAND[r.ty + ' (tổng)'] || {sk, s:0, n:0}; o.s += r.c; o.n++; return; }
+      if(band){ (r.det||[]).forEach(x=>{ const b = parseFloat(String(x.a).replace('Band','')); if(!isNaN(b)){ const o = BAND[x.ty] = BAND[x.ty] || {sk, s:0, n:0}; o.s += b; o.n++; } }); if(!noBand(r)){ const o = BAND[r.ty + ' (tổng)'] = BAND[r.ty + ' (tổng)'] || {sk, s:0, n:0}; o.s += r.c; o.n++; } return; }
       if(r.det && r.det.length && r.det.some(x=> x.a || x.r || x.ok)){ r.det.forEach(x=>{ const k = x.ty || r.ty, o = T2[k] = T2[k] || {sk, c:0, t:0, a:0, f:0}; o.t++; o.c += x.ok ? 1 : 0; }); }
       else { const k = r.ty || r.it, o = T2[k] = T2[k] || {sk, c:0, t:0, a:0, f:0}; o.t += r.t; o.c += r.c; }
       const k0 = r.det && r.det.length ? null : (r.ty || r.it);
