@@ -6205,9 +6205,48 @@ async function adAdd(){
     let r = []; try{ r = JSON.parse(LZString.decompressFromBase64(z) || '[]') || []; }catch(e){}
     IVC[uid] = {z, r}; return r;
   }
+  /* Dựng lại các bài đã làm từ dữ liệu đã lưu sẵn trên máy chủ (không cần học sinh mở web) */
+  const BLC = {};
+  const skOfTid = tid=>{ const t = (typeof CATALOG!=='undefined' ? CATALOG : []).find(x=> x.id===tid); const l = t ? (t.label + ' ' + (t.group||'')) : ''; return /listening|nghe/i.test(l) ? 'listening' : /speaking|nói/i.test(l) ? 'speaking' : /writing|viết/i.test(l) ? 'writing' : 'reading'; };
+  const tn = tid=>{ try{ return topicName(tid); }catch(e){ return tid; } };
+  const GN = {meteor:'Mưa thiên thạch', match:'Ghép cặp', spell:'Đánh vần', listen:'Nghe chọn từ', quiz:'Đố vui', show:'Đố vui truyền hình', race:'Đua xe', bubble:'Bong bóng', memory:'Lật thẻ'};
+  const AN = {guess:'Đoán từ', 'match-def':'Nối từ – nghĩa', collocation:'Collocation', 'word-family':'Word family', error:'Tìm lỗi sai', sorting:'Phân loại từ', use:'Dùng từ', dictation:'Chép chính tả'};
+  function blobRecs(uid){
+    const st = (T.students||[]).find(x=> x.uid===uid); const z = st && st.blob; if(!z || typeof LZString==='undefined') return [];
+    if(BLC[uid] && BLC[uid].z === z) return BLC[uid].r;
+    let D = null; try{ D = JSON.parse(LZString.decompressFromBase64(z)); }catch(e){}
+    const R = [], add = (at, it, tid, nm, ty, c, t, sk, det, x)=>{ if(!at || !(t > 0 || x)) return; R.push({at, d: dk(at), it, tid: tid||'', nm, ty, c: +c||0, t: +t||0, p: t ? Math.round(c/t*100) : null, sk: sk || (tid ? skOfTid(tid) : ''), dur: 0, aid: '', det: det||[], x: Object.assign({old:1}, x||{})}); };
+    const nmIt = it=>{ try{ return asgItemName(it); }catch(e){ return it; } };
+    if(D){
+      (D.gameLog||[]).forEach(g=> add(g.at, 'game:'+g.game, g.topic, '🎮 ' + (GN[g.game] || g.game) + ' · ' + tn(g.topic), 'Game từ vựng', g.correct, g.total));
+      (D.reviewLog||[]).forEach(g=> add(g.at, 'review', g.scope==='all' ? '' : g.scope, '🔁 Ôn tập' + (g.scope && g.scope!=='all' ? ' · ' + tn(g.scope) : ''), 'Ôn tập từ', g.correct, g.total));
+      Object.entries(D.practiceScores||{}).forEach(([tid, o])=> Object.entries(o||{}).forEach(([id, q])=>{ if(q) add(q.at, 'act:'+id, tid, '🧩 ' + (AN[id] || id) + ' · ' + tn(tid), AN[id] || id, q.correct, q.total); }));
+      Object.entries(D.readTasks||{}).forEach(([tid, o])=> Object.entries(o||{}).forEach(([part, ps])=> Object.entries(ps||{}).forEach(([pid, x])=>{
+        const PN = {pre:'Pre-', post:'Post-', test:'Kiểm tra '}, sk = skOfTid(tid), ty = (PN[part]||part) + (sk==='listening' ? 'Listening' : 'Reading');
+        const seenAt = new Set();
+        [x && x.first, x && x.last].forEach(r=>{ if(!r || !r.at || seenAt.has(r.at) || r.end==='abandoned') return; seenAt.add(r.at);
+          const det = (r.ans||[]).filter(a=> a && a.k!=='open').map((a,i)=>({q: 'Câu ' + (i+1), a: '', r: '', ok: a.ok ? 1 : 0, ty}));
+          add(r.at, part, tid, '📄 ' + ty + ' · ' + tn(tid), ty, r.sc, r.tot, sk, det); }); })));
+      Object.entries(D.camRes||{}).forEach(([id, o])=>{ const sk = id.split('|')[1]==='r' ? 'reading' : 'listening', p = id.split('|')[2] || '';
+        const ty = /^k/.test(p) ? 'Cam – Ghép từ vựng' : /^d\ds/.test(p) ? 'Cam – Dictation' : /^v/.test(p) ? 'Cam – Từ vựng' : /full/.test(p) ? 'Cam – Full test' : 'Cam – Làm đề';
+        if(/^d\d$/.test(p)) return; const seenAt = new Set();
+        [o && o.first, o && o.last].forEach(r=>{ if(!r || !r.at || seenAt.has(r.at)) return; seenAt.add(r.at); add(r.at, 'cam:'+id, '', nmIt('cam:'+id), ty, r.c, r.t, sk, [], r.band!=null ? {band: r.band} : null); }); });
+      [['bk','bk:','Bài tập giáo trình',''],['pw','pw:','Pre-Writing','writing']].forEach(([k, pre, ty, sk])=> Object.entries(D[k]||{}).forEach(([id, o])=>{ const seenAt = new Set();
+        [o && o.first, o && o.last].forEach(r=>{ if(!r || !r.at || seenAt.has(r.at)) return; seenAt.add(r.at); add(r.at, pre+id, '', nmIt(pre+id), ty, r.sc, r.max, sk || (/^L/.test(id) ? 'listening' : 'reading')); }); }));
+      [['wt1','Writing Task 1'],['wt2','Writing Task 2'],['wt2f','Writing Task 2 (cuối khoá)']].forEach(([k, ty])=> Object.entries(D[k]||{}).forEach(([id, o])=>{ if(o && o.at && o.res && o.res.overall!=null) add(o.at, k+':'+id, '', '✍️ ' + nmIt(k+':'+id), ty, o.res.overall, 9, 'writing', Object.entries(o.res.bands||{}).map(([b,v])=>({q: 'Writing – ' + b, a: 'Band ' + v, r: '', ok: v>=5, ty: 'Writing – ' + b})), {band: o.res.overall}); }));
+    }
+    BLC[uid] = {z, r: R}; return R;
+  }
+  const loose = r=> r.it + '|' + r.c + '|' + r.t + '|' + Math.round(r.at/120000);
   function recsOf(uid){
+    const from = Date.now() - LG.n*864e5, out = [], seen = new Set(), ls = new Set();
+    docRecs(uid).forEach(r=>{ const sig = r.at + '|' + r.it + '|' + r.c + '|' + r.t; if(r.at >= from && !seen.has(sig)){ seen.add(sig); ls.add(loose(r)); out.push(r); } });
+    Object.keys(LG.cache).forEach(k=>{ if(!k.startsWith(uid + '/')) return; (LG.cache[k].recs||[]).forEach(r=>{ const sig = r.at + '|' + r.it + '|' + r.c + '|' + r.t; if(r.at >= from && !seen.has(sig) && !ls.has(loose(r))){ seen.add(sig); ls.add(loose(r)); out.push(r); } }); });
+    blobRecs(uid).forEach(r=>{ if(r.at >= from && !ls.has(loose(r))){ ls.add(loose(r)); out.push(r); } });
+    return out.sort((a,b)=> b.at - a.at);
+  }
+  function recsOfOld(uid){
     const from = Date.now() - LG.n*864e5, out = [], seen = new Set();
-    docRecs(uid).forEach(r=>{ const sig = r.at + '|' + r.it + '|' + r.c + '|' + r.t; if(r.at >= from && !seen.has(sig)){ seen.add(sig); out.push(r); } });
     Object.keys(LG.cache).forEach(k=>{ if(!k.startsWith(uid + '/')) return; (LG.cache[k].recs||[]).forEach(r=>{ const sig = r.at + '|' + r.it + '|' + r.c + '|' + r.t; if(r.at >= from && !seen.has(sig)){ seen.add(sig); out.push(r); } }); });
     return out.sort((a,b)=> b.at - a.at);
   }
@@ -6258,7 +6297,7 @@ async function adAdd(){
     await load(false);
     const B = $('lgBody'); if(!B) return;
     if(LG.err==='rules'){ B.innerHTML = rulesCard(); const c = $('lgRules'); if(c) c.onclick = ()=> navigator.clipboard.writeText(adRules(T.owner || myEmail())).then(()=>{ c.textContent = '✓ Đã copy Rules'; }); return; }
-    const all = Object.keys(LG.cache).some(k=> (LG.cache[k].recs||[]).length) || people().some(p=> docRecs(p.uid).length);
+    const all = Object.keys(LG.cache).some(k=> (LG.cache[k].recs||[]).length) || people().some(p=> recsOf(p.uid).length);
     if(LG.mode==='one') return drawOne(B);
     if(!all){ B.innerHTML = `<div class="lg-empty"><b>Chưa có kết quả làm bài nào trong ${LG.n} ngày qua.</b><br>Nhật ký chi tiết bắt đầu ghi từ bản web 30/12. Học sinh mở web bản mới (chân trang ghi \"bản 30/12\") trên máy đã làm bài là kết quả 45 ngày gần đây trên máy em được đưa lên.</div>`; return; }
     if(LG.mode==='grid' || LG.mode==='day') return drawGrid(B);
@@ -6303,7 +6342,7 @@ async function adAdd(){
     const did = ppl.filter(p=> U[p.uid]), none = ppl.filter(p=> !U[p.uid]);
     const rs = did.flatMap(p=> U[p.uid]), asgN = rs.filter(isAsg).length;
     let html = `<div class="lg-dayhead"><b>📅 ${dlab(d)}/${d.slice(0,4)}</b><span>${did.length}/${ppl.length} em có làm bài · ${rs.length} bài (📌 cô giao ${asgN} · ✨ tự học ${rs.length - asgN})</span></div>`;
-    if(!did.length) html += `<div class="lg-empty">Ngày này chưa có em nào làm bài${LG.who ? '' : ''}.<br><span class="muted">Kết quả chỉ có từ khi học sinh mở web bản 30/12 trở đi. Bấm ◀ để xem ngày trước.</span></div>`;
+    if(!did.length) html += `<div class="lg-empty">Ngày này chưa có em nào làm bài${LG.who ? '' : ''}.<br><span class="muted">Bấm ◀ để xem ngày trước. Bài làm trước 30/12 chỉ có điểm tổng; từ 30/12 có chi tiết từng câu.</span></div>`;
     else html += `<div class="gwrap"><table class="gtable lg-t lg-one"><thead><tr><th class="gname">Học sinh</th><th>📌 Bài cô giao</th><th>✨ Tự học thêm</th><th>% đúng</th><th>Thời gian</th></tr></thead><tbody>
       ${did.map(p=>{ const L = U[p.uid], A = L.filter(isAsg), S = L.filter(r=>!isAsg(r)), nb = L.filter(r=>!isBand(r)), c = nb.reduce((a,r)=>a+r.c,0), t = nb.reduce((a,r)=>a+r.t,0), dur = L.reduce((a,r)=>a+(r.dur||0),0);
         return `<tr><td class="gname"><b>${esc(p.name)}</b></td><td>${A.map(r=>chip(r, p.uid)).join('') || '<span class="muted">–</span>'}</td><td>${S.map(r=>chip(r, p.uid)).join('') || '<span class="muted">–</span>'}</td>
