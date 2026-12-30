@@ -6163,7 +6163,7 @@ async function adAdd(){
    Đọc nhật ký làm bài của từng học sinh (students/{uid}/log/{YYYY-MM-a|b}):
    ① Theo ngày  ② Theo bài cô giao  ③ Mạnh – yếu theo dạng bài. Bài tự học cũng được tổng kết. */
 (function(){
-  const LG = window.LG = window.LG || {mode:'grid', n:14, who:'', src:'all', aid:'', cache:{}, err:null, at:0, cls:null};
+  const LG = window.LG = window.LG || {mode:'one', day:'', n:14, who:'', src:'all', aid:'', cache:{}, err:null, at:0, cls:null};
   const pad = n=> String(n).padStart(2,'0');
   const dk = t=>{ const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
   const wk = t=>{ const d = new Date(t); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return 'w' + d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
@@ -6236,24 +6236,30 @@ async function adAdd(){
   /* ---------- khung chung ---------- */
   window.renderLog = async function(){
     const P = $('panel'); css();
+    if(!LG.day) LG.day = dk(Date.now());
     const ppl = people();
     P.innerHTML = `<div class="card lg">
       <div class="lg-bar">
-        <div class="lg-seg">${[['grid','📋 Bảng tổng theo ngày'],['asg','📌 Theo bài cô giao'],['trend','📈 Mạnh – yếu']].map(([k,l])=>`<button class="${LG.mode===k?'on':''}" data-m="${k}">${l}</button>`).join('')}</div>
-        <label>Thời gian <select id="lgN">${[[7,'7 ngày'],[14,'14 ngày'],[30,'30 ngày'],[60,'60 ngày']].map(([v,l])=>`<option value="${v}" ${LG.n==v?'selected':''}>${l}</option>`).join('')}</select></label>
+        <div class="lg-seg">${[['one','📅 Xem từng ngày'],['grid','📋 Bảng tổng nhiều ngày'],['asg','📌 Theo bài cô giao'],['trend','📈 Mạnh – yếu']].map(([k,l])=>`<button class="${LG.mode===k?'on':''}" data-m="${k}">${l}</button>`).join('')}</div>
+        ${LG.mode==='one' ? `<span class="lg-dpick"><button class="btn" id="lgPrev" title="Ngày trước">◀</button><input type="date" id="lgDay" value="${LG.day}" max="${dk(Date.now())}"><button class="btn" id="lgNext" title="Ngày sau">▶</button><button class="btn" id="lgToday">Hôm nay</button></span>` : `<label>Thời gian <select id="lgN">${[[7,'7 ngày'],[14,'14 ngày'],[30,'30 ngày'],[60,'60 ngày']].map(([v,l])=>`<option value="${v}" ${LG.n==v?'selected':''}>${l}</option>`).join('')}</select></label>`}
         <label>Học sinh <select id="lgWho"><option value="">Cả lớp (${ppl.length} em)</option>${ppl.map(p=>`<option value="${esc(p.uid)}" ${LG.who===p.uid?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
         ${LG.mode!=='asg' ? `<label>Loại bài <select id="lgSrc">${[['all','Tất cả'],['asg','📌 Bài cô giao'],['self','✨ Tự học']].map(([v,l])=>`<option value="${v}" ${LG.src===v?'selected':''}>${l}</option>`).join('')}</select></label>` : ''}
         <button class="btn" id="lgRe">↻ Tải lại</button>
       </div><div id="lgBody"><p class="muted">Đang tải kết quả làm bài…</p></div></div>`;
     P.querySelectorAll('[data-m]').forEach(b=> b.onclick = ()=>{ LG.mode = b.dataset.m; renderLog(); });
-    $('lgN').onchange = e=>{ LG.n = +e.target.value; renderLog(); };
+    if($('lgN')) $('lgN').onchange = e=>{ LG.n = +e.target.value; renderLog(); };
+    const shift = k=>{ const [y,m,d] = LG.day.split('-').map(Number), x = new Date(y, m-1, d + k); if(x.getTime() <= Date.now()){ LG.day = dk(x.getTime()); renderLog(); } };
+    if($('lgDay')){ $('lgDay').onchange = e=>{ if(e.target.value){ LG.day = e.target.value; renderLog(); } }; $('lgPrev').onclick = ()=> shift(-1); $('lgNext').onclick = ()=> shift(1); $('lgToday').onclick = ()=>{ LG.day = dk(Date.now()); renderLog(); }; }
     $('lgWho').onchange = e=>{ LG.who = e.target.value; renderLog(); };
     if($('lgSrc')) $('lgSrc').onchange = e=>{ LG.src = e.target.value; renderLog(); };
     $('lgRe').onclick = async ()=>{ await load(true); renderLog(); };
+    if(LG.mode==='one'){ const [y,m,d] = LG.day.split('-').map(Number); const back = Math.ceil((Date.now() - new Date(y, m-1, d).getTime())/864e5) + 1; LG.nSave = LG.nSave || LG.n; LG.n = Math.max(back, 2); }
+    else if(LG.nSave){ LG.n = LG.nSave; LG.nSave = 0; }
     await load(false);
     const B = $('lgBody'); if(!B) return;
     if(LG.err==='rules'){ B.innerHTML = rulesCard(); const c = $('lgRules'); if(c) c.onclick = ()=> navigator.clipboard.writeText(adRules(T.owner || myEmail())).then(()=>{ c.textContent = '✓ Đã copy Rules'; }); return; }
     const all = Object.keys(LG.cache).some(k=> (LG.cache[k].recs||[]).length) || people().some(p=> docRecs(p.uid).length);
+    if(LG.mode==='one') return drawOne(B);
     if(!all){ B.innerHTML = `<div class="lg-empty"><b>Chưa có kết quả làm bài nào trong ${LG.n} ngày qua.</b><br>Nhật ký chi tiết bắt đầu ghi từ bản web 30/12. Học sinh mở web bản mới (chân trang ghi \"bản 30/12\") trên máy đã làm bài là kết quả 45 ngày gần đây trên máy em được đưa lên.</div>`; return; }
     if(LG.mode==='grid' || LG.mode==='day') return drawGrid(B);
     if(LG.mode==='asg') return drawAsg(B);
@@ -6288,6 +6294,24 @@ async function adAdd(){
       </tbody></table></div>`;
     B.querySelectorAll('[data-g]').forEach(td=> td.onclick = ()=>{ const [uid, d] = td.dataset.g.split('|'); const L = recsOf(uid).filter(passSrc).filter(r=> r.d===d).sort((a,b)=> a.at-b.at); const p = people().find(x=>x.uid===uid) || {name:''};
       modal(`<h3 style="margin:0 0 4px">${esc(p.name)} · ${dlab(d)}</h3><p class="muted" style="margin:0 0 10px">${L.length} bài · 📌 = bài cô giao, ✨ = em tự học thêm. Bấm vào bài để xem từng câu.</p><div class="lg-att">${L.map(r=> chip(r, uid)).join('')}</div>`, m=> bindChips(m)); });
+  }
+
+  /* ---------- Xem 1 ngày ---------- */
+  function drawOne(B){
+    const d = LG.day, ppl = who(), U = {};
+    ppl.forEach(p=>{ const L = recsOf(p.uid).filter(passSrc).filter(r=> r.d===d).sort((a,b)=> a.at - b.at); if(L.length) U[p.uid] = L; });
+    const did = ppl.filter(p=> U[p.uid]), none = ppl.filter(p=> !U[p.uid]);
+    const rs = did.flatMap(p=> U[p.uid]), asgN = rs.filter(isAsg).length;
+    let html = `<div class="lg-dayhead"><b>📅 ${dlab(d)}/${d.slice(0,4)}</b><span>${did.length}/${ppl.length} em có làm bài · ${rs.length} bài (📌 cô giao ${asgN} · ✨ tự học ${rs.length - asgN})</span></div>`;
+    if(!did.length) html += `<div class="lg-empty">Ngày này chưa có em nào làm bài${LG.who ? '' : ''}.<br><span class="muted">Kết quả chỉ có từ khi học sinh mở web bản 30/12 trở đi. Bấm ◀ để xem ngày trước.</span></div>`;
+    else html += `<div class="gwrap"><table class="gtable lg-t lg-one"><thead><tr><th class="gname">Học sinh</th><th>📌 Bài cô giao</th><th>✨ Tự học thêm</th><th>% đúng</th><th>Thời gian</th></tr></thead><tbody>
+      ${did.map(p=>{ const L = U[p.uid], A = L.filter(isAsg), S = L.filter(r=>!isAsg(r)), nb = L.filter(r=>!isBand(r)), c = nb.reduce((a,r)=>a+r.c,0), t = nb.reduce((a,r)=>a+r.t,0), dur = L.reduce((a,r)=>a+(r.dur||0),0);
+        return `<tr><td class="gname"><b>${esc(p.name)}</b></td><td>${A.map(r=>chip(r, p.uid)).join('') || '<span class="muted">–</span>'}</td><td>${S.map(r=>chip(r, p.uid)).join('') || '<span class="muted">–</span>'}</td>
+          <td style="white-space:nowrap"><b style="color:${col(t?Math.round(c/t*100):null)}">${t ? Math.round(c/t*100) + '%' : '–'}</b>${t ? `<br><small class="muted">${c}/${t} câu</small>` : ''}</td><td style="white-space:nowrap">${minTxt(dur) || '–'}</td></tr>`; }).join('')}
+      </tbody></table></div>`;
+    if(none.length && !LG.who) html += `<p class="lg-none">⚪ Chưa làm bài ngày này (${none.length} em): ${none.map(p=> esc(p.name)).join(', ')}</p>`;
+    B.innerHTML = `<div class="lg-help">Chọn ngày ở ô lịch (hoặc bấm ◀ ▶). Bấm vào từng bài để xem em làm đúng / sai câu nào.</div>` + html;
+    bindChips(B);
   }
 
   /* ---------- ① Theo ngày (chi tiết) ---------- */
@@ -6424,7 +6448,7 @@ async function adAdd(){
     .lg-score{display:inline-flex;gap:10px;align-items:baseline;border-radius:12px;padding:8px 14px;margin-bottom:10px;font-size:15px}.lg-score b{font-size:22px}
     .lg-dt tr.ok td{background:#f3fbf6}.lg-dt tr.no td{background:#fff3f3}.lg-dt td{font-size:14px}
     .lg-bar2{display:inline-block;width:120px;height:9px;background:#f0ebe6;border-radius:6px;overflow:hidden;vertical-align:middle}.lg-bar2 i{display:block;height:100%}
-    .lg-help{background:#fff8e6;border:1px solid #f3dfa8;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:1.5}.lg-g td,.lg-g th{text-align:center;padding:6px 4px}.lg-g th{font-size:12.5px;line-height:1.2}.lg-gc{cursor:pointer;min-width:58px}.lg-gc b{font-size:15px}.lg-gc small{display:block;font-size:11px;color:#555}.lg-gc:hover{outline:2px solid #BB0000}.lg-g0{background:#fafafa}.lg-sw h3{margin-top:0}.lg-sw p{margin:8px 0}.lg-att{display:flex;flex-direction:column;align-items:flex-start}`;
+    .lg-one{table-layout:fixed;width:100%}.lg-one th:nth-child(1){width:15%}.lg-one th:nth-child(2),.lg-one th:nth-child(3){width:35%}.lg-one th:nth-child(4){width:8%}.lg-one th:nth-child(5){width:7%}.lg-one .lg-chip .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-dpick{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}.lg-dpick .btn{white-space:nowrap}.lg-t td{white-space:normal}.lg-t td .lg-chip{display:flex;width:100%;box-sizing:border-box}.lg-t td .lg-chip .n{flex:1;max-width:none;white-space:normal}.lg-dpick input{border:1.5px solid #e2d8c9;border-radius:10px;padding:6px 10px;font:inherit;font-weight:700}.lg-dayhead{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:0 0 10px;font-size:18px}.lg-dayhead span{font-size:14.5px;color:#555}.lg-none{color:#777;margin:10px 2px;line-height:1.6}.lg-help{background:#fff8e6;border:1px solid #f3dfa8;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:1.5}.lg-g td,.lg-g th{text-align:center;padding:6px 4px}.lg-g th{font-size:12.5px;line-height:1.2}.lg-gc{cursor:pointer;min-width:58px}.lg-gc b{font-size:15px}.lg-gc small{display:block;font-size:11px;color:#555}.lg-gc:hover{outline:2px solid #BB0000}.lg-g0{background:#fafafa}.lg-sw h3{margin-top:0}.lg-sw p{margin:8px 0}.lg-att{display:flex;flex-direction:column;align-items:flex-start}`;
     document.head.appendChild(s);
   }
 })();
