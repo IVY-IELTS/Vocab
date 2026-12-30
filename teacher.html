@@ -6341,7 +6341,10 @@ async function adAdd(){
     ppl.forEach(p=>{ const L = recsOf(p.uid).filter(passSrc).filter(r=> r.d===d).sort((a,b)=> a.at - b.at); if(L.length) U[p.uid] = L; });
     const did = ppl.filter(p=> U[p.uid]), none = ppl.filter(p=> !U[p.uid]);
     const rs = did.flatMap(p=> U[p.uid]), asgN = rs.filter(isAsg).length;
-    let html = `<div class="lg-dayhead"><b>📅 ${dlab(d)}/${d.slice(0,4)}</b><span>${did.length}/${ppl.length} em có làm bài · ${rs.length} bài (📌 cô giao ${asgN} · ✨ tự học ${rs.length - asgN})</span></div>`;
+    const A1 = (T.assignments||[]).filter(a=> dk(asgStart(a))===d), A2 = (T.assignments||[]).filter(a=> a.due===d && !A1.includes(a));
+    let asgHtml = `<h3 class="lg-sec">📌 Bài cô giao ngày ${dlab(d)}</h3>` + (A1.length ? A1.map(a=> asgCard(a, ppl)).join('') : `<p class="muted">Ngày này cô không giao bài mới.</p>`)
+      + (A2.length ? `<h3 class="lg-sec">⏰ Bài đến hạn nộp ngày ${dlab(d)}</h3>` + A2.map(a=> asgCard(a, ppl)).join('') : '');
+    let html = `<h3 class="lg-sec">👀 Học sinh làm gì trong ngày ${dlab(d)}</h3><div class="lg-dayhead"><b>📅 ${dlab(d)}/${d.slice(0,4)}</b><span>${did.length}/${ppl.length} em có làm bài · ${rs.length} bài (📌 cô giao ${asgN} · ✨ tự học ${rs.length - asgN})</span></div>`;
     if(!did.length) html += `<div class="lg-empty">Ngày này chưa có em nào làm bài${LG.who ? '' : ''}.<br><span class="muted">Bấm ◀ để xem ngày trước. Bài làm trước 30/12 chỉ có điểm tổng; từ 30/12 có chi tiết từng câu.</span></div>`;
     else html += `<div class="gwrap"><table class="gtable lg-t lg-one"><thead><tr><th class="gname">Học sinh</th><th>📌 Bài cô giao</th><th>✨ Tự học thêm</th><th>% đúng</th><th>Thời gian</th></tr></thead><tbody>
       ${did.map(p=>{ const L = U[p.uid], A = L.filter(isAsg), S = L.filter(r=>!isAsg(r)), nb = L.filter(r=>!isBand(r)), c = nb.reduce((a,r)=>a+r.c,0), t = nb.reduce((a,r)=>a+r.t,0), dur = L.reduce((a,r)=>a+(r.dur||0),0);
@@ -6349,8 +6352,8 @@ async function adAdd(){
           <td style="white-space:nowrap"><b style="color:${col(t?Math.round(c/t*100):null)}">${t ? Math.round(c/t*100) + '%' : '–'}</b>${t ? `<br><small class="muted">${c}/${t} câu</small>` : ''}</td><td style="white-space:nowrap">${minTxt(dur) || '–'}</td></tr>`; }).join('')}
       </tbody></table></div>`;
     if(none.length && !LG.who) html += `<p class="lg-none">⚪ Chưa làm bài ngày này (${none.length} em): ${none.map(p=> esc(p.name)).join(', ')}</p>`;
-    B.innerHTML = `<div class="lg-help">Chọn ngày ở ô lịch (hoặc bấm ◀ ▶). Bấm vào từng bài để xem em làm đúng / sai câu nào.</div>` + html;
-    bindChips(B);
+    B.innerHTML = `<div class="lg-help">Chọn ngày ở ô lịch (hoặc bấm ◀ ▶). Phần trên: <b>bài cô giao</b> ngày đó và kết quả từng em. Phần dưới: <b>mọi bài em đã làm</b> trong ngày (cả tự học). Bấm vào ô / bài để xem đúng – sai từng câu.</div>` + asgHtml + html;
+    bindChips(B); bindAsgCells(B);
   }
 
   /* ---------- ① Theo ngày (chi tiết) ---------- */
@@ -6374,28 +6377,48 @@ async function adAdd(){
   }
 
   /* ---------- ② Theo bài cô giao ---------- */
+  const asgTitle = x=> x.title || (x.topicIds||[]).map(id=>{ try{ return topicName(id); }catch(e){ return id; } }).join(', ') || asgItems(x).map(asgItemName).slice(0,3).join(', ');
+  const asgStart = a=> (typeof asgOpenAt==='function' ? asgOpenAt(a) : 0) || crt(a);
+  const asgEnd = a=>{ if(!a.due) return 0; const [y,m,d] = a.due.split('-').map(Number); const [hh,mm] = String(a.dueTime || '23:59').split(':').map(Number); return new Date(y, m-1, d, hh||23, mm==null?59:mm).getTime(); };
+  /* các lượt làm của 1 em cho 1 phần của bài giao (tính từ lúc cô giao) */
+  function asgRecs(a, uid, it){
+    const st = asgStart(a) - 60000, tids = a.topicIds || [];
+    return recsOf(uid).filter(r=>{ if(r.at < st || !itemMatch(it, r)) return false;
+      const topicBound = !/:/.test(r.it || '') || /^(game|act):/.test(r.it || '');
+      return !(topicBound && tids.length && r.tid && !tids.includes(r.tid)); });
+  }
+  function asgCard(a, ppl){
+    const its = asgItems(a), end = asgEnd(a);
+    const cell = (uid, it)=>{
+      const rs = asgRecs(a, uid, it);
+      if(!rs.length) return {html: `<td class="lg-c0">${end && Date.now() > end ? '❌ chưa làm' : 'chưa làm'}</td>`, best: 0, done: false};
+      const band = rs.some(isBand), best = band ? Math.max(...rs.map(r=>r.c)) : Math.max(...rs.map(r=> r.p||0)), bp = band ? Math.round(best/9*100) : best;
+      const first = rs[rs.length-1], late = end && first.at > end;
+      return {best: bp, done: bp >= 80, html: `<td class="lg-c" data-ac="${esc(a.id)}|${esc(uid)}|${esc(it)}" style="background:${bg(bp)}"><b style="color:${col(bp)}">${band ? 'Band ' + best : best + '%'}</b><small>${rs.length} lượt${late ? ' · <span style="color:#b91c1c">nộp muộn</span>' : ''}</small></td>`};
+    };
+    const rows = ppl.map(p=>{ const cs = its.map(it=> cell(p.uid, it)), avg = its.length ? Math.round(cs.reduce((x,c)=> x + c.best, 0)/its.length) : 0; return {p, cs, avg, ok: cs.every(c=> c.done)}; });
+    const nDone = rows.filter(r=> r.ok).length, nNone = rows.filter(r=> r.cs.every(c=> !c.best)).length;
+    return `<div class="lg-acard"><div class="lg-ahead"><b>📌 ${esc(asgTitle(a))}</b><span>Giao ${(()=>{ const t = asgStart(a); return t ? dlab(dk(t)) + ' ' + hm(t) : ''; })()}${a.due ? ' · hạn ' + dlab(a.due) + (a.dueTime ? ' ' + esc(a.dueTime) : '') : ''}</span>
+        <span class="lg-asum">✅ ${nDone} em xong · ⏳ ${ppl.length - nDone - nNone} đang làm · ⚪ ${nNone} chưa làm</span></div>
+      ${a.note ? `<div class="muted" style="margin:2px 0 6px">📝 ${esc(a.note)}</div>` : ''}
+      <div class="lg-its">Gồm: ${its.map(it=> `<span>${esc(asgItemName(it))}</span>`).join('')}</div>
+      <div class="gwrap"><table class="gtable lg-t"><thead><tr><th class="gname">Học sinh</th>${its.map(it=>`<th class="lg-ah">${esc(asgItemName(it))}</th>`).join('')}<th>Trung bình</th></tr></thead><tbody>
+      ${rows.sort((x,y)=> y.avg - x.avg).map(R=> `<tr><td class="gname"><b>${esc(R.p.name)}</b></td>${R.cs.map(c=>c.html).join('')}<td><b style="color:${col(R.avg)}">${R.avg}%</b>${R.ok ? ' ✅' : ''}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+  }
+  function bindAsgCells(root){
+    root.querySelectorAll('[data-ac]').forEach(td=> td.onclick = ()=>{ const [aid, uid, it] = td.dataset.ac.split('|'); const a = (T.assignments||[]).find(x=> x.id===aid); if(!a) return;
+      const rs = asgRecs(a, uid, it); if(rs.length===1) return detail(uid, rs[0]); attempts(uid, asgItemName(it), rs); });
+  }
   function drawAsg(B){
-    const L = (T.assignments||[]).slice().sort((a,b)=> crt(b) - crt(a));
+    const L = (T.assignments||[]).slice().sort((a,b)=> asgStart(b) - asgStart(a));
     if(!L.length){ B.innerHTML = '<div class="lg-empty">Lớp chưa có bài giao nào.</div>'; return; }
     if(!LG.aid || !L.some(a=>a.id===LG.aid)) LG.aid = L[0].id;
-    const a = L.find(x=> x.id===LG.aid), its = asgItems(a), ppl = who();
-    const title = x=> x.title || (x.topicIds||[]).map(id=>{ try{ return topicName(id); }catch(e){ return id; } }).join(', ') || asgItems(x).map(asgItemName).slice(0,3).join(', ');
-    const cell = (uid, it)=>{
-      const rs = recsOf(uid).filter(r=> asgOf(r) && asgOf(r).id===a.id && itemMatch(it, r));
-      if(!rs.length) return {html: '<td class="lg-c0">chưa làm</td>', best: null};
-      const band = rs.some(isBand), best = band ? Math.max(...rs.map(r=>r.c)) : Math.max(...rs.map(r=> r.p||0));
-      const first = rs[rs.length-1];
-      return {best: band ? Math.round(best/9*100) : best, html: `<td class="lg-c" data-ac="${esc(uid)}|${esc(it)}" style="background:${bg(band?best/9*100:best)}"><b style="color:${col(band?best/9*100:best)}">${band ? 'Band ' + best : best + '%'}</b><small>${rs.length} lượt · lần đầu ${band ? first.c : (first.p||0) + '%'}</small></td>`};
-    };
-    B.innerHTML = `<label class="lg-asgsel">Bài giao <select id="lgAid">${L.map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?'selected':''}>${esc(title(x)).slice(0,90)}${x.due ? ' · hạn ' + esc(x.due) : ''}</option>`).join('')}</select></label>
-      <p class="muted" style="margin:6px 0 10px">Ô = điểm cao nhất của em ở phần đó (kèm số lượt làm và điểm lần đầu). Bấm ô để xem từng lượt và từng câu đúng / sai.</p>
-      <div class="gwrap"><table class="gtable lg-t"><thead><tr><th class="gname">Học sinh</th>${its.map(it=>`<th class="lg-ah">${esc(asgItemName(it))}</th>`).join('')}<th>Trung bình</th></tr></thead><tbody>
-      ${ppl.map(p=>{ const cs = its.map(it=> cell(p.uid, it)), vals = cs.map(c=> c.best||0), avg = its.length ? Math.round(vals.reduce((x,y)=>x+y,0)/its.length) : 0;
-        return `<tr><td class="gname"><b>${esc(p.name)}</b></td>${cs.map(c=>c.html).join('')}<td><b style="color:${col(avg)}">${avg}%</b></td></tr>`; }).join('')}
-      </tbody></table></div>`;
+    const a = L.find(x=> x.id===LG.aid);
+    B.innerHTML = `<label class="lg-asgsel">Bài giao <select id="lgAid">${L.map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?'selected':''}>${esc(asgTitle(x)).slice(0,90)}${x.due ? ' · hạn ' + esc(x.due) : ''}</option>`).join('')}</select></label>
+      <p class="muted" style="margin:6px 0 10px">Ô = điểm cao nhất của em ở phần đó, tính từ lúc cô giao. Bấm ô để xem từng lượt và từng câu đúng / sai.</p>` + asgCard(a, who());
     $('lgAid').onchange = e=>{ LG.aid = e.target.value; drawAsg(B); };
-    B.querySelectorAll('[data-ac]').forEach(td=> td.onclick = ()=>{ const [uid, it] = td.dataset.ac.split('|'); const rs = recsOf(uid).filter(r=> asgOf(r) && asgOf(r).id===a.id && itemMatch(it, r));
-      if(rs.length===1) return detail(uid, rs[0]); attempts(uid, asgItemName(it), rs); });
+    bindAsgCells(B);
   }
   function attempts(uid, name, rs){
     const p = people().find(x=>x.uid===uid) || {name:''};
@@ -6487,7 +6510,7 @@ async function adAdd(){
     .lg-score{display:inline-flex;gap:10px;align-items:baseline;border-radius:12px;padding:8px 14px;margin-bottom:10px;font-size:15px}.lg-score b{font-size:22px}
     .lg-dt tr.ok td{background:#f3fbf6}.lg-dt tr.no td{background:#fff3f3}.lg-dt td{font-size:14px}
     .lg-bar2{display:inline-block;width:120px;height:9px;background:#f0ebe6;border-radius:6px;overflow:hidden;vertical-align:middle}.lg-bar2 i{display:block;height:100%}
-    .lg-one{table-layout:fixed;width:100%}.lg-one th:nth-child(1){width:15%}.lg-one th:nth-child(2),.lg-one th:nth-child(3){width:35%}.lg-one th:nth-child(4){width:8%}.lg-one th:nth-child(5){width:7%}.lg-one .lg-chip .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-dpick{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}.lg-dpick .btn{white-space:nowrap}.lg-t td{white-space:normal}.lg-t td .lg-chip{display:flex;width:100%;box-sizing:border-box}.lg-t td .lg-chip .n{flex:1;max-width:none;white-space:normal}.lg-dpick input{border:1.5px solid #e2d8c9;border-radius:10px;padding:6px 10px;font:inherit;font-weight:700}.lg-dayhead{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:0 0 10px;font-size:18px}.lg-dayhead span{font-size:14.5px;color:#555}.lg-none{color:#777;margin:10px 2px;line-height:1.6}.lg-help{background:#fff8e6;border:1px solid #f3dfa8;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:1.5}.lg-g td,.lg-g th{text-align:center;padding:6px 4px}.lg-g th{font-size:12.5px;line-height:1.2}.lg-gc{cursor:pointer;min-width:58px}.lg-gc b{font-size:15px}.lg-gc small{display:block;font-size:11px;color:#555}.lg-gc:hover{outline:2px solid #BB0000}.lg-g0{background:#fafafa}.lg-sw h3{margin-top:0}.lg-sw p{margin:8px 0}.lg-att{display:flex;flex-direction:column;align-items:flex-start}`;
+    .lg-one{table-layout:fixed;width:100%}.lg-one th:nth-child(1){width:15%}.lg-one th:nth-child(2),.lg-one th:nth-child(3){width:35%}.lg-one th:nth-child(4){width:8%}.lg-one th:nth-child(5){width:7%}.lg-one .lg-chip .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-sec{margin:18px 0 8px;font-size:18px}.lg-acard{border:1.5px solid #f0d6d6;border-radius:14px;padding:12px;margin:0 0 12px;background:#fffdfc}.lg-ahead{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:4px}.lg-ahead b{font-size:16px}.lg-ahead span{color:#555;font-size:14px}.lg-asum{margin-left:auto;font-weight:700}.lg-its{margin:4px 0 8px;font-size:13.5px;color:#555}.lg-its span{display:inline-block;background:#f4eef9;border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0}.lg-dpick{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}.lg-dpick .btn{white-space:nowrap}.lg-t td{white-space:normal}.lg-t td .lg-chip{display:flex;width:100%;box-sizing:border-box}.lg-t td .lg-chip .n{flex:1;max-width:none;white-space:normal}.lg-dpick input{border:1.5px solid #e2d8c9;border-radius:10px;padding:6px 10px;font:inherit;font-weight:700}.lg-dayhead{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:0 0 10px;font-size:18px}.lg-dayhead span{font-size:14.5px;color:#555}.lg-none{color:#777;margin:10px 2px;line-height:1.6}.lg-help{background:#fff8e6;border:1px solid #f3dfa8;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:1.5}.lg-g td,.lg-g th{text-align:center;padding:6px 4px}.lg-g th{font-size:12.5px;line-height:1.2}.lg-gc{cursor:pointer;min-width:58px}.lg-gc b{font-size:15px}.lg-gc small{display:block;font-size:11px;color:#555}.lg-gc:hover{outline:2px solid #BB0000}.lg-g0{background:#fafafa}.lg-sw h3{margin-top:0}.lg-sw p{margin:8px 0}.lg-att{display:flex;flex-direction:column;align-items:flex-start}`;
     document.head.appendChild(s);
   }
 })();
