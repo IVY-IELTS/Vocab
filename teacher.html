@@ -1395,7 +1395,7 @@ const TABS2 = [
 ];
 const RP_DETAIL = [['cam','🎯 Đề IVY Cam'],['spx','🎤 Thi Speaking'],['wt1','✍️ Writing Task 1'],['wt2','📝 Writing Task 2'],['wt2f','🏁 Task 2 cuối khóa'],['pw','✏️ Pre-Writing'],['bk','📘 Bài tập giáo trình'],['aisp','🤖 Luyện nói AI'],['aifc','🔮 Speaking Forecast'],['rdres','📝 Bài làm Reading'],['week','📆 Báo cáo tuần'],['card','📄 Phiếu báo cáo từng em']];
 const SUBS = {
-  report:   [['log','📒 Kết quả làm bài'],['dayrep','📅 Theo ngày (cũ)'],['lms','🎯 Theo kỹ năng'],['detail','📁 Chi tiết & chấm bài']],
+  report:   [['log','📒 Kết quả làm bài'],['detail','📁 Chấm bài Writing / Speaking']],
   rw:       [['stars','⭐ Sao thưởng & tổng kết tháng'],['rw','🎁 Xu, quà & lời nhắn']],
   people:   [['list','👩‍🎓 Danh sách học sinh'],['acc','🔑 Tài khoản & mã']],
   settings: [['cls','⚙️ Lớp này'],['all','🏫 Tất cả các lớp']]
@@ -1414,7 +1414,7 @@ function goTab(t, sub){ T.tab = t; if(sub) T.sub[t] = sub; $('tabs').querySelect
 render = function(){
   const P = $('panel'), S = $('subtabs');
   const tip = document.getElementById('prTip'); if(tip) tip.style.display = 'none';
-  if(T.tab==='report' && !['log','dayrep','lms','detail'].includes(T.sub.report)){ if(RP_DETAIL.some(x=>x[0]===T.sub.report)){ T.sub.det = T.sub.report; T.sub.report = 'detail'; } else T.sub.report = 'dayrep'; }
+  if(T.tab==='report' && !['log','detail'].includes(T.sub.report)){ if(RP_DETAIL.some(x=>x[0]===T.sub.report)){ T.sub.det = T.sub.report; T.sub.report = 'detail'; } else T.sub.report = 'log'; }
   if(T.tab==='book'){ T.tab = 'report'; T.sub.report = 'dayrep'; }
   const subs = SUBS[T.tab];
   S.innerHTML = subs && T.cls ? subs.map(([k,l])=>`<button class="gchip${T.sub[T.tab]===k?' on':''}" data-sub="${k}">${l}</button>`).join('') : '';
@@ -3976,8 +3976,10 @@ function renderAssign(){
     modal(`<div style="display:flex;align-items:center"><h2 style="flex:1">${esc(a.title || 'Bài đã giao')}</h2><button class="btn small" onclick="closeModal()">Đóng</button></div>
       <p class="muted">${(a.topicIds||[]).map(topicName).map(esc).join(' · ')} — hạn ${esc(asgDueTxt(a))}</p>
       <div class="tscroll"><table><thead><tr><th>Học sinh</th><th>Tổng</th>${its.map(it=>`<th>${esc(asgItemName(it))}</th>`).join('')}<th>Hạn của em</th><th>Trạng thái</th></tr></thead><tbody>
-      ${rows.map(({s,p,d})=>`<tr><td>${esc(s.name)}</td><td>${bar(p)}</td>${its.map(it=>{ const x = d.find(y=>y.it===it); return `<td>${x==null ? '<span class="muted">—</span>' : `<span class="gv ${grCls(x.v, true)}">${x.v}%</span>`}</td>`; }).join('')}<td>${esc(asgDueTxt(asgEff(a, s.uid)))}${asgEff(a, s.uid).extended?' <span class="pill g">gia hạn</span>':''}</td><td>${p>=80?'<span class="pill g">Hoàn thành</span>':asgOver(asgEff(a, s.uid))?'<span class="pill r">Chưa xong · trễ hạn</span>':p>0?'<span class="pill y">Đang làm</span>':'<span class="pill n">Chưa làm</span>'}</td></tr>`).join('')}
-      </tbody></table></div><p class="muted">Game: 100% khi chơi xong ít nhất 1 lượt. Practice: % làm đúng. Learn/Review: % số từ. Đề Writing, thi Speaking, đề Cam: 100% khi em đã nộp. Tổng ≥ 80% là hoàn thành.</p>`);
+      ${rows.map(({s,p,d})=>`<tr><td><a class="lgs" data-lgs="${esc(a.id)}|${esc(s.uid)}" title="Xem các bài em đã làm">${esc(s.name)} 🔍</a></td><td>${bar(p)}</td>${its.map(it=>{ const x = d.find(y=>y.it===it); return `<td class="lgc" data-lgc="${esc(a.id)}|${esc(s.uid)}|${esc(it)}" title="Bấm để xem em làm đúng / sai câu nào">${x==null ? '<span class="muted">—</span>' : `<span class="gv ${grCls(x.v, true)}">${x.v}%</span>`}</td>`; }).join('')}<td>${esc(asgDueTxt(asgEff(a, s.uid)))}${asgEff(a, s.uid).extended?' <span class="pill g">gia hạn</span>':''}</td><td>${p>=80?'<span class="pill g">Hoàn thành</span>':asgOver(asgEff(a, s.uid))?'<span class="pill r">Chưa xong · trễ hạn</span>':p>0?'<span class="pill y">Đang làm</span>':'<span class="pill n">Chưa làm</span>'}</td></tr>`).join('')}
+      </tbody></table></div><p class="muted">Game: 100% khi chơi xong ít nhất 1 lượt. Practice: % làm đúng. Learn/Review: % số từ. Đề Writing, thi Speaking, đề Cam: 100% khi em đã nộp. Tổng ≥ 80% là hoàn thành.</p><p class="muted">🔍 Bấm vào <b>tên em</b> để xem mọi lượt em làm bài này, hoặc bấm vào <b>ô %</b> để xem em làm đúng / sai từng câu.</p>`);
+    document.querySelectorAll('[data-lgc]').forEach(td=>{ td.style.cursor = 'pointer'; td.onclick = ()=>{ const [aid, uid, it] = td.dataset.lgc.split('|'); window.lgAsgCell && lgAsgCell(aid, uid, it); }; });
+    document.querySelectorAll('[data-lgs]').forEach(x=>{ x.style.cursor = 'pointer'; x.onclick = ()=>{ const [aid, uid] = x.dataset.lgs.split('|'); window.lgAsgStu && lgAsgStu(aid, uid); }; });
   });
 }
 
@@ -6217,23 +6219,30 @@ async function adAdd(){
     let D = null; try{ D = JSON.parse(LZString.decompressFromBase64(z)); }catch(e){}
     const R = [], add = (at, it, tid, nm, ty, c, t, sk, det, x)=>{ if(!at || !(t > 0 || x)) return; R.push({at, d: dk(at), it, tid: tid||'', nm, ty, c: +c||0, t: +t||0, p: t ? Math.round(c/t*100) : null, sk: sk || (tid ? skOfTid(tid) : ''), dur: 0, aid: '', det: det||[], x: Object.assign({old:1}, x||{})}); };
     const nmIt = it=>{ try{ return asgItemName(it); }catch(e){ return it; } };
-    if(D){
+    if(D){ try{
       (D.gameLog||[]).forEach(g=> add(g.at, 'game:'+g.game, g.topic, '🎮 ' + (GN[g.game] || g.game) + ' · ' + tn(g.topic), 'Game từ vựng', g.correct, g.total));
+      }catch(e){} try{
       (D.reviewLog||[]).forEach(g=> add(g.at, 'review', g.scope==='all' ? '' : g.scope, '🔁 Ôn tập' + (g.scope && g.scope!=='all' ? ' · ' + tn(g.scope) : ''), 'Ôn tập từ', g.correct, g.total));
+      }catch(e){} try{
       Object.entries(D.practiceScores||{}).forEach(([tid, o])=> Object.entries(o||{}).forEach(([id, q])=>{ if(q) add(q.at, 'act:'+id, tid, '🧩 ' + (AN[id] || id) + ' · ' + tn(tid), AN[id] || id, q.correct, q.total); }));
+      }catch(e){} try{
       Object.entries(D.readTasks||{}).forEach(([tid, o])=> Object.entries(o||{}).forEach(([part, ps])=> Object.entries(ps||{}).forEach(([pid, x])=>{
         const PN = {pre:'Pre-', post:'Post-', test:'Kiểm tra '}, sk = skOfTid(tid), ty = (PN[part]||part) + (sk==='listening' ? 'Listening' : 'Reading');
         const seenAt = new Set();
         [x && x.first, x && x.last].forEach(r=>{ if(!r || !r.at || seenAt.has(r.at) || r.end==='abandoned') return; seenAt.add(r.at);
           const det = (r.ans||[]).filter(a=> a && a.k!=='open').map((a,i)=>({q: 'Câu ' + (i+1), a: '', r: '', ok: a.ok ? 1 : 0, ty}));
           add(r.at, part, tid, '📄 ' + ty + ' · ' + tn(tid), ty, r.sc, r.tot, sk, det); }); })));
+      }catch(e){} try{
       Object.entries(D.camRes||{}).forEach(([id, o])=>{ const sk = id.split('|')[1]==='r' ? 'reading' : 'listening', p = id.split('|')[2] || '';
         const ty = /^k/.test(p) ? 'Cam – Ghép từ vựng' : /^d\ds/.test(p) ? 'Cam – Dictation' : /^v/.test(p) ? 'Cam – Từ vựng' : /full/.test(p) ? 'Cam – Full test' : 'Cam – Làm đề';
         if(/^d\d$/.test(p)) return; const seenAt = new Set();
         [o && o.first, o && o.last].forEach(r=>{ if(!r || !r.at || seenAt.has(r.at)) return; seenAt.add(r.at); add(r.at, 'cam:'+id, '', nmIt('cam:'+id), ty, r.c, r.t, sk, [], r.band!=null ? {band: r.band} : null); }); });
+      }catch(e){} try{
       [['bk','bk:','Bài tập giáo trình',''],['pw','pw:','Pre-Writing','writing']].forEach(([k, pre, ty, sk])=> Object.entries(D[k]||{}).forEach(([id, o])=>{ const seenAt = new Set();
         [o && o.first, o && o.last].forEach(r=>{ if(!r || !r.at || seenAt.has(r.at)) return; seenAt.add(r.at); add(r.at, pre+id, '', nmIt(pre+id), ty, r.sc, r.max, sk || (/^L/.test(id) ? 'listening' : 'reading')); }); }));
+      }catch(e){} try{
       [['wt1','Writing Task 1'],['wt2','Writing Task 2'],['wt2f','Writing Task 2 (cuối khoá)']].forEach(([k, ty])=> Object.entries(D[k]||{}).forEach(([id, o])=>{ if(o && o.at && o.res && o.res.overall!=null) add(o.at, k+':'+id, '', '✍️ ' + nmIt(k+':'+id), ty, o.res.overall, 9, 'writing', Object.entries(o.res.bands||{}).map(([b,v])=>({q: 'Writing – ' + b, a: 'Band ' + v, r: '', ok: v>=5, ty: 'Writing – ' + b})), {band: o.res.overall}); }));
+      }catch(e){}
     }
     BLC[uid] = {z, r: R}; return R;
   }
@@ -6298,11 +6307,15 @@ async function adAdd(){
     const B = $('lgBody'); if(!B) return;
     if(LG.err==='rules'){ B.innerHTML = rulesCard(); const c = $('lgRules'); if(c) c.onclick = ()=> navigator.clipboard.writeText(adRules(T.owner || myEmail())).then(()=>{ c.textContent = '✓ Đã copy Rules'; }); return; }
     const all = Object.keys(LG.cache).some(k=> (LG.cache[k].recs||[]).length) || people().some(p=> recsOf(p.uid).length);
-    if(LG.mode==='one') return drawOne(B);
+    try{
+      const ppl0 = people(), nb = ppl0.filter(p=>{ const st = (T.students||[]).find(x=> x.uid===p.uid); return st && st.blob; }).length, ni = ppl0.filter(p=>{ const st = (T.students||[]).find(x=> x.uid===p.uid); return st && st.ivlog; }).length, nr = ppl0.reduce((a,p)=> a + recsOf(p.uid).length, 0);
+      P.insertAdjacentHTML('beforeend', `<p class="muted" style="font-size:12px;margin:6px 4px">🔧 Kiểm tra: ${ppl0.length} em · ${nb} em có dữ liệu cũ · ${ni} em có nhật ký mới · ${nr} lượt làm bài tìm thấy · ${(T.assignments||[]).length} bài giao · ${typeof LZString!=='undefined' ? 'LZ ok' : 'LZ chưa tải'}${LG.denied ? ' · log chặn' : ''}</p>`);
+      if(LG.mode==='one') return drawOne(B);
     if(!all){ B.innerHTML = `<div class="lg-empty"><b>Chưa có kết quả làm bài nào trong ${LG.n} ngày qua.</b><br>Nhật ký chi tiết bắt đầu ghi từ bản web 30/12. Học sinh mở web bản mới (chân trang ghi \"bản 30/12\") trên máy đã làm bài là kết quả 45 ngày gần đây trên máy em được đưa lên.</div>`; return; }
     if(LG.mode==='grid' || LG.mode==='day') return drawGrid(B);
     if(LG.mode==='asg') return drawAsg(B);
     return drawTrend(B);
+    }catch(e){ B.innerHTML = `<div class="lg-empty" style="border-color:#f5a3a3;background:#fff5f5"><b>Có lỗi khi hiển thị.</b><br>Cô chụp màn hình khung này gửi Claude nhé.<br><code style="font-size:12px">${esc(String(e && (e.stack || e.message) || e)).slice(0, 400)}</code></div>`; }
   };
   function rulesCard(){
     return `<div class="lg-empty" style="text-align:left;border-color:#f0bf5a;background:#fff8e6">
@@ -6410,6 +6423,18 @@ async function adAdd(){
     root.querySelectorAll('[data-ac]').forEach(td=> td.onclick = ()=>{ const [aid, uid, it] = td.dataset.ac.split('|'); const a = (T.assignments||[]).find(x=> x.id===aid); if(!a) return;
       const rs = asgRecs(a, uid, it); if(rs.length===1) return detail(uid, rs[0]); attempts(uid, asgItemName(it), rs); });
   }
+  /* gọi từ tab Giao bài */
+  async function ready(){ css(); if(typeof LZString==='undefined'){ try{ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js'); }catch(e){} }
+    const a0 = Math.min(...(T.assignments||[]).map(asgStart).filter(Boolean), Date.now()); LG.n = Math.max(LG.n, Math.ceil((Date.now() - a0)/864e5) + 1); await load(false); }
+  window.lgAsgCell = async function(aid, uid, it){ await ready(); const a = (T.assignments||[]).find(x=> x.id===aid); if(!a) return;
+    const rs = asgRecs(a, uid, it); const p = people().find(x=>x.uid===uid) || {name:''};
+    if(!rs.length) return modal(`<h3 style="margin:0 0 6px">${esc(p.name)} · ${esc(asgItemName(it))}</h3><p>Em chưa làm phần này kể từ lúc cô giao.</p>`);
+    if(rs.length===1) return detail(uid, rs[0]); attempts(uid, asgItemName(it), rs); };
+  window.lgAsgStu = async function(aid, uid){ await ready(); const a = (T.assignments||[]).find(x=> x.id===aid); if(!a) return;
+    const its = asgItems(a), p = people().find(x=>x.uid===uid) || {name:''}, end = asgEnd(a);
+    modal(`<h3 style="margin:0 0 4px">${esc(p.name)} · ${esc(asgTitle(a))}</h3><p class="muted" style="margin:0 0 10px">Giao ${dlab(dk(asgStart(a)))}${a.due ? ' · hạn ' + dlab(a.due) : ''}. Bấm vào từng lượt để xem đúng / sai từng câu.</p>
+      ${its.map(it=>{ const rs = asgRecs(a, uid, it); return `<div class="lg-acard" style="padding:8px 12px"><b>${esc(asgItemName(it))}</b> ${rs.length ? `<span class="muted">· ${rs.length} lượt</span>` : '<span style="color:#b91c1c">· chưa làm</span>'}
+        <div class="lg-att" style="margin-top:4px">${rs.map(r=> chip(r, uid).replace('<span class="t">', `<span class="t">${dlab(r.d)} `).replace('</button>', (end && r.at > end ? ' <small style="color:#b91c1c">muộn</small>' : '') + '</button>')).join('')}</div></div>`; }).join('')}`, m=> bindChips(m)); };
   function drawAsg(B){
     const L = (T.assignments||[]).slice().sort((a,b)=> asgStart(b) - asgStart(a));
     if(!L.length){ B.innerHTML = '<div class="lg-empty">Lớp chưa có bài giao nào.</div>'; return; }
@@ -6506,7 +6531,7 @@ async function adAdd(){
     .lg-chip .t{color:#777;font-size:12px}.lg-chip .n{max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-chip:hover{outline:2px solid #BB000044}
     .lg-c{cursor:pointer;text-align:center}.lg-c small{display:block;color:#666;font-size:11.5px}.lg-c0{color:#aaa;text-align:center;font-size:13px}.lg-ah{min-width:96px;max-width:140px;white-space:normal;font-size:12px;line-height:1.25}
     .lg-empty{border:1.5px dashed #e2d8c9;border-radius:14px;padding:18px;text-align:center;color:#555;line-height:1.6}
-    .lg-mod{position:fixed;inset:0;background:#0007;z-index:9998;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}.lg-mbox{max-width:960px;width:100%;margin:20px 0;position:relative}.lg-x{float:right}
+    .lg-mod{position:fixed;inset:0;background:#0007;z-index:100000;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}.lg-mbox{max-width:960px;width:100%;margin:20px 0;position:relative}.lg-x{float:right}
     .lg-score{display:inline-flex;gap:10px;align-items:baseline;border-radius:12px;padding:8px 14px;margin-bottom:10px;font-size:15px}.lg-score b{font-size:22px}
     .lg-dt tr.ok td{background:#f3fbf6}.lg-dt tr.no td{background:#fff3f3}.lg-dt td{font-size:14px}
     .lg-bar2{display:inline-block;width:120px;height:9px;background:#f0ebe6;border-radius:6px;overflow:hidden;vertical-align:middle}.lg-bar2 i{display:block;height:100%}
