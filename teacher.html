@@ -323,7 +323,7 @@ function renderStudents(){
       </tr></thead><tbody>
       ${S.map(s=>{ const dd = daysAgo(lastMs(s)); return `<tr class="click" data-uid="${s.uid}">
         <td><b>${esc(s.name)}</b>${s.username?`<br><span class="muted" style="font-size:12px">${esc(s.username)}</span>`:''}</td>
-        <td>${fmtDate(lastMs(s))}<br>${dd===null?'<span class="pill n">chưa học</span>':dd>=7?`<span class="pill r">${dd} ngày trước</span>`:dd>=3?`<span class="pill y">${dd} ngày trước</span>`:'<span class="pill g">gần đây</span>'}</td>
+        <td>${fmtDate(lastMs(s))}${tLagPill(s)}<br>${dd===null?'<span class="pill n">chưa học</span>':dd>=7?`<span class="pill r">${dd} ngày trước</span>`:dd>=3?`<span class="pill y">${dd} ngày trước</span>`:'<span class="pill g">gần đây</span>'}</td>
         <td>${sumOf(s).learned||0}</td><td>${sumOf(s).mastered||0}</td>
         <td>${bar(avgSec(s,'learn'))}</td><td>${bar(avgSec(s,'game'))}</td><td>${bar(avgSec(s,'practice'))}</td><td>${bar(avgSec(s,'review'))}</td>
         <td>${sumOf(s).streak||0}🔥</td></tr>`; }).join('')}
@@ -6095,6 +6095,10 @@ service cloud.firestore {
         allow create, update: if signed() && request.auth.uid == uid;
         allow delete: if resource != null && edits(resource.data.cls);
       }
+      match /part/{k} {
+        allow read: if (signed() && request.auth.uid == uid) || (isStaff() && sees(get(/databases/$(db)/documents/students/$(uid)).data.classCode));
+        allow write: if signed() && request.auth.uid == uid;
+      }
     }
   }
 }`;
@@ -6265,7 +6269,7 @@ async function adAdd(){
   const GN = {meteor:'Mưa thiên thạch', match:'Ghép cặp', spell:'Đánh vần', listen:'Nghe chọn từ', quiz:'Đố vui', show:'Đố vui truyền hình', race:'Đua xe', bubble:'Bong bóng', memory:'Lật thẻ'};
   const AN = {guess:'Đoán từ', 'match-def':'Nối từ – nghĩa', collocation:'Collocation', 'word-family':'Word family', error:'Tìm lỗi sai', sorting:'Phân loại từ', use:'Dùng từ', dictation:'Chép chính tả'};
   function blobRecs(uid){
-    const st = (T.students||[]).find(x=> x.uid===uid); const z = st && st.blob; if(!z || typeof LZString==='undefined') return [];
+    const st = (T.students||[]).find(x=> x.uid===uid); const z = st && (st.blob || tPartZ(st)); if(!z || typeof LZString==='undefined') return [];
     if(BLC[uid] && BLC[uid].z === z) return BLC[uid].r;
     let D = null; try{ D = JSON.parse(LZString.decompressFromBase64(z)); }catch(e){}
     const R = [], add = (at, it, tid, nm, ty, c, t, sk, det, x)=>{ if(!at || !(t > 0 || x)) return; R.push({at, d: dk(at), it, tid: tid||'', nm, ty, c: +c||0, t: +t||0, p: t ? Math.round(c/t*100) : null, sk: sk || (tid ? skOfTid(tid) : ''), dur: 0, aid: '', det: det||[], x: Object.assign({old:1}, x||{})}); };
@@ -6361,7 +6365,7 @@ async function adAdd(){
     if(LG.err==='rules'){ B.innerHTML = rulesCard(); const c = $('lgRules'); if(c) c.onclick = ()=> navigator.clipboard.writeText(adRules(T.owner || myEmail())).then(()=>{ c.textContent = '✓ Đã copy Rules'; }); return; }
     const all = Object.keys(LG.cache).some(k=> (LG.cache[k].recs||[]).length) || people().some(p=> recsOf(p.uid).length);
     try{
-      const ppl0 = people(), nb = ppl0.filter(p=>{ const st = (T.students||[]).find(x=> x.uid===p.uid); return st && st.blob; }).length, ni = ppl0.filter(p=>{ const st = (T.students||[]).find(x=> x.uid===p.uid); return st && st.ivlog; }).length, nr = ppl0.reduce((a,p)=> a + recsOf(p.uid).length, 0);
+      const ppl0 = people(), nb = ppl0.filter(p=>{ const st = (T.students||[]).find(x=> x.uid===p.uid); return st && (st.blob || st.blobParts); }).length, ni = ppl0.filter(p=>{ const st = (T.students||[]).find(x=> x.uid===p.uid); return st && st.ivlog; }).length, nr = ppl0.reduce((a,p)=> a + recsOf(p.uid).length, 0);
       P.insertAdjacentHTML('beforeend', `<p class="muted" style="font-size:12px;margin:6px 4px">🔧 Kiểm tra: ${ppl0.length} em · ${nb} em có dữ liệu cũ · ${ni} em có nhật ký mới · ${nr} lượt làm bài tìm thấy · ${(T.assignments||[]).length} bài giao · ${typeof LZString!=='undefined' ? 'LZ ok' : 'LZ chưa tải'}${LG.denied ? ' · log chặn' : ''}</p>`);
       if(LG.mode==='one') return drawOne(B);
     if(!all){ B.innerHTML = `<div class="lg-empty"><b>Chưa có kết quả làm bài nào trong ${LG.n} ngày qua.</b><br>Nhật ký chi tiết bắt đầu ghi từ bản web 30/12. Học sinh mở web bản mới (chân trang ghi \"bản 30/12\") trên máy đã làm bài là kết quả 45 ngày gần đây trên máy em được đưa lên.</div>`; return; }
@@ -6593,6 +6597,31 @@ async function adAdd(){
   }
 })();
 
+</script>
+<script>
+/* ===== Lưu bài an toàn – trang giáo viên (31/12) ===== */
+/* bản tiến độ lớn của học sinh được chia phần (students/{uid}/part/p0…): ghép lại để xem bài cũ */
+const T_PZ = {};
+function tPartZ(st){
+  if(!st || !(st.blobParts > 0)) return '';
+  const c = T_PZ[st.uid];
+  if(c && c.at === st.blobAt) return c.z || '';
+  if(c && c.busy === st.blobAt) return '';
+  T_PZ[st.uid] = {busy: st.blobAt};
+  const ref = T.db.collection('students').doc(st.uid);
+  Promise.all(Array.from({length: st.blobParts}, (_, i)=> ref.collection('part').doc('p'+i).get())).then(P=>{
+    const z = P.map(s=> s.exists ? s.data() : null);
+    T_PZ[st.uid] = {at: st.blobAt, z: z.every(x=> x && x.at === st.blobAt) ? z.map(x=> x.z).join('') : ''};
+    try{ typeof liveRedraw==='function' && liveRedraw(); }catch(e){}
+  }).catch(()=>{ T_PZ[st.uid] = {at: st.blobAt, z: ''}; });
+  return '';
+}
+/* em nào có bài nằm chờ trên máy lâu mới lên được (mạng yếu / đóng trang sớm) trong 7 ngày qua */
+function tLagPill(s){
+  if(!s || !(s.syncLag >= 10) || !s.syncLagAt || Date.now() - s.syncLagAt > 7*864e5) return '';
+  const m = s.syncLag, t = m >= 1440 ? Math.round(m/1440) + ' ngày' : m >= 60 ? Math.round(m/60) + ' giờ' : m + ' phút';
+  return ` <span class="pill y" title="Lần gần đây bài của em nằm chờ trên máy ${t} mới gửi lên được (mạng yếu hoặc đóng trang sớm). Nhắc em mở lại web trên máy đã làm bài nếu thấy thiếu điểm.">⚠️ lưu chậm ${t}</span>`;
+}
 </script>
 </body>
 </html>
