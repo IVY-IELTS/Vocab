@@ -46019,6 +46019,8 @@ function asgStale(a, d){ return !!(a && a.due) && Date.now() > asgDueAt(a) + (d=
   NAV_SKILLS.pre = [{id:'listening', label:'Listening', icon:'🎧'}, {id:'reading', label:'Reading', icon:'📖'}, {id:'speaking', label:'Speaking', icon:'🗣️'}, {id:'writing', label:'Writing', icon:'✍️'}];
   // đã bỏ cấp độ IELTS: đưa lựa chọn cũ về Pre-IELTS (Forecast → Speaking)
   if(navSel.level==='ielts' || (navSel.sec==='fc' && navSel.level!=='pre')) navSel = navSel.sec==='fc' ? {level:'pre', skill:'speaking', sec:'fc'} : {level:'pre', skill:'listening', sec:'vocab'};
+  // đã bỏ cấp độ Intensive: chỉ mở được từ bài cô đã giao, tải lại trang thì về Pre-IELTS
+  if(navSel.level==='int') navSel = {level:'pre', skill:'writing', sec:'vocab'};
   // chuyển lựa chọn cũ (Listening Part 1, Vocabulary Test) sang chỗ mới
   if(navSel.level==='pre'){
     if(navSel.skill==='part1') navSel = {level:'pre', skill:'listening', sec:'part1'};
@@ -46060,9 +46062,9 @@ function asgStale(a, d){ return !!(a && a.due) && Date.now() > asgDueAt(a) + (d=
     const pre = navSel.level==='pre' || isInt();
     el.innerHTML = `
       <div class="nav-row"><span class="nav-label">Cấp độ</span>
-        ${NAV_LEVELS.filter(l=> l.id!=='ielts').map(l=>`<button class="nav-chip ${navSel.level===l.id?'active':''}" data-level="${l.id}">${l.icon} ${l.label}</button>`).join('')}
+        ${NAV_LEVELS.filter(l=> l.id!=='ielts' && l.id!=='int').map(l=>`<button class="nav-chip ${navSel.level===l.id?'active':''}" data-level="${l.id}">${l.icon} ${l.label}</button>`).join('')}
       </div>
-      ${pre ? `<div class="nav-row"><span class="nav-label">Kỹ năng</span>
+      ${pre && !isInt() ? `<div class="nav-row"><span class="nav-label">Kỹ năng</span>
         ${NAV_SKILLS[navSel.level].map(s=>`<button class="nav-chip ${navSel.skill===s.id?'active':''}" data-skill="${s.id}">${s.icon} ${s.label}</button>`).join('')}
       </div>
       <div class="nav-row nav-secs"><span class="nav-label">Phần</span>
@@ -46520,7 +46522,7 @@ const SC = (function(){
       return `<div class="sc-kpi"><div><b>${A.done}%</b><span>hoàn thành chung (4 kỹ năng)</span></div><div><b>${A.score!=null?A.score:'–'}</b><span>điểm trung bình /10</span></div>
           <div><b>${cm.parts}</b><span>phần đề Cam đã làm</span></div><div><b>${cm.bR!=null?cm.bR:'–'} / ${cm.bL!=null?cm.bL:'–'}</b><span>band Cam cao nhất (R / L)</span></div></div>${legend()}
         <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Kỹ năng</th><th>Tổng</th><th>Learn</th><th>Game</th><th>Practice</th><th>Review</th><th>Pre-</th><th>Post-</th><th>Shadowing</th><th>Vocab Test</th><th>Thời gian</th></tr></thead><tbody>
-        ${A.skills.map(k=>{ const sk = SK.find(x=>x.g===k.g), U = k.units;
+        ${A.skills.filter(k=> k.g!=='J' || k.units.some(u=> u.done || u.min || u.score!=null || u.items.some(i=>i.done))).map(k=>{ const sk = SK.find(x=>x.g===k.g), U = k.units;
           const col = key=>{ const v = U.map(u=>u.items.find(i=>i.k===key)).filter(Boolean); if(!v.length) return `<td class="sc-c e">·</td>`;
             return cell({done: Math.round(avg(v.map(i=>i.done))||0), score: r1(avg(v.map(i=>i.score)))}, `data-sgo='${JSON.stringify({g:k.g})}'`); };
           return `<tr><td class="sc-n"><a data-sgo='${JSON.stringify({g:k.g})}'>${sk.icon} ${sk.label}</a></td>${cell(k, `data-sgo='${JSON.stringify({g:k.g})}'`)}${['learn','game','practice','review','pre','post','shadow','test'].map(col).join('')}<td>${Math.round(k.min)} phút</td></tr>`; }).join('')}

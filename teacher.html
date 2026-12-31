@@ -620,6 +620,16 @@ function grTen(x){ if(!x || !x.tot) return null; return x.test && x.ten!=null ? 
 function grCls(v, pct){ if(v==null) return 'e'; if(pct) v = v/10; return v>=8 ? 'g' : v>=6.5 ? 'b' : v>=5 ? 'y' : 'r'; }
 function grFmt(v, pct){ if(v==null) return '–'; return pct ? Math.round(v) + '%' : (Math.round(v*100)/100).toString().replace('.', ','); }
 function grSkillOf(id){ if(/^INT-W\d+$/.test(id)) return 'J'; const m = /^PRE-([LRPSW])\d+$/.exec(id); return m ? m[1] : 'I'; }
+/* Đã bỏ cấp độ Intensive (31/12/2026). Lớp nào đã giao hoặc đã học thì vẫn xem được điểm, bài nộp và mở khóa; lớp khác không thấy nữa. */
+function intUsed(){
+  const isI = x=> /^(INT-W|wt1:I-|wt2:INT)/.test(x);
+  if((T.assignments||[]).some(a=> (a.topicIds||[]).concat(a.items||[]).some(isI))) return true;
+  return (T.students||[]).some(s=>{ const S = s.summary || {};
+    return (S.topics||[]).some(t=> isI(t.id||'')) || Object.keys(S.reading||{}).some(isI) || Object.keys(S.tlog||{}).some(isI)
+      || Object.keys(S.wt1||{}).some(k=>/^I-/.test(k)) || Object.keys(S.wt2||{}).some(k=>/^INT/.test(k)); });
+}
+const skShow = k=> k.g!=='J' || intUsed();
+const wtShow = q=> !q.int || intUsed();
 function grUnitsOf(sk){ return CATALOG.filter(c=> grSkillOf(c.id)===sk).sort((a,b)=> (+(a.id.match(/\d+$/)||[0])[0]) - (+(b.id.match(/\d+$/)||[0])[0])); }
 function grTopic(s, id){ return (sumOf(s).topics||[]).find(t=> t.id===id); }
 function grLearnVal(tp, m){
@@ -631,7 +641,7 @@ function grLearnVal(tp, m){
 function grAvg(a){ const v = a.filter(x=> x!=null); return v.length ? v.reduce((p,q)=>p+q,0)/v.length : null; }
 function grTestCols(part, skill, unit){
   const cols = [];
-  Object.keys(RT_LIST).filter(tid=> /^(PRE-[LRW]|INT-W)\d+$/.test(tid)).sort((a,b)=> grSkillOf(a)===grSkillOf(b) ? +a.slice(5) - +b.slice(5) : 'LRWJ'.indexOf(grSkillOf(a)) - 'LRWJ'.indexOf(grSkillOf(b))).forEach(tid=>{
+  Object.keys(RT_LIST).filter(tid=> /^(PRE-[LRW]|INT-W)\d+$/.test(tid) && (!/^INT/.test(tid) || intUsed())).sort((a,b)=> grSkillOf(a)===grSkillOf(b) ? +a.slice(5) - +b.slice(5) : 'LRWJ'.indexOf(grSkillOf(a)) - 'LRWJ'.indexOf(grSkillOf(b))).forEach(tid=>{
     const sk = grSkillOf(tid), un = tid.slice(5);
     if(skill!=='all' && skill!==sk) return;
     if(unit!=='all' && unit!==tid) return;
@@ -672,14 +682,14 @@ function renderGrades(){
   } else if(g.mode==='learn'){
     pct = true;
     const units = grUnitsOf(g.lskill);
-    filters = `<div>${Object.keys(GR_SKILL).filter(k=> grUnitsOf(k).length).map(k=> chip('lskill', k, GR_SKILL[k])).join('')}</div>
+    filters = `<div>${Object.keys(GR_SKILL).filter(k=> grUnitsOf(k).length && skShow({g:k})).map(k=> chip('lskill', k, GR_SKILL[k])).join('')}</div>
       <div><select id="grMetric">${Object.entries(GR_LEARN_METRIC).map(([k,l])=>`<option value="${k}" ${g.metric===k?'selected':''}>${l}</option>`).join('')}</select></div>`;
     cols = units.map(u=>({short: (u.id.match(/\d+$/)||[''])[0] ? `${g.lskill==='I'?'':g.lskill==='J'?'Int ':g.lskill}${(u.id.match(/\d+$/)||[''])[0]}` : u.id, title: u.label, id:u.id}));
     if(g.lskill==='I') cols.forEach((c,i)=> c.short = String(i+1));
     rows = studs.map(s=>({s, cells: cols.map(c=>({v: grLearnVal(grTopic(s, c.id), g.metric), tp: grTopic(s, c.id), c}))}));
     note = `Đang xem: <b>${GR_LEARN_METRIC[g.metric]}</b> theo từng unit. Ô “–” là em chưa học unit đó (hoặc chưa làm phần này).`;
   } else {
-    filters = `<div>${g.mode==='test' ? chip('skill','all','Tất cả')+chip('skill','L','🎧 Listening')+chip('skill','R','📖 Reading')+chip('skill','W','📊 Writing')+chip('skill','J','🚀 Writing Intensive') : ''}</div>`;
+    filters = `<div>${g.mode==='test' ? chip('skill','all','Tất cả')+chip('skill','L','🎧 Listening')+chip('skill','R','📖 Reading')+chip('skill','W','📊 Writing')+(intUsed() ? chip('skill','J','🚀 Writing Intensive') : '') : ''}</div>`;
     cols = grTestCols(g.mode, g.mode==='test' ? g.skill : 'R', g.unit);
     rows = studs.map(s=>{ const R = rdOf(s); return {s, cells: cols.map(c=>{ const x = R[c.key]; return {x, v: grTen(x), c}; })}; });
     const unitOpts = [...new Set(cols.map(c=>c.tid))];
@@ -1597,7 +1607,7 @@ function pgCard(o){
 function pgRoot(ppl, stu){
   if(stu){
     const s = stu.s;
-    const cards = PG_SK.map(k=>{ const U = pgUnits(k.g).map(u=>u.id), ta = pgTA(s, U); return pgCard({go:{sk:k.g, sec:null, tid:null}, icon:k.icon, title:k.label, col:k.col, pct:pgSkPct(s,k.g), meta:`${k.time}: <b>${prMin(ta.m)}</b> · ${ta.a} lượt`}); }).join('');
+    const cards = PG_SK.filter(skShow).map(k=>{ const U = pgUnits(k.g).map(u=>u.id), ta = pgTA(s, U); return pgCard({go:{sk:k.g, sec:null, tid:null}, icon:k.icon, title:k.label, col:k.col, pct:pgSkPct(s,k.g), meta:`${k.time}: <b>${prMin(ta.m)}</b> · ${ta.a} lượt`}); }).join('');
     const days = prDays(14), D = prDaysOf(s||{});
     const series = PR_SK.filter(x=>days.some(d=>((D[d]||{})[x.id]||{}).m)).map(x=>({name:x.label, col:x.col, values: days.map(d=>((D[d]||{})[x.id]||{}).m||0)}));
     return `<div class="kpis"><div><b>${pgAllPct(s)}%</b><span>hoàn thành chung (4 kỹ năng)</span></div>
@@ -1607,15 +1617,15 @@ function pgRoot(ppl, stu){
       <div class="pgcards">${cards}</div>
       <div class="card"><h3 style="margin-top:0">Thời gian học 14 ngày gần nhất (phút)</h3>${series.length ? prLegend(series.map(x=>PR_SK.find(y=>y.label===x.name).id)) + prBars(days.map(d=>prDayLbl(d)), series, {tipHead:i=>prDayLbl(days[i],true), fmt:v=>Math.round(v)+' phút'}) : '<p class="muted">Chưa có dữ liệu.</p>'}</div>`;
   }
-  const cards = PG_SK.map(k=>{ const v = ppl.map(p=>pgSkPct(p.s,k.g)); const avg = v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : 0;
+  const cards = PG_SK.filter(skShow).map(k=>{ const v = ppl.map(p=>pgSkPct(p.s,k.g)); const avg = v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : 0;
     const U = pgUnits(k.g).map(u=>u.id), ta = ppl.reduce((o,p)=>{ const x = pgTA(p.s, U); o.m += x.m; o.a += x.a; return o; }, {m:0, a:0});
     return pgCard({go:{sk:k.g, sec:null, tid:null}, icon:k.icon, title:k.label, col:k.col, pct:avg, meta:`TB lớp · ${k.time}: <b>${prMin(ta.m)}</b> · ${ta.a} lượt`}); }).join('');
   return `<div class="pgcards">${cards}</div>
     <div class="card"><h3 style="margin-top:0">% hoàn thành từng em theo kỹ năng</h3>
-      <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname">Học sinh</th><th>Chung</th>${PG_SK.map(k=>`<th>${k.icon} ${esc(k.label)}</th>`).join('')}<th>Tổng thời gian</th><th>Lượt</th><th>Học gần nhất</th></tr></thead><tbody>
+      <div class="gwrap"><table class="gtable pgt"><thead><tr><th class="gname">Học sinh</th><th>Chung</th>${PG_SK.filter(skShow).map(k=>`<th>${k.icon} ${esc(k.label)}</th>`).join('')}<th>Tổng thời gian</th><th>Lượt</th><th>Học gần nhất</th></tr></thead><tbody>
       ${ppl.map(p=>{ const ta = pgTA(p.s, CATALOG.map(c=>c.id));
         return `<tr><td class="gname"><a data-go='${JSON.stringify({who:p.uid})}'>${esc(p.name||'')}</a></td>${pgPctCell(pgAllPct(p.s))}
-        ${PG_SK.map(k=>pgPctCell(pgSkPct(p.s,k.g), `data-go='${JSON.stringify({who:p.uid, sk:k.g, sec:null, tid:null})}' title="${esc(p.name+' · '+k.label)}"`)).join('')}
+        ${PG_SK.filter(skShow).map(k=>pgPctCell(pgSkPct(p.s,k.g), `data-go='${JSON.stringify({who:p.uid, sk:k.g, sec:null, tid:null})}' title="${esc(p.name+' · '+k.label)}"`)).join('')}
         <td>${ta.m>=1?prMin(ta.m):'–'}</td><td>${ta.a||'–'}</td><td>${p.s ? esc(fmtDate(lastMs(p.s))) : '<span class="muted">chưa đăng nhập</span>'}</td></tr>`; }).join('')}
       </tbody></table></div></div>`;
 }
@@ -1950,7 +1960,7 @@ function renderCard(){
         <div><b>${tot ? Math.round((c.P+c.L)/tot*100)+'%' : '–'}</b><span>đi học (${c.P+c.L}/${tot} buổi${c.A?`, ${c.A} vắng KP`:''})</span></div></div>
       <h3>Theo kỹ năng</h3>
       <table class="gtable"><thead><tr><th class="gname">Kỹ năng</th><th>% hoàn thành</th><th>Thời gian (${days.length} ngày)</th><th>Lượt làm</th><th>Điểm test TB</th></tr></thead><tbody>
-      ${PG_SK.map(k=>{ const keys = PR_GRP.find(G=>G.g.includes(k.g)); const r = s ? prGrpOf(s, days, {keys: k.g==='P'?['part1']:k.g==='I'?['ielts']:keys.keys.filter(x=> x!=='part1' && x!=='ielts'), g:[k.g]}) : {m:0,a:0,sc:null};
+      ${PG_SK.filter(skShow).map(k=>{ const keys = PR_GRP.find(G=>G.g.includes(k.g)); const r = s ? prGrpOf(s, days, {keys: k.g==='P'?['part1']:k.g==='I'?['ielts']:keys.keys.filter(x=> x!=='part1' && x!=='ielts'), g:[k.g]}) : {m:0,a:0,sc:null};
         return `<tr><td class="gname">${k.icon} ${esc(k.label)}</td><td style="min-width:160px">${bar(pgSkPct(s,k.g))}</td><td>${r.m>=1?prMin(r.m):'–'}</td><td>${r.a||'–'}</td><td>${r.sc!=null?`<span class="gv ${grCls(r.sc)}">${grFmt(r.sc)}</span>`:'–'}</td></tr>`; }).join('')}
       </tbody></table>
       <h3>Các bài kiểm tra</h3>
@@ -2262,7 +2272,7 @@ const SC = (function(){
       return `<div class="sc-kpi"><div><b>${A.done}%</b><span>hoàn thành chung (4 kỹ năng)</span></div><div><b>${A.score!=null?A.score:'–'}</b><span>điểm trung bình /10</span></div>
           <div><b>${cm.parts}</b><span>phần đề Cam đã làm</span></div><div><b>${cm.bR!=null?cm.bR:'–'} / ${cm.bL!=null?cm.bL:'–'}</b><span>band Cam cao nhất (R / L)</span></div></div>${legend()}
         <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Kỹ năng</th><th>Tổng</th><th>Learn</th><th>Game</th><th>Practice</th><th>Review</th><th>Pre-</th><th>Post-</th><th>Shadowing</th><th>Vocab Test</th><th>Thời gian</th></tr></thead><tbody>
-        ${A.skills.map(k=>{ const sk = SK.find(x=>x.g===k.g), U = k.units;
+        ${A.skills.filter(k=> k.g!=='J' || k.units.some(u=> u.done || u.min || u.score!=null || u.items.some(i=>i.done))).map(k=>{ const sk = SK.find(x=>x.g===k.g), U = k.units;
           const col = key=>{ const v = U.map(u=>u.items.find(i=>i.k===key)).filter(Boolean); if(!v.length) return `<td class="sc-c e">·</td>`;
             return cell({done: Math.round(avg(v.map(i=>i.done))||0), score: r1(avg(v.map(i=>i.score)))}, `data-sgo='${JSON.stringify({g:k.g})}'`); };
           return `<tr><td class="sc-n"><a data-sgo='${JSON.stringify({g:k.g})}'>${sk.icon} ${sk.label}</a></td>${cell(k, `data-sgo='${JSON.stringify({g:k.g})}'`)}${['learn','game','practice','review','pre','post','shadow','test'].map(col).join('')}<td>${Math.round(k.min)} phút</td></tr>`; }).join('')}
@@ -2395,10 +2405,10 @@ function bkClassView(ppl, g){
   const nm = p=> `<td class="sc-n"><a data-go='${JSON.stringify({who:p.uid})}'>${esc(p.name||'')}</a></td>`;
   if(!g.g){
     const rows = ppl.map(p=>{ const s = bkSum(p), A = SC.all(s), cm = SC.cam(s), rw = rwBal(p);
-      return `<tr>${nm(p)}${SC.cell(A, `data-go='${JSON.stringify({who:p.uid})}'`)}${A.skills.map(k=>SC.cell(k, `data-sgo='${JSON.stringify({g:k.g})}'`)).join('')}
+      return `<tr>${nm(p)}${SC.cell(A, `data-go='${JSON.stringify({who:p.uid})}'`)}${A.skills.filter(skShow).map(k=>SC.cell(k, `data-sgo='${JSON.stringify({g:k.g})}'`)).join('')}
         <td>${cm.parts||'–'}${cm.bR!=null||cm.bL!=null?`<div style="font-size:11px">band ${cm.bR??'–'} / ${cm.bL??'–'}</div>`:''}</td><td><b>${rw.bal}</b></td><td>${p.s ? esc(fmtDate(lastMs(p.s))) : '<span class="muted">chưa đăng nhập</span>'}</td></tr>`; }).join('');
-    const avgRow = SC.SK.map(k=>{ const v = ppl.map(p=>SC.skill(bkSum(p), k.g)); return SC.cell({done: Math.round(SC.avg(v.map(x=>x.done))||0), score: SC.r1(SC.avg(v.map(x=>x.score)))}, `data-sgo='${JSON.stringify({g:k.g})}'`); }).join('');
-    return `${SC.legend()}<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th><th>Chung</th>${SC.SK.map(k=>`<th><a data-sgo='${JSON.stringify({g:k.g})}'>${k.icon} ${k.label}</a></th>`).join('')}<th>📘 Cam<div style="font-weight:400;font-size:11px">phần · band R/L</div></th><th>🪙 Xu</th><th>Học gần nhất</th></tr></thead>
+    const avgRow = SC.SK.filter(skShow).map(k=>{ const v = ppl.map(p=>SC.skill(bkSum(p), k.g)); return SC.cell({done: Math.round(SC.avg(v.map(x=>x.done))||0), score: SC.r1(SC.avg(v.map(x=>x.score)))}, `data-sgo='${JSON.stringify({g:k.g})}'`); }).join('');
+    return `${SC.legend()}<div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Học sinh</th><th>Chung</th>${SC.SK.filter(skShow).map(k=>`<th><a data-sgo='${JSON.stringify({g:k.g})}'>${k.icon} ${k.label}</a></th>`).join('')}<th>📘 Cam<div style="font-weight:400;font-size:11px">phần · band R/L</div></th><th>🪙 Xu</th><th>Học gần nhất</th></tr></thead>
       <tbody>${rows}<tr><td class="sc-n">📊 Trung bình lớp</td><td></td>${avgRow}<td colspan="3"></td></tr></tbody></table></div>`;
   }
   const sk = SC.SK.find(x=>x.g===g.g), U = SCX.units().filter(u=>u.g===g.g);
@@ -3326,7 +3336,7 @@ function renderWt1(){
       Học sinh vào <b>Pre-IELTS → Writing → ✍️ Luyện đề Task 1</b>, chọn đề, chọn <b>Luyện tự do</b> hoặc <b>Luyện như đi thi (20 phút)</b>.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" data-all="o|1">📝 Mở dàn ý tất cả đề</button><button class="btn ghost" data-all="o|0">🔒 Khóa dàn ý tất cả</button><button class="btn" data-all="s|1">📄 Mở bài mẫu tất cả đề</button><button class="btn ghost" data-all="s|0">🔒 Khóa bài mẫu tất cả</button></div>
     <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Đề</th><th>Đã nộp</th><th>📝 Dàn ý</th><th>📄 Bài mẫu</th></tr></thead><tbody>
-    ${WT1_BANK.map(q=>{ const o = O[q.id]||{}, n = subs.filter(s=>s.id===q.id).length;
+    ${WT1_BANK.filter(wtShow).map(q=>{ const o = O[q.id]||{}, n = subs.filter(s=>s.id===q.id).length;
       return `<tr><td class="sc-n"><b>${esc(q.group)}</b> · ${esc(q.name)}</td><td>${n}/${ppl.length}</td>
         <td><label style="cursor:pointer"><input type="checkbox" data-wo="${q.id}|o" ${o.o?'checked':''}> ${o.o?'Đang mở':'Đang khóa'}</label></td>
         <td><label style="cursor:pointer"><input type="checkbox" data-wo="${q.id}|s" ${o.s?'checked':''}> ${o.s?'Đang mở':'Đang khóa'}</label></td></tr>`; }).join('')}
@@ -3405,7 +3415,7 @@ function renderWt2(){
       Học sinh vào <b>Pre-IELTS → Writing → 📝 Luyện đề Task 2</b>, chọn đề, chọn <b>Luyện tự do</b> hoặc <b>Luyện như đi thi (40 phút)</b>.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn" data-all="o|1">📝 Mở dàn ý tất cả đề</button><button class="btn ghost" data-all="o|0">🔒 Khóa dàn ý tất cả</button><button class="btn" data-all="s|1">📄 Mở câu mẫu tất cả đề</button><button class="btn ghost" data-all="s|0">🔒 Khóa câu mẫu tất cả</button></div>
     <div class="sc-wrap"><table class="sc-t"><thead><tr><th class="sc-n">Đề</th><th>Đã nộp</th><th>📝 Dàn ý</th><th>📄 Câu mẫu</th></tr></thead><tbody>
-    ${WT2_BANK.map(q=>{ const o = O[q.id]||{}, n = subs.filter(s=>s.id===q.id).length;
+    ${WT2_BANK.filter(wtShow).map(q=>{ const o = O[q.id]||{}, n = subs.filter(s=>s.id===q.id).length;
       return `<tr><td class="sc-n"><b>${esc(q.topicVi)}</b> · ${esc(q.name)}</td><td>${n}/${ppl.length}</td>
         <td><label style="cursor:pointer"><input type="checkbox" data-wo="${q.id}|o" ${o.o?'checked':''}> ${o.o?'Đang mở':'Đang khóa'}</label></td>
         <td><label style="cursor:pointer"><input type="checkbox" data-wo="${q.id}|s" ${o.s?'checked':''}> ${o.s?'Đang mở':'Đang khóa'}</label></td></tr>`; }).join('')}
@@ -3686,9 +3696,9 @@ function renderUnlock(){
   const lUnits = unitsOf('L'), lAll = keysOf(lUnits), lOn = lAll.filter(k=> open[k]).length;
   const isL = T.ulSk==='listening', rUnits = isL ? lUnits : unitsOf('R');
   const rAll = keysOf(rUnits), rOn = keysOf(unitsOf('R')).filter(k=> open[k]).length, rTot = keysOf(unitsOf('R')).length;
-  const wOn = WT1_BANK.filter(q=> (W[q.id]||{}).o).length, sOn = WT1_BANK.filter(q=> (W[q.id]||{}).s).length;
-  const w2On = WT2_BANK.filter(q=> (W2[q.id]||{}).o).length + WT2_BANK.filter(q=> (W2[q.id]||{}).s).length;
-  const SK = [['reading','📖 Reading · Pre/Post-Reading', `${rOn}/${rTot} đang mở`],['listening','🎧 Listening · Pre/Post-Listening', `${lOn}/${lAll.length} đang mở`],['wt1','✍️ Writing Task 1 · dàn ý & bài mẫu', `${wOn+sOn}/${WT1_BANK.length*2} đang mở`],['wt2','📝 Writing Task 2 · dàn ý & câu mẫu', `${w2On}/${WT2_BANK.length*2} đang mở`],['wt2f','🏁 Task 2 cuối khóa · dàn ý & bài mẫu', `${WT2F_BANK.filter(q=>(WF[q.id]||{}).o).length + WT2F_BANK.filter(q=>(WF[q.id]||{}).s).length}/${WT2F_BANK.length*2} đang mở`],['free','✅ Luôn mở (không cần mở khóa)','']];
+  const wOn = WT1_BANK.filter(q=> wtShow(q) && (W[q.id]||{}).o).length, sOn = WT1_BANK.filter(q=> wtShow(q) && (W[q.id]||{}).s).length;
+  const w2On = WT2_BANK.filter(q=> wtShow(q) && (W2[q.id]||{}).o).length + WT2_BANK.filter(q=> wtShow(q) && (W2[q.id]||{}).s).length;
+  const SK = [['reading','📖 Reading · Pre/Post-Reading', `${rOn}/${rTot} đang mở`],['listening','🎧 Listening · Pre/Post-Listening', `${lOn}/${lAll.length} đang mở`],['wt1','✍️ Writing Task 1 · dàn ý & bài mẫu', `${wOn+sOn}/${WT1_BANK.filter(wtShow).length*2} đang mở`],['wt2','📝 Writing Task 2 · dàn ý & câu mẫu', `${w2On}/${WT2_BANK.filter(wtShow).length*2} đang mở`],['wt2f','🏁 Task 2 cuối khóa · dàn ý & bài mẫu', `${WT2F_BANK.filter(q=>(WF[q.id]||{}).o).length + WT2F_BANK.filter(q=>(WF[q.id]||{}).s).length}/${WT2F_BANK.length*2} đang mở`],['free','✅ Luôn mở (không cần mở khóa)','']];
   let body = '';
   if(T.ulSk==='reading' || T.ulSk==='listening'){
     body = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn" data-rall="1">🔓 Mở tất cả bài ${isL?'Listening':'Reading'}</button><button class="btn ghost" data-rall="0">🔒 Khóa tất cả</button></div>` +
@@ -3698,17 +3708,17 @@ function renderUnlock(){
   } else if(T.ulSk==='wt1'){
     const G = {Line:'📈 Biểu đồ đường', Bar:'📊 Biểu đồ cột', Pie:'🥧 Biểu đồ tròn', Table:'📋 Bảng số liệu'};
     body = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn" data-wall="o|1">📝 Mở dàn ý tất cả đề</button><button class="btn ghost" data-wall="o|0">🔒 Khóa dàn ý tất cả</button><button class="btn" data-wall="s|1">📄 Mở bài mẫu tất cả đề</button><button class="btn ghost" data-wall="s|0">🔒 Khóa bài mẫu tất cả</button></div>` +
-      Object.keys(G).map(g=>{ const L = WT1_BANK.filter(q=>q.group===g); if(!L.length) return '';
+      Object.keys(G).map(g=>{ const L = WT1_BANK.filter(q=>q.group===g && wtShow(q)); if(!L.length) return '';
         return `<div class="ul-unit"><div class="ul-uh"><b>${G[g]}</b><span class="muted" style="font-size:13px">${L.length} đề</span></div>
           ${L.map(q=>{ const o = W[q.id]||{}; return `<div class="ul-row"><div class="nm"><b>${esc(q.name)}</b></div>${ulSwitch(`data-wq="${q.id}|o"`, !!o.o, '📝 Dàn ý mở', '🔒 Dàn ý khóa')}${ulSwitch(`data-wq="${q.id}|s"`, !!o.s, '📄 Bài mẫu mở', '🔒 Bài mẫu khóa')}</div>`; }).join('')}</div>`; }).join('') +
       `<p class="muted" style="font-size:13px">Xem và chấm bài học sinh viết: <a href="#" id="ulGoWt1">Báo cáo → ✍️ Writing Task 1</a>.</p>`;
   } else if(T.ulSk==='wt2'){
     T.ulBy = T.ulBy || 'topic';
-    const keys = T.ulBy==='topic' ? [...new Set(WT2_BANK.map(q=>q.topic))] : [...new Set(WT2_BANK.map(q=>q.g))];
+    const keys = T.ulBy==='topic' ? [...new Set(WT2_BANK.filter(wtShow).map(q=>q.topic))] : [...new Set(WT2_BANK.filter(wtShow).map(q=>q.g))];
     const TN = {opinion:'💬 Opinion', discuss:'⚖️ Discuss both views', advdis:'➕➖ Advantages – Disadvantages', probsol:'🛠️ Problem – Solution', twopart:'❓ Two-part question'};
     body = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;align-items:center"><span class="muted">Xếp theo:</span><button class="btn small ${T.ulBy==='topic'?'':'ghost'}" data-ulby="topic">Chủ đề</button><button class="btn small ${T.ulBy==='type'?'':'ghost'}" data-ulby="type">Dạng bài</button><span style="flex:1"></span>
         <button class="btn" data-w2all="o|1">📝 Mở dàn ý tất cả</button><button class="btn ghost" data-w2all="o|0">🔒 Khóa dàn ý</button><button class="btn" data-w2all="s|1">📄 Mở câu mẫu tất cả</button><button class="btn ghost" data-w2all="s|0">🔒 Khóa câu mẫu</button></div>` +
-      keys.map(k=>{ const L = WT2_BANK.filter(q=> T.ulBy==='topic' ? q.topic===k : q.g===k);
+      keys.map(k=>{ const L = WT2_BANK.filter(q=> wtShow(q) && (T.ulBy==='topic' ? q.topic===k : q.g===k));
         return `<div class="ul-unit"><div class="ul-uh"><b>${T.ulBy==='topic' ? esc(L[0].topicVi+' · '+k) : TN[k]}</b><span class="muted" style="font-size:13px">${L.length} đề</span><button class="btn small" data-w2grp="${esc(k)}|1">Mở dàn ý cả nhóm</button></div>
           ${L.map(q=>{ const o = W2[q.id]||{}; return `<div class="ul-row"><div class="nm"><b>${esc(q.name)}</b> <small>${esc(T.ulBy==='topic' ? q.type.split(' (')[0] : q.topicVi)}</small></div>${ulSwitch(`data-w2q="${q.id}|o"`, !!o.o, '📝 Dàn ý mở', '🔒 Dàn ý khóa')}${ulSwitch(`data-w2q="${q.id}|s"`, !!o.s, '📄 Câu mẫu mở', '🔒 Câu mẫu khóa')}</div>`; }).join('')}</div>`; }).join('') +
       `<p class="muted" style="font-size:13px">Xem và chấm bài: <a href="#" id="ulGoWt2">Báo cáo → 📝 Writing Task 2</a>.</p>`;
@@ -3925,7 +3935,7 @@ function renderAssign(){
       <h3 style="margin-top:0">${A.editId ? '✏️ Sửa bài' : '📌 Giao bài mới'} cho lớp ${esc(T.cls.name||T.cls.code)}</h3>
       <div style="background:#eef6ff;border:1px solid #bcd6f5;border-radius:10px;padding:7px 10px;margin:0 0 8px;font-size:13.5px">🔓 Dàn ý, bài mẫu Writing, bài Pre/Post-Reading & Listening cần <b>mở khóa</b> thì học sinh mới thấy: <a href="#" onclick="goTab('unlock');return false"><b>sang tab Mở khóa bài →</b></a></div>
       <div class="asg-step">① Chọn kỹ năng và bài</div>
-      <div class="asg-sk">${ASG_SK.map(k=>`<button data-g="${k.g}" class="${A.g===k.g?'on':''}">${k.label}${cnt(k.g)?`<i>${cnt(k.g)}</i>`:''}</button>`).join('')}</div>
+      <div class="asg-sk">${ASG_SK.filter(k=> k.g!=='J' || A.g==='J' || cnt('J')).map(k=>`<button data-g="${k.g}" class="${A.g===k.g?'on':''}">${k.label}${cnt(k.g)?`<i>${cnt(k.g)}</i>`:''}</button>`).join('')}</div>
       <div>${skBody}</div>
       ${sel.length ? `<div class="asg-step">② Phần cần làm trong ${sel.length} unit đã chọn <span class="muted" style="font-weight:400;font-size:13px">(đạt 80% là hoàn thành)</span></div>
       <div class="asgparts">
