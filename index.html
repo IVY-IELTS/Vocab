@@ -2233,6 +2233,36 @@ const PRE_PALETTE = {
 };
 const MASCOT_CYCLE = ["Technology","Education","Environment","Health","Society","Family"];
 TOPICS.forEach(t=>{ t.level='ielts'; t.skill='reading'; t.name=t.id; t.mascot=t.id; });
+/* ===== LỌC TỪ LISTENING: chỉ bỏ từ A1 (31/12/2026) =====
+   Dữ liệu gốc vẫn còn nguyên trong PRE_UNITS. Muốn trả lại một từ: xóa từ đó khỏi danh sách dưới đây. */
+const LISTENING_DROP = {
+  "PRE-L1": ["local", "common", "nationality"],
+  "PRE-L2": [],
+  "PRE-L3": ["project", "topic", "discuss", "detail", "opinion"],
+  "PRE-L4": [],
+  "PRE-L5": ["project", "detail", "article", "fact"],
+  "PRE-L6": [],
+  "PRE-L7": [],
+  "PRE-L8": ["culture", "negative", "partner"],
+  "PRE-L9": ["career", "fact", "section", "report"],
+  "PRE-L10": ["turkey", "diet"],
+  "PRE-P1": [],
+  "PRE-P2": [],
+  "PRE-P3": [],
+  "PRE-P4": ["concert"],
+  "PRE-P5": [],
+  "PRE-P6": [],
+  "PRE-P7": ["cheap"],
+  "PRE-P8": [],
+  "PRE-P9": ["waiter"],
+  "PRE-P10": ["aunt"],
+  "PRE-P11": ["famous"],
+  "PRE-P12": ["programme", "teenager"],
+  "PRE-P13": ["interview", "passport"],
+  "PRE-P14": [],
+  "PRE-P15": []
+};
+PRE_UNITS.forEach(u=>{ const d = LISTENING_DROP[preUnitId(u)]; if(d) u.words = u.words.filter(w=> !d.includes(w.word)); });
 PRE_UNITS.forEach((u,i)=>{
   const pal = PRE_PALETTE[u.skill][(u.unit-1) % 5];
   TOPICS.push({
@@ -7839,6 +7869,8 @@ const RT_MAX_VIOL = 3;
 let RT = null;
 
 function rtIsReading(tid){ return /^PRE-R\d+$/.test(tid||''); }
+/* Lọc từ Listening: Vocabulary Test chỉ hỏi các từ còn trong unit */
+Object.keys(LISTENING_DROP).forEach(tid=>{ ((READTASKS[tid]||{}).test||[]).forEach(p=> p.secs.forEach(s=>{ s.items = s.items.filter(it=> !LISTENING_DROP[tid].includes(it.w)); })); });
 function rtData(tid, part){ return ((READTASKS[tid]||{})[part]) || []; }
 function rtStore(tid, part, pid, create){
   if(!state.readTasks) state.readTasks = {};
